@@ -12,7 +12,6 @@ export default defineConfig({
     },
   },
   plugins: [vue()],
-  base: '/iridium-doc/',
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
