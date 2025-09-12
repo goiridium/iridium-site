@@ -20,7 +20,7 @@ import { ArrowRight } from "lucide-vue-next";
           <span class="mr-2 text-primary">
             <Badge>New</Badge>
           </span>
-          <span> v0.1.0-Alpha out now! </span>
+          <span>Alpha coming soon!</span>
         </Badge>
 
         <div
@@ -41,11 +41,16 @@ import { ArrowRight } from "lucide-vue-next";
         </p>
 
         <div class="space-y-4 md:space-y-0 md:space-x-4">
-          <Button class="w-5/6 md:w-1/4 font-bold group/arrow">
-            Get Started
-            <ArrowRight
-              class="size-5 ml-2 group-hover/arrow:translate-x-1 transition-transform"
-            />
+          <Button as-child class="w-5/6 md:w-1/4 font-bold group/arrow">
+            <a
+              href="https://docs.iridiumgo.dev"
+              class="flex items-center justify-center"
+            >
+              Get Started
+              <ArrowRight
+                class="size-5 ml-2 group-hover/arrow:translate-x-1 transition-transform"
+              />
+            </a>
           </Button>
 
           <Button
@@ -56,7 +61,7 @@ import { ArrowRight } from "lucide-vue-next";
             <a
               href="https://github.com/leoMirandaa/shadcn-vue-landing-page.git"
               target="_blank"
-              >Github respository</a
+              >Demo</a
             >
           </Button>
         </div>

@@ -1,57 +1,9 @@
-# Shadcn/Vue Landing Page Template
+# Iridium Landing Page
+Iridium's landing page at [see here](https://iridiumgo.dev)
 
-## <a href="https://www.shadcn-vue.com/" target="_blank">Shadcn-Vue</a> + <a href="https://vuejs.org/" target="_blank">Vue.js</a> + <a href="https://www.typescriptlang.org/" target="_blank">TypeScript</a> + <a href="https://tailwindcss.com/" target="_blank">Tailwind</a>.
+### FAQ
+#### Why isn't this written in Go + Templ?
 
-![Alt text](./public/demo-img.jpg)
-Live demo is now available: <a href="https://shadcn-vue-landing-page.vercel.app" target="_blank">Live Demo</a>
+I only have so much time. This is a template, so thanks a lot to this [project](https://github.com/leoMirandaa/shadcn-vue-landing-page)!
 
-## Sections
-
-- [x] Navbar
-- [x] Sidebar(mobile)
-- [x] Hero
-- [x] Sponsors
-- [x] Benefits
-- [x] Features
-- [x] Services
-- [x] HowItWorks
-- [x] Testimonials
-- [x] Pricing
-- [x] Frequently Asked Questions(FAQ)
-- [x] Team
-- [x] Community
-- [x] Contact
-- [x] Footer
-
-## Features
-
-- [x] Fully Responsive Design
-- [x] User Friendly Navigation
-- [x] Dark Mode
-- [x] Meta tags
-
-## How to install
-
-1. Clone this repositoy:
-
-```bash
-git clone https://github.com/leoMirandaa/shadcn-vue-landing-page.git
-```
-
-2. Go into project
-
-```bash
-cd shadcn-vue-landing-page
-```
-
-3. Install dependencies
-
-```bash
-npm install
-```
-
-4. Run project
-
-```bash
-npm run dev
-```
+I do intend to redo this and the docs website in templ + htmx in the future with more a uniform style, but early in development I'd rather work on Iridium itself. 

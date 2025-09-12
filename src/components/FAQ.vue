@@ -14,32 +14,34 @@ interface FAQProps {
 
 const FAQList: FAQProps[] = [
   {
-    question: "Is this template free?",
-    answer: "Yes. It is a free Shadcn/Vue template.",
+    question: "Is Iridium free to use?",
+    answer: "Yes! It is MIT licensed, now and forever.",
     value: "item-1",
   },
   {
-    question: "Duis aute irure dolor in reprehenderit in voluptate velit?",
-    answer:
-      "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Sint labore quidem quam consectetur sapiente, iste rerum reiciendis animi nihil nostrum sit quo, modi quod.",
+    question:
+      "Why does this project exist?",
+    answer: "Many reasons. Chief among them I needed a compiled language (for performance & code obfuscation) for a project but wanted a similar dev experience I had using FilamentPHP in Laravel. That doesn't exist. So I started working on Iridium.",
     value: "item-2",
   },
   {
-    question:
-      "Lorem ipsum dolor sit amet Consectetur natus dolor minus quibusdam?",
+    question: 
+      "What dependencies does Iridium use?",
     answer:
-      "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Labore qui nostrum reiciendis veritatis.",
+      "Iridium's core dependencies are HTMX, Alpine.JS, Templ, & TailwindCSS (mostly to enable shadcn theme integration). Optional dependencies are GORM & Chart.JS, to power DB integration & charts. As of right now GORM is required, but with some additional work, it will be optional.",
     value: "item-3",
   },
   {
-    question: "Excepteur sint occaecat cupidata non proident sunt?",
-    answer: "Lorem ipsum dolor sit amet consectetur, adipisicing elit.",
+    question:
+      "Is this just another go framework?",
+    answer:
+      "Iridium tries hard not to be a golang framework. We don't force you to use our logger, don't handle your DB migrations, allow you to decide if you want to use GORM or another ORM (or none at all), and don't own your router. You do need buy in for HTMX, Alpine, & Templ when working inside Iridium however.",
     value: "item-4",
   },
   {
     question:
-      "Enim ad minim veniam, quis nostrud exercitation ullamco laboris?",
-    answer: "consectetur adipisicing elit. Sint labore.",
+      "Can I contribute?",
+    answer: "Yes! We are in the early stages of development and would love help with features, bug fixes, documentation, translations, and more. Check out our GitHub repo to get started.",
     value: "item-5",
   },
 ];

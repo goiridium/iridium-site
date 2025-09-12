@@ -35,12 +35,16 @@ const teamList: TeamProps[] = [
     socialNetworks: [
       {
         name: "LinkedIn",
-        url: "https://www.linkedin.com/in/leopoldo-miranda/",
+        url: "https://www.linkedin.com/in/asosick/",
+      },
+      {
+        name: "Github",
+        url: "https://github.com/asosick",
       },
       {
         name: "X",
-        url: "https://x.com/leo_mirand4",
-      },
+        url: "https://x.com/asosick_",
+      }
     ],
   },
 
@@ -69,12 +73,12 @@ const socialIcon = (socialName: string) => {
       <h2 class="text-lg text-primary text-center mb-2 tracking-wider">Team</h2>
 
       <h2 class="text-3xl md:text-4xl text-center font-bold">
-        The Company Dream Team
+        Team
       </h2>
     </div>
 
     <div
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+      class="flex justify-center gap-8 flex-wrap"
     >
       <Card
         v-for="{
@@ -85,14 +89,14 @@ const socialIcon = (socialName: string) => {
           socialNetworks,
         } in teamList"
         :key="imageUrl"
-        class="bg-muted/60 dark:bg-card flex flex-col h-full overflow-hidden group/hoverimg"
+        class="bg-muted/60 dark:bg-card flex flex-col h-full overflow-hidden group/hoverimg w-full sm:w-[280px]"
       >
-        <CardHeader class="p-0 gap-0">
+         <CardHeader class="p-0 gap-0">
           <div class="h-full overflow-hidden">
             <img
               :src="imageUrl"
               alt=""
-              class="w-full aspect-square object-cover saturate-0 transition-all duration-200 ease-linear size-full group-hover/hoverimg:saturate-100 group-hover/hoverimg:scale-[1.01]"
+              class="w-full aspect-[4/5] object-cover saturate-0 transition-all duration-200 ease-linear size-full group-hover/hoverimg:saturate-100 group-hover/hoverimg:scale-[1.01]"
             />
           </div>
           <CardTitle class="py-6 pb-4 px-6"

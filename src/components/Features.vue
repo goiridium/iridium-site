@@ -23,37 +23,37 @@ const featureList: FeaturesProps[] = [
     icon: "tabletSmartphone",
     title: "Mobile Friendly",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. A odio velit cum aliquam, consectetur.",
+      "Let Iridium handle responsiveness so you can focus on building your app.",
   },
   {
     icon: "badgeCheck",
-    title: "Social Proof",
+    title: "Single Binary Deployment",
     description:
-      "Lorem ipsum dolor sit amet consectetur. Natus consectetur, odio ea accusamus aperiam.",
+      "Golang produces a single binary, making deployments easy while better obfuscating source code than interpreted languages.",
   },
   {
     icon: "goal",
-    title: "Targeted Content",
+    title: "Desktop App Support",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. odio ea accusamus aperiam.",
+      "Iridium is compatible with Wails, a phenomenal project that makes creating desktop apps with Go easy.",
   },
   {
     icon: "pictureInPicture",
-    title: "Strong Visuals",
+    title: "Customizable",
     description:
-      "Lorem elit. A odio velit cum aliquam. Natus consectetur dolores, odio ea accusamus aperiam.",
+      "Override css styles, components & layouts, or even our resolution layer to tailor Iridium to your needs.",
   },
   {
     icon: "mousePointerClick",
-    title: "Clear CTA",
+    title: "ShadCN Theme support",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing. odio ea accusamus consectetur.",
+      "Drop-in any shadcn theme to change Iridium's look easily.",
   },
   {
     icon: "newspaper",
-    title: "Clear Headline",
+    title: "Plugin System",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. A odio velit cum aliquam. Natus consectetur.",
+      "Coming soon! Create and share plugins.",
   },
 ];
 
@@ -89,14 +89,11 @@ const iconMap: Record<
     </h2>
 
     <h2 class="text-3xl md:text-4xl text-center font-bold mb-4">
-      What Makes Us Different
+      What to expect
     </h2>
 
-    <h3 class="md:w-1/2 mx-auto text-xl text-center text-muted-foreground mb-8">
-      Lorem ipsum dolor, sit amet consectetur adipisicing elit. Voluptatem
-      fugiat, odit similique quasi sint reiciendis quidem iure veritatis optio
-      facere tenetur.
-    </h3>
+    <!-- <h3 class="md:w-1/2 mx-auto text-xl text-center text-muted-foreground mb-8">
+    </h3> -->
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <div
