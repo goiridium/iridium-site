@@ -10,6 +10,7 @@ import {
 import LinkedInIcon from "@/icons/LinkedInIcon.vue";
 import GithubIcon from "@/icons/GithubIcon.vue";
 import XIcon from "@/icons/XIcon.vue";
+import { Link } from "lucide-vue-next";
 
 interface TeamProps {
   imageUrl: string;
@@ -44,7 +45,11 @@ const teamList: TeamProps[] = [
       {
         name: "X",
         url: "https://x.com/asosick_",
-      }
+      },
+      {
+        name: "Link",
+        url: "https://sosick.ca",
+      },
     ],
   },
 
@@ -60,6 +65,9 @@ const socialIcon = (socialName: string) => {
 
     case "X":
       return XIcon;
+
+    case "Link":
+      return Link;
   }
 };
 </script>
@@ -125,7 +133,7 @@ const socialIcon = (socialName: string) => {
             class="hover:opacity-80 transition-all"
             :aria-label="`Visit our ${name} page`"
           >
-            <component :is="socialIcon(name)" />
+            <component class="size-4" :is="socialIcon(name)" />
           </a>
         </CardFooter>
       </Card>

@@ -53,36 +53,6 @@ import { Anvil } from "lucide-vue-next";
               </a>
             </div>
           </div>
-
-          <div class="flex flex-col gap-2">
-            <h3 class="font-bold text-lg">Help</h3>
-            <div>
-              <a
-                href="#"
-                class="opacity-60 hover:opacity-100"
-              >
-                Contact Us
-              </a>
-            </div>
-
-            <div>
-              <a
-                href="#"
-                class="opacity-60 hover:opacity-100"
-              >
-                FAQ
-              </a>
-            </div>
-
-            <div>
-              <a
-                href="#"
-                class="opacity-60 hover:opacity-100"
-              >
-                Feedback
-              </a>
-            </div>
-          </div>
         </div>
       </div>
     </div>
