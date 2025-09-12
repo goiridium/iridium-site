@@ -38,13 +38,13 @@ const featureList: FeaturesProps[] = [
     icon: "slidersHorizontal",
     title: "Customizable",
     description:
-      "Override css styles, components & layouts, or even our resolution layer to tailor Iridium to your needs.",
+      "Override css styles, components & layouts, or even our end-to-end resolution layer to tailor Iridium to your needs.",
   },
   {
     icon: "palette",
     title: "Shadcn Theme support",
     description:
-      "Drop-in any shadcn theme to and change Iridium's look instantly.",
+      "Drop-in any shadcn theme and change Iridium's look instantly.",
   },
   {
     icon: "plug",

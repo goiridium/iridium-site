@@ -28,14 +28,14 @@ const FAQList: FAQProps[] = [
     question: 
       "What dependencies does Iridium use?",
     answer:
-      "Iridium's core dependencies are HTMX, Alpine.JS, Templ, & TailwindCSS. Optional dependencies are GORM & Chart.JS, to power DB integration & charts. As of right now GORM is required, but with some additional work, it will be optional.",
+      "Iridium's core dependencies are HTMX, Alpine.JS, Templ, & TailwindCSS. Chart.js is only required if widgets are added. As of right now GORM & LucideIcons are required, but with some additional work, these should become optional.",
     value: "item-3",
   },
   {
     question:
       "Is this just another go framework?",
     answer:
-      "Iridium tries hard not to be a golang framework. We don't force you to use our logger, don't handle your DB migrations, & allow you to decide if you want to use an ORM or power everything from files/apis/etc. We also don't own your router & only use net/http interally.",
+      "Iridium tries hard not to be a golang framework. We don't force you to use our logger, don't handle your DB migrations, & allow you to decide if you want to use an ORM or power everything from files/apis/arrays/etc. We also don't own your router & only use net/http interally.",
     value: "item-4",
   },
   {

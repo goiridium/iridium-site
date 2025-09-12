@@ -6,11 +6,13 @@ import Features from "./components/Features.vue";
 import Team from "./components/Team.vue";
 import FAQ from "./components/FAQ.vue";
 import Footer from "./components/Footer.vue";
+import Benefits from "./components/Benefits.vue";
 </script>
 
 <template>
   <Navbar />
   <Hero />
+  <Benefits />
   <Features />
   <FAQ />
   <Team />
