@@ -45,8 +45,8 @@ const routeList: RouteProps[] = [
     label: "Docs",
   },
   {
-    href: "https://demo.iridiumgo.dev",
-    label: "Demo",
+    href: "/",
+    label: "Demo (coming soon)",
   },
   {
     href: "#features",
@@ -116,7 +116,7 @@ const isOpen = ref<boolean>(false);
                   href="/"
                   class="flex items-center"
                 >
-                  <ChevronsDown
+                  <Anvil
                     class="bg-gradient-to-tr from-primary/70 via-primary to-primary/70 rounded-lg size-9 mr-2 border text-white"
                   />
                   Iridium
@@ -183,7 +183,7 @@ const isOpen = ref<boolean>(false);
       >
         <a
           aria-label="View on GitHub"
-          href="https://github.com/leoMirandaa/shadcn-vue-landing-page.git"
+          href="https://github.com/iridiumgo/iridium"
           target="_blank"
         >
           <GithubIcon class="size-5" />

@@ -14,8 +14,8 @@ interface FAQProps {
 
 const FAQList: FAQProps[] = [
   {
-    question: "Is Iridium free to use?",
-    answer: "Yes! It is MIT licensed, now and forever.",
+    question: "Is Iridium  MIT licensed?",
+    answer: "Yes! That will never change.",
     value: "item-1",
   },
   {
@@ -28,14 +28,14 @@ const FAQList: FAQProps[] = [
     question: 
       "What dependencies does Iridium use?",
     answer:
-      "Iridium's core dependencies are HTMX, Alpine.JS, Templ, & TailwindCSS (mostly to enable shadcn theme integration). Optional dependencies are GORM & Chart.JS, to power DB integration & charts. As of right now GORM is required, but with some additional work, it will be optional.",
+      "Iridium's core dependencies are HTMX, Alpine.JS, Templ, & TailwindCSS. Optional dependencies are GORM & Chart.JS, to power DB integration & charts. As of right now GORM is required, but with some additional work, it will be optional.",
     value: "item-3",
   },
   {
     question:
       "Is this just another go framework?",
     answer:
-      "Iridium tries hard not to be a golang framework. We don't force you to use our logger, don't handle your DB migrations, allow you to decide if you want to use GORM or another ORM (or none at all), and don't own your router. You do need buy in for HTMX, Alpine, & Templ when working inside Iridium however.",
+      "Iridium tries hard not to be a golang framework. We don't force you to use our logger, don't handle your DB migrations, & allow you to decide if you want to use an ORM or power everything from files/apis/etc. We also don't own your router & only use net/http interally.",
     value: "item-4",
   },
   {
@@ -83,9 +83,9 @@ const FAQList: FAQProps[] = [
         class="text-muted-foreground"
       >
         <a
-          href="#"
+          href="https://github.com/iridiumgo/iridium/issues"
           class="underline"
-          >Contact us</a
+          >Check our github</a
         >
       </a>
     </h3>

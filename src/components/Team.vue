@@ -70,10 +70,10 @@ const socialIcon = (socialName: string) => {
     class="container lg:w-[75%] py-24 sm:py-32"
   >
     <div class="text-center mb-8">
-      <h2 class="text-lg text-primary text-center mb-2 tracking-wider">Team</h2>
+      <h2 class="text-lg text-primary text-center mb-2 tracking-wider"></h2>
 
       <h2 class="text-3xl md:text-4xl text-center font-bold">
-        Team
+        Maintainers
       </h2>
     </div>
 

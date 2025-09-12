@@ -2,16 +2,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import {
-  Paintbrush,
-  MessageCircle,
   TabletSmartphone,
-  BadgeCheck,
-  Goal,
-  PictureInPicture,
-  MousePointerClick,
-  Newspaper,
+  PackageCheck,
+  AppWindow,
+  SlidersHorizontal,
+  Palette,
+  Plug,
 } from "lucide-vue-next";
-
 interface FeaturesProps {
   icon: string;
   title: string;
@@ -23,34 +20,34 @@ const featureList: FeaturesProps[] = [
     icon: "tabletSmartphone",
     title: "Mobile Friendly",
     description:
-      "Let Iridium handle responsiveness so you can focus on building your app.",
+      "Iridium adapts your application for mobile & desktop automatically.",
   },
   {
-    icon: "badgeCheck",
+    icon: "packageCheck",
     title: "Single Binary Deployment",
     description:
-      "Golang produces a single binary, making deployments easy while better obfuscating source code than interpreted languages.",
+      "Golang produces a single binary, making deployments easy.",
   },
   {
-    icon: "goal",
+    icon: "appWindow",
     title: "Desktop App Support",
     description:
       "Iridium is compatible with Wails, a phenomenal project that makes creating desktop apps with Go easy.",
   },
   {
-    icon: "pictureInPicture",
+    icon: "slidersHorizontal",
     title: "Customizable",
     description:
       "Override css styles, components & layouts, or even our resolution layer to tailor Iridium to your needs.",
   },
   {
-    icon: "mousePointerClick",
-    title: "ShadCN Theme support",
+    icon: "palette",
+    title: "Shadcn Theme support",
     description:
-      "Drop-in any shadcn theme to change Iridium's look easily.",
+      "Drop-in any shadcn theme to and change Iridium's look instantly.",
   },
   {
-    icon: "newspaper",
+    icon: "plug",
     title: "Plugin System",
     description:
       "Coming soon! Create and share plugins.",
@@ -60,22 +57,18 @@ const featureList: FeaturesProps[] = [
 const iconMap: Record<
   string,
   | typeof TabletSmartphone
-  | typeof BadgeCheck
-  | typeof Goal
-  | typeof PictureInPicture
-  | typeof Paintbrush
-  | typeof MousePointerClick
-  | typeof MessageCircle
-  | typeof Newspaper
+  | typeof PackageCheck
+  | typeof AppWindow
+  | typeof SlidersHorizontal
+  | typeof Palette
+  | typeof Plug
 > = {
   tabletSmartphone: TabletSmartphone,
-  badgeCheck: BadgeCheck,
-  goal: Goal,
-  pictureInPicture: PictureInPicture,
-  paintbrush: Paintbrush,
-  mousePointerClick: MousePointerClick,
-  messageCircle: MessageCircle,
-  newspaper: Newspaper,
+  packageCheck: PackageCheck,
+  appWindow: AppWindow,
+  slidersHorizontal: SlidersHorizontal,
+  palette: Palette,
+  plug: Plug,
 };
 </script>
 
