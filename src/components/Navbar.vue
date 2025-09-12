@@ -7,11 +7,9 @@ mode.value = "dark";
 
 import {
   NavigationMenu,
-  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
-  NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import {
   Sheet,
@@ -25,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-import { Anvil, ChevronsDown, Menu } from "lucide-vue-next";
+import { Anvil, Menu } from "lucide-vue-next";
 import GithubIcon from "@/icons/GithubIcon.vue";
 import ToggleTheme from "./ToggleTheme.vue";
 
@@ -34,10 +32,10 @@ interface RouteProps {
   label: string;
 }
 
-interface FeatureProps {
-  title: string;
-  description: string;
-}
+// interface FeatureProps {
+//   title: string;
+//   description: string;
+// }
 
 const routeList: RouteProps[] = [
   {
@@ -91,7 +89,7 @@ const isOpen = ref<boolean>(false);
       class="font-bold text-lg flex items-center"
     >
       <Anvil
-        class="bg-gradient-to-tr from-primary via-primary/70 to-primary rounded-lg w-7 h-7 mr-2 border text-white"
+        class="bg-gradient-to-tr from-primary via-primary/70 to-primary rounded-lg w-7 h-7 mr-2 border text-white p-1.5"
       />
       Iridium</a
     >
@@ -117,7 +115,7 @@ const isOpen = ref<boolean>(false);
                   class="flex items-center"
                 >
                   <Anvil
-                    class="bg-gradient-to-tr from-primary/70 via-primary to-primary/70 rounded-lg size-9 mr-2 border text-white"
+                    class="bg-gradient-to-tr from-primary/70 via-primary to-primary/70 rounded-lg size-9 mr-2 border text-white p-1.5"
                   />
                   Iridium
                 </a>
