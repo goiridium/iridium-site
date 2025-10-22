@@ -254,11 +254,12 @@ onMounted(() => {
         <div class="max-w-5xl mx-auto">
           <div class="grid lg:grid-cols-4 gap-8">
             <!-- Main Content (3/4 width) -->
-            <div class="col-span-4">
+
+            <div class="lg:col-span-3">
               <div class="flex flex-wrap items-center gap-4">
                 <RouterLink
                     to="/plugins"
-                    class="inline-flex items-center gap-2 px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-lg transition-colors"
+                    class="inline-flex items-center gap-2  py-2  bg-background underline underline-offset-4 hover:text-accent-foreground rounded-lg transition-colors"
                 >
                   ← Back
                 </RouterLink>
@@ -267,9 +268,6 @@ onMounted(() => {
                              :url="githubUrl"
                              class="ml-auto" />
               </div>
-            </div>
-            <div class="lg:col-span-3">
-
               <div class="flex items-start justify-between mb-6">
                 <div class="flex-1">
                   <div class="flex items-center gap-3 mb-2">
