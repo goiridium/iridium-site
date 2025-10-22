@@ -12,7 +12,19 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, Tag, X } from 'lucide-vue-next'; // Added icons for UI
+// Added more icons and swapped for the orange theme
+import {
+  Search,
+  Tag,
+  X,
+  ArrowRight,
+  PackageSearch,
+  Star,
+  Users,
+  ListTree,
+  Wrench,
+  Flame,
+} from 'lucide-vue-next';
 
 import Navbar from "../components/Navbar.vue";
 import Footer from "../components/Footer.vue";
@@ -171,13 +183,11 @@ watch([search, selectedVersion, selectedTags], () => {
 const nextPage = () => {
   if (currentPage.value < totalPages.value) {
     currentPage.value++;
-    window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll to top
   }
 };
 const prevPage = () => {
   if (currentPage.value > 1) {
     currentPage.value--;
-    window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll to top
   }
 };
 
@@ -206,20 +216,38 @@ const filtersActive = computed(() => {
 
 <template>
   <Navbar />
-  <section class="container py-12">
+  <section class="container py-12 relative overflow-hidden">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] md:w-[100%] h-[800px] -z-10
+                bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))]
+                from-orange-100/50 via-transparent to-transparent
+                dark:from-orange-900/30 dark:via-transparent"
+    />
+
     <div class="max-w-6xl mx-auto">
-      <div class="text-center mb-12">
-        <h2 class="text-4xl font-bold mb-4">Plugin Directory</h2>
-        <p class="text-muted-foreground text-lg">
-          Discover community plugins for Iridium
-        </p>
+      <div class="flex flex-col md:flex-row justify-between md:items-center text-center md:text-left mb-8">
+        <div>
+          <h2 class="text-4xl font-bold mb-4">Plugin Directory</h2>
+          <p class="text-muted-foreground text-lg">
+            Discover community plugins for Iridium
+          </p>
+        </div>
+        <div class="mt-6 md:mt-0 md:ml-6 flex-shrink-0">
+          <a href="https://docs.iridiumgo.dev/v1/plugins" target="_blank" rel="noopener noreferrer">
+            <Button size="lg" class="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-md px-6 font-medium text-white transition-all duration-300 hover:scale-105 focus:ring-4 focus:ring-orange-500/50
+                                   bg-gradient-to-r from-orange-500 to-red-500
+                                   hover:from-orange-600 hover:to-red-600
+                                    hover:shadow-lg dark:shadow-orange-500/30 dark:hover:shadow-orange-400/40">
+              <Wrench class="w-5 h-5 mr-2 transition-transform duration-300 group-hover:rotate-12" />
+              <span>Create your own plugin</span>
+              <ArrowRight class="w-5 h-5 ml-2 transition-transform duration-300 group-hover:translate-x-1" />
+            </Button>
+          </a>
+        </div>
       </div>
 
       <div v-if="featuredPlugins.length > 0" class="mb-16">
         <div class="flex items-center gap-2 mb-6">
-          <svg class="w-6 h-6 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-          </svg>
+          <Star class="w-6 h-6 text-orange-500" fill="currentColor" />
           <h3 class="text-2xl font-bold">Featured Plugins</h3>
         </div>
 
@@ -230,13 +258,11 @@ const filtersActive = computed(() => {
               :to="`/plugins/${p.slug}`"
               class="group block"
           >
-            <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border-yellow-500/50">
+            <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border border-orange-500/50 hover:border-orange-500">
               <div class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted relative">
                 <div class="absolute top-2 right-2 z-10">
-                  <div class="bg-yellow-500 text-yellow-950 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                    </svg>
+                  <div class="bg-orange-500 text-orange-950 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
+                    <Star class="w-3 h-3" fill="currentColor" />
                     Featured
                   </div>
                 </div>
@@ -253,7 +279,7 @@ const filtersActive = computed(() => {
 
               <CardHeader class="pb-2">
                 <div class="flex items-start justify-between gap-2">
-                  <CardTitle class="text-lg group-hover:text-primary transition-colors">
+                  <CardTitle class="text-lg group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
                     {{ p.name }}
                   </CardTitle>
                 </div>
@@ -278,7 +304,7 @@ const filtersActive = computed(() => {
                     <span
                         v-for="version in p.supportedVersions"
                         :key="version"
-                        class="text-xs px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium"
+                        class="text-xs px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 font-medium"
                     >
                       v{{ version }}
                     </span>
@@ -289,7 +315,7 @@ const filtersActive = computed(() => {
                   <span
                       v-for="tag in p.tags?.slice(0, 3) || []"
                       :key="tag"
-                      class="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary dark:bg-primary/20"
+                      class="text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/70 dark:text-orange-300"
                   >
                     {{ tag }}
                   </span>
@@ -307,7 +333,10 @@ const filtersActive = computed(() => {
       </div>
 
       <div>
-        <h3 class="text-2xl font-bold mb-6">Community Plugins</h3>
+        <div class="flex items-center gap-2 mb-6">
+          <Users class="w-6 h-6 text-orange-500" />
+          <h3 class="text-2xl font-bold">Community Plugins</h3>
+        </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div class="relative col-span-1 md:col-span-2">
@@ -316,31 +345,34 @@ const filtersActive = computed(() => {
                 v-model="search"
                 type="search"
                 placeholder="Search plugins by name, author, or description..."
-                class="pl-10 h-11"
+                class="pl-10 h-11 focus:ring-orange-500 focus:border-orange-500"
                 aria-label="Search plugins"
             />
           </div>
 
-          <Select v-model="selectedVersion">
-            <SelectTrigger class="h-11" aria-label="Filter by version">
-              <SelectValue placeholder="All versions" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All versions</SelectItem>
-              <SelectItem
-                  v-for="version in allVersions"
-                  :key="version"
-                  :value="String(version)"
-              >
-                Iridium v{{ version }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <div class="relative">
+            <ListTree class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <Select v-model="selectedVersion">
+              <SelectTrigger class="h-11 pl-10 focus:ring-orange-500 focus:border-orange-500" aria-label="Filter by version">
+                <SelectValue placeholder="All versions" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All versions</SelectItem>
+                <SelectItem
+                    v-for="version in allVersions"
+                    :key="version"
+                    :value="String(version)"
+                >
+                  Iridium v{{ version }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div class="mb-8">
           <div class="flex items-center gap-2 mb-3">
-            <Tag class="w-4 h-4 text-muted-foreground" />
+            <Flame class="w-4 h-4 text-muted-foreground" />
             <h4 class="text-sm font-medium text-muted-foreground">Filter by tag</h4>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -350,6 +382,10 @@ const filtersActive = computed(() => {
                 @click="toggleTag(tag)"
                 :variant="selectedTags.includes(tag) ? 'default' : 'outline'"
                 class="cursor-pointer transition-all hover:scale-105"
+                :class="{
+                'bg-orange-600 hover:bg-orange-700 text-white dark:bg-orange-500 dark:hover:bg-orange-600': selectedTags.includes(tag),
+                'border-orange-500/50 text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-900/50': !selectedTags.includes(tag)
+              }"
             >
               {{ tag }}
             </Badge>
@@ -358,7 +394,7 @@ const filtersActive = computed(() => {
                 @click="clearFilters"
                 variant="ghost"
                 size="sm"
-                class="h-auto text-muted-foreground hover:bg-transparent hover:text-destructive"
+                class="h-auto text-muted-foreground hover:bg-transparent hover:text-red-500"
             >
               <X class="w-4 h-4 mr-1" />
               Clear all
@@ -373,7 +409,7 @@ const filtersActive = computed(() => {
               :to="`/plugins/${p.slug}`"
               class="group block"
           >
-            <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card">
+            <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border border-transparent group-hover:border-orange-500/50">
               <div class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted">
                 <img
                     v-if="p.previewImage"
@@ -388,7 +424,7 @@ const filtersActive = computed(() => {
 
               <CardHeader class="pb-2">
                 <div class="flex items-start justify-between gap-2">
-                  <CardTitle class="text-lg group-hover:text-primary transition-colors">
+                  <CardTitle class="text-lg group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
                     {{ p.name }}
                   </CardTitle>
                 </div>
@@ -413,7 +449,7 @@ const filtersActive = computed(() => {
                       <span
                           v-for="version in p.supportedVersions"
                           :key="version"
-                          class="text-xs px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium"
+                          class="text-xs px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 font-medium"
                       >
                         v{{ version }}
                       </span>
@@ -424,7 +460,7 @@ const filtersActive = computed(() => {
                     <span
                         v-for="tag in p.tags?.slice(0, 3) || []"
                         :key="tag"
-                        class="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary dark:bg-primary/20"
+                        class="text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/70 dark:text-orange-300"
                     >
                       {{ tag }}
                     </span>
@@ -441,7 +477,9 @@ const filtersActive = computed(() => {
         </div>
 
           <div v-if="filtered.length === 0" class="mt-12 text-center">
-            <div class="text-6xl mb-4 opacity-50">?️</div>
+            <div class="text-6xl mb-4 text-muted-foreground/50">
+              <PackageSearch class="w-20 h-20 inline-block" />
+            </div>
             <h3 class="text-xl font-semibold mb-2">No plugins found</h3>
             <p class="text-muted-foreground">Try adjusting your search terms or filters.</p>
           </div>
@@ -452,6 +490,7 @@ const filtersActive = computed(() => {
               @click="prevPage"
               :disabled="currentPage === 1"
               variant="outline"
+              class="hover:bg-orange-100 dark:hover:bg-orange-900/50 hover:border-orange-400"
           >
             Previous
           </Button>
@@ -462,6 +501,7 @@ const filtersActive = computed(() => {
               @click="nextPage"
               :disabled="currentPage === totalPages"
               variant="outline"
+              class="hover:bg-orange-100 dark:hover:bg-orange-900/50 hover:border-orange-400"
           >
             Next
           </Button>
