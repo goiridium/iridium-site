@@ -54,6 +54,10 @@ const routeList: RouteProps[] = [
     href: "#faq",
     label: "FAQ",
   },
+  {
+    href: "/plugins",
+    label: "Plugins",
+  }
 ];
 
 // const featureList: FeatureProps[] = [
