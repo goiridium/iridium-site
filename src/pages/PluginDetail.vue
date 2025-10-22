@@ -17,6 +17,8 @@ import GithubIcon from "@/icons/GithubIcon.vue";
 import LinkedInIcon from "@/icons/LinkedInIcon.vue";
 import TwitterIcon from "@/icons/TwitterIcon.vue";
 
+
+
 interface Author {
   id: string;
   name: string;
@@ -60,21 +62,6 @@ const error = ref("");
 const authors = ref<Author[]>(authorsData);
 const plugins = ref<Plugin[]>(pluginsData);
 
-// Configure marked with highlight.js - simplified approach
-marked.setOptions({
-  highlight: function(code: string, lang: string) {
-    if (lang && hljs.getLanguage(lang)) {
-      try {
-        return hljs.highlight(code, { language: lang }).value;
-      } catch (err) {
-        console.error('Highlight error:', err);
-      }
-    }
-    return hljs.highlightAuto(code).value;
-  },
-  breaks: true,
-  gfm: true,
-});
 
 const githubUrl = computed(() => {
   return plugin.value ? `https://github.com/${plugin.value.githubRepo}` : "";
@@ -263,6 +250,7 @@ onMounted(() => {
   // Fetch readme and then setup handlers
   fetchReadme().then(() => {
     nextTick(() => {
+      hljs.highlightAll()
       setupHashLinkHandlers();
       handleHashNavigation();
     });
@@ -624,7 +612,7 @@ onMounted(() => {
 }
 
 .markdown-body pre {
-  padding: 16px;
+  padding: 3px;
   overflow: auto;
   font-size: 85%;
   line-height: 1.45;
@@ -634,15 +622,11 @@ onMounted(() => {
 }
 
 .markdown-body pre code {
-  display: inline;
+  display: block;
   padding: 0;
   margin: 0;
-  overflow: visible;
-  line-height: inherit;
-  word-wrap: normal;
-  background-color: transparent;
-  border: 0;
-  font-size: 100%;
+
+
 }
 
 .markdown-body table {
