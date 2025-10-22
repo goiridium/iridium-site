@@ -1,6 +1,22 @@
 
 [
   {
+    "id": "iridium",
+    "name": "Iridium",
+    "avatar": "https://avatars.githubusercontent.com/u/231770775?s=200&v=4",
+    "bio": "Full-stack developer passionate about HTMX and modern web technologies. Building tools to make auth easier.",
+    "website": "https://iridiumgo.dev",
+    "github": "iridiumgo"
+  },
+  {
+    "id": "august",
+    "name": "August Sosick",
+    "avatar": "https://avatars.githubusercontent.com/u/57464533?v=4",
+    "bio": "Full-stack developer passionate about HTMX and modern web technologies. Building tools to make auth easier.",
+    "website": "https://sosick.ca",
+    "github": "asosick"
+  },
+  {
     "id": "alice",
     "name": "Alice Johnson",
     "avatar": "https://github.com/alice.png",

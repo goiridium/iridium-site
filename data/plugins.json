@@ -3,7 +3,7 @@
     "id": "p1",
     "slug": "htmx-auth",
     "name": "HTMX Auth Helper",
-    "authorId": "alice",
+    "authorId": "august",
     "description": "Simple auth helpers for HTMX-driven flows with session management and middleware support.",
     "previewImage": "https://filamentphp.com/images/content/plugins/images/asosick-layout-manager.webp",
     "githubRepo": "asosick/filament-layout-manager",

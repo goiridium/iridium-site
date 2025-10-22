@@ -107,15 +107,7 @@ const communityPlugins = computed(() => {
 });
 
 // Get all unique tags for filtering
-const allTags = computed(() => {
-  const tags = new Set<string>();
-  plugins.value.forEach(plugin => {
-    if (plugin.tags) {
-      plugin.tags.forEach(tag => tags.add(tag));
-    }
-  });
-  return Array.from(tags).sort();
-});
+const filterableTags = ["forms", "tables", "charts", "notifications", "auth", "dark-mode", "database", "middleware", "themes", "widgets"]
 
 // Get all unique versions for filtering
 const allVersions = computed(() => {
@@ -377,7 +369,7 @@ const filtersActive = computed(() => {
           </div>
           <div class="flex flex-wrap gap-2">
             <Badge
-                v-for="tag in allTags"
+                v-for="tag in filterableTags"
                 :key="tag"
                 @click="toggleTag(tag)"
                 :variant="selectedTags.includes(tag) ? 'default' : 'outline'"
