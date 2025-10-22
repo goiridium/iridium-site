@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, nextTick } from "vue";
+import { ref, onMounted, computed, nextTick, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { marked } from "marked";
 import hljs from 'highlight.js';
@@ -10,12 +10,12 @@ import Footer from "../components/Footer.vue";
 import authorsData from "../../data/authors.json";
 import pluginsData from "../../data/plugins.json";
 import GithubStars from "@/components/custom/GithubStars.vue";
-import WebsiteIcon from "@/icons/WebsiteIcon.vue";
-import TwitterIcon from "@/icons/TwitterIcon.vue";
-import BlueSkyIcon from "@/icons/BlueSkyIcon.vue";
-import LinkedInIcon from "@/icons/LinkedInIcon.vue";
 import DribbleIcon from "@/icons/DribbleIcon.vue";
+import BlueSkyIcon from "@/icons/BlueSkyIcon.vue";
+import WebsiteIcon from "@/icons/WebsiteIcon.vue";
 import GithubIcon from "@/icons/GithubIcon.vue";
+import LinkedInIcon from "@/icons/LinkedInIcon.vue";
+import TwitterIcon from "@/icons/TwitterIcon.vue";
 
 interface Author {
   id: string;
@@ -60,7 +60,7 @@ const error = ref("");
 const authors = ref<Author[]>(authorsData);
 const plugins = ref<Plugin[]>(pluginsData);
 
-// Configure marked with highlight.js
+// Configure marked with highlight.js - simplified approach
 marked.setOptions({
   highlight: function(code: string, lang: string) {
     if (lang && hljs.getLanguage(lang)) {
@@ -75,7 +75,6 @@ marked.setOptions({
   breaks: true,
   gfm: true,
 });
-
 
 const githubUrl = computed(() => {
   return plugin.value ? `https://github.com/${plugin.value.githubRepo}` : "";
@@ -145,7 +144,10 @@ const socialLinks = computed(() => {
 });
 
 async function fetchReadme() {
-  if (!plugin.value) return;
+  if (!plugin.value) {
+    loading.value = false;
+    return;
+  }
 
   try {
     loading.value = true;
@@ -172,17 +174,34 @@ async function fetchReadme() {
 
 const renderedMarkdown = computed(() => {
   if (!readmeContent.value) return "";
-  return marked(readmeContent.value);
+
+  try {
+    // Process markdown and handle hash links
+    let html = marked.parse(readmeContent.value) as string;
+
+    // Replace hash links to make them work with smooth scrolling
+    html = html.replace(
+        /<a href="#([^"]+)"([^>]*)>/g,
+        '<a href="#$1" class="hash-link text-primary hover:underline font-medium"$2>'
+    );
+
+    return html;
+  } catch (err) {
+    console.error('Markdown parsing error:', err);
+    return '';
+  }
 });
 
 // Handle hash navigation
 function handleHashNavigation() {
   if (route.hash) {
     nextTick(() => {
-      const element = document.querySelector(route.hash);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+      setTimeout(() => {
+        const element = document.querySelector(route.hash);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
     });
   }
 }
@@ -190,28 +209,37 @@ function handleHashNavigation() {
 // Set up click handler for hash links
 function setupHashLinkHandlers() {
   nextTick(() => {
-    const markdownContainer = document.querySelector('.markdown-body');
-    if (!markdownContainer) return;
+    setTimeout(() => {
+      const markdownContainer = document.querySelector('.markdown-body');
+      if (!markdownContainer) return;
 
-    const hashLinks = markdownContainer.querySelectorAll('a[href^="#"]');
-    hashLinks.forEach(link => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const href = link.getAttribute('href');
-        if (href) {
-          const targetElement = document.querySelector(href);
-          if (targetElement) {
-            targetElement.scrollIntoView({ behavior: 'smooth' });
-            // Update URL hash without triggering navigation
-            window.history.replaceState(null, '', href);
+      const hashLinks = markdownContainer.querySelectorAll('a.hash-link[href^="#"]');
+      hashLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const href = link.getAttribute('href');
+          if (href) {
+            const targetElement = document.querySelector(href);
+            if (targetElement) {
+              targetElement.scrollIntoView({ behavior: 'smooth' });
+              // Update URL hash without triggering navigation
+              window.history.replaceState(null, '', href);
+            }
           }
-        }
+        });
       });
-    });
+    }, 200);
   });
 }
 
-onMounted(async () => {
+// Watch for rendered markdown changes to setup handlers
+watch(renderedMarkdown, (newValue) => {
+  if (newValue) {
+    setupHashLinkHandlers();
+  }
+});
+
+onMounted(() => {
   const slug = route.params.slug as string;
   const foundPlugin = plugins.value.find(p => p.slug === slug);
 
@@ -232,9 +260,13 @@ onMounted(async () => {
     author
   };
 
-  await fetchReadme();
-  setupHashLinkHandlers();
-  handleHashNavigation();
+  // Fetch readme and then setup handlers
+  fetchReadme().then(() => {
+    nextTick(() => {
+      setupHashLinkHandlers();
+      handleHashNavigation();
+    });
+  });
 });
 </script>
 
@@ -373,6 +405,7 @@ onMounted(async () => {
                       <template v-if="link.icon === 'dribbble'">
                         <DribbleIcon/>
                       </template>
+
                       <span class="truncate">{{ link.name }}</span>
                     </a>
                   </div>
@@ -430,7 +463,6 @@ onMounted(async () => {
                 v-else-if="renderedMarkdown"
                 class="markdown-body p-8"
                 v-html="renderedMarkdown"
-                @vue:mounted="setupHashLinkHandlers"
             ></div>
 
             <div v-else class="text-center py-12">
@@ -484,6 +516,16 @@ onMounted(async () => {
 }
 
 .markdown-body a:hover {
+  text-decoration: underline;
+}
+
+.markdown-body .hash-link {
+  color: hsl(var(--primary));
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.markdown-body .hash-link:hover {
   text-decoration: underline;
 }
 
