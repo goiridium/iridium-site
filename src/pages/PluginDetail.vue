@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, nextTick, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { marked } from "marked";
+import { marked, Renderer } from "marked";
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -16,8 +16,6 @@ import WebsiteIcon from "@/icons/WebsiteIcon.vue";
 import GithubIcon from "@/icons/GithubIcon.vue";
 import LinkedInIcon from "@/icons/LinkedInIcon.vue";
 import TwitterIcon from "@/icons/TwitterIcon.vue";
-
-
 
 interface Author {
   id: string;
@@ -62,10 +60,7 @@ const error = ref("");
 const authors = ref<Author[]>(authorsData);
 const plugins = ref<Plugin[]>(pluginsData);
 
-
-const githubUrl = computed(() => {
-  return plugin.value ? `https://github.com/${plugin.value.githubRepo}` : "";
-});
+const githubUrl = computed(() => plugin.value ? `https://github.com/${plugin.value.githubRepo}` : "");
 
 const readmeUrl = computed(() => {
   if (!plugin.value) return "";
@@ -79,53 +74,12 @@ const socialLinks = computed(() => {
   const author = plugin.value.author;
   const links = [];
 
-  if (author.website) {
-    links.push({
-      name: 'Website',
-      url: author.website,
-      icon: 'website'
-    });
-  }
-
-  if (author.github) {
-    links.push({
-      name: 'GitHub',
-      url: `https://github.com/${author.github}`,
-      icon: 'github'
-    });
-  }
-
-  if (author.twitter) {
-    links.push({
-      name: 'Twitter',
-      url: `https://twitter.com/${author.twitter}`,
-      icon: 'twitter'
-    });
-  }
-
-  if (author.bluesky) {
-    links.push({
-      name: 'Bluesky',
-      url: `https://bsky.app/profile/${author.bluesky}`,
-      icon: 'bluesky'
-    });
-  }
-
-  if (author.linkedin) {
-    links.push({
-      name: 'LinkedIn',
-      url: `https://linkedin.com/in/${author.linkedin}`,
-      icon: 'linkedin'
-    });
-  }
-
-  if (author.dribbble) {
-    links.push({
-      name: 'Dribbble',
-      url: `https://dribbble.com/${author.dribbble}`,
-      icon: 'dribbble'
-    });
-  }
+  if (author.website) links.push({ name: 'Website', url: author.website, icon: 'website' });
+  if (author.github) links.push({ name: 'GitHub', url: `https://github.com/${author.github}`, icon: 'github' });
+  if (author.twitter) links.push({ name: 'Twitter', url: `https://twitter.com/${author.twitter}`, icon: 'twitter' });
+  if (author.bluesky) links.push({ name: 'Bluesky', url: `https://bsky.app/profile/${author.bluesky}`, icon: 'bluesky' });
+  if (author.linkedin) links.push({ name: 'LinkedIn', url: `https://linkedin.com/in/${author.linkedin}`, icon: 'linkedin' });
+  if (author.dribbble) links.push({ name: 'Dribbble', url: `https://dribbble.com/${author.dribbble}`, icon: 'dribbble' });
 
   return links;
 });
@@ -144,9 +98,7 @@ async function fetchReadme() {
     if (!response.ok) {
       const masterUrl = `https://raw.githubusercontent.com/${plugin.value.githubRepo}/master/README.md`;
       const masterResponse = await fetch(masterUrl);
-      if (!masterResponse.ok) {
-        throw new Error(`Failed to fetch README: ${response.status}`);
-      }
+      if (!masterResponse.ok) throw new Error(`Failed to fetch README: ${response.status}`);
       readmeContent.value = await masterResponse.text();
     } else {
       readmeContent.value = await response.text();
@@ -159,72 +111,84 @@ async function fetchReadme() {
   }
 }
 
+// --- MARKDOWN RENDERING WITH HEADING IDS ---
+class CustomRenderer extends Renderer {
+  heading({ tokens, depth }: { tokens: any[], depth: number }): string {
+    // Extract text from tokens
+    const text = this.parser.parseInline(tokens);
+    const raw = tokens.map(t => t.raw || t.text || '').join('');
+
+    // Simple slug generation
+    const slug = raw
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/[\s_-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+    return `<h${depth} id="${slug}">${text}</h${depth}>`;
+  }
+}
+
+// Configure marked with the custom renderer
+const renderer = new CustomRenderer();
+marked.use({ renderer });
+
 const renderedMarkdown = computed(() => {
   if (!readmeContent.value) return "";
-
   try {
-    // Process markdown and handle hash links
-    let html = marked.parse(readmeContent.value) as string;
+    const html = marked.parse(readmeContent.value, {
+      async: false,
+      breaks: true,
+      gfm: true,
+    }) as string;
 
-    // Replace hash links to make them work with smooth scrolling
-    html = html.replace(
+    // Add hash-link class to internal links
+    return html.replace(
         /<a href="#([^"]+)"([^>]*)>/g,
         '<a href="#$1" class="hash-link text-primary hover:underline font-medium"$2>'
     );
-
-    return html;
   } catch (err) {
     console.error('Markdown parsing error:', err);
     return '';
   }
 });
 
-// Handle hash navigation
-function handleHashNavigation() {
-  if (route.hash) {
-    nextTick(() => {
-      setTimeout(() => {
-        const element = document.querySelector(route.hash);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    });
-  }
-}
-
-// Set up click handler for hash links
-function setupHashLinkHandlers() {
+// --- HASH NAVIGATION ---
+function scrollToHash(hash: string) {
   nextTick(() => {
-    setTimeout(() => {
-      const markdownContainer = document.querySelector('.markdown-body');
-      if (!markdownContainer) return;
-
-      const hashLinks = markdownContainer.querySelectorAll('a.hash-link[href^="#"]');
-      hashLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
-          e.preventDefault();
-          const href = link.getAttribute('href');
-          if (href) {
-            const targetElement = document.querySelector(href);
-            if (targetElement) {
-              targetElement.scrollIntoView({ behavior: 'smooth' });
-              // Update URL hash without triggering navigation
-              window.history.replaceState(null, '', href);
-            }
-          }
-        });
-      });
-    }, 200);
+    const el = document.querySelector(hash);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   });
 }
 
-// Watch for rendered markdown changes to setup handlers
-watch(renderedMarkdown, (newValue) => {
-  if (newValue) {
-    setupHashLinkHandlers();
-  }
+watch(() => route.hash, (hash) => {
+  if (hash) scrollToHash(hash);
 });
+
+function setupHashLinks() {
+  const container = document.querySelector('.markdown-body');
+  if (!container) return;
+
+  const observer = new MutationObserver(() => {
+    const links = container.querySelectorAll('a.hash-link[href^="#"]');
+    links.forEach(link => {
+      if (!(link as any)._hasHandler) {
+        link.addEventListener('click', e => {
+          e.preventDefault();
+          const href = link.getAttribute('href');
+          if (href) {
+            scrollToHash(href);
+            window.history.replaceState(null, '', href);
+          }
+        });
+        (link as any)._hasHandler = true;
+      }
+    });
+  });
+
+  observer.observe(container, { childList: true, subtree: true });
+}
 
 onMounted(() => {
   const slug = route.params.slug as string;
@@ -242,21 +206,18 @@ onMounted(() => {
     return;
   }
 
-  plugin.value = {
-    ...foundPlugin,
-    author
-  };
+  plugin.value = { ...foundPlugin, author };
 
-  // Fetch readme and then setup handlers
   fetchReadme().then(() => {
     nextTick(() => {
-      hljs.highlightAll()
-      setupHashLinkHandlers();
-      handleHashNavigation();
+      hljs.highlightAll();
+      setupHashLinks();
+      if (route.hash) scrollToHash(route.hash);
     });
   });
 });
 </script>
+
 
 <template>
   <Navbar />
