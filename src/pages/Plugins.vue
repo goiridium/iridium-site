@@ -474,11 +474,12 @@ const filtersActive = computed(() => {
         </div>
 
           <div v-if="filtered.length === 0" class="mt-12 text-center">
-            <div class="text-6xl mb-4 text-muted-foreground/50">
+            <div class="text-6xl mb-4 ">
               <PackageSearch class="w-20 h-20 inline-block" />
             </div>
             <h3 class="text-xl font-semibold mb-2">No plugins found</h3>
             <p class="text-muted-foreground">Try adjusting your search terms or filters.</p>
+            <a href="https://docs.iridiumgo.dev/v1/plugins" target="_blank" rel="noopener noreferrer" class="underline inline-block">Or create your own</a>
           </div>
         </div>
 
