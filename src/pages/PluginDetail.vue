@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, nextTick, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { marked, Renderer } from "marked";
+import { marked } from "marked";
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -60,7 +60,9 @@ const error = ref("");
 const authors = ref<Author[]>(authorsData);
 const plugins = ref<Plugin[]>(pluginsData);
 
-const githubUrl = computed(() => plugin.value ? `https://github.com/${plugin.value.githubRepo}` : "");
+const githubUrl = computed(() =>
+    plugin.value ? `https://github.com/${plugin.value.githubRepo}` : ""
+);
 
 const readmeUrl = computed(() => {
   if (!plugin.value) return "";
@@ -98,7 +100,9 @@ async function fetchReadme() {
     if (!response.ok) {
       const masterUrl = `https://raw.githubusercontent.com/${plugin.value.githubRepo}/master/README.md`;
       const masterResponse = await fetch(masterUrl);
-      if (!masterResponse.ok) throw new Error(`Failed to fetch README: ${response.status}`);
+      if (!masterResponse.ok) {
+        throw new Error(`Failed to fetch README: ${response.status}`);
+      }
       readmeContent.value = await masterResponse.text();
     } else {
       readmeContent.value = await response.text();
@@ -111,54 +115,67 @@ async function fetchReadme() {
   }
 }
 
-// --- MARKDOWN RENDERING WITH HEADING IDS ---
-class CustomRenderer extends Renderer {
-  heading({ tokens, depth }: { tokens: any[], depth: number }): string {
-    // Extract text from tokens
-    const text = this.parser.parseInline(tokens);
-    const raw = tokens.map(t => t.raw || t.text || '').join('');
-
-    // Simple slug generation
-    const slug = raw
-        .toLowerCase()
-        .trim()
-        .replace(/[^\w\s-]/g, '')
-        .replace(/[\s_-]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-
-    return `<h${depth} id="${slug}">${text}</h${depth}>`;
-  }
+function createSlug(text: string): string {
+  return 'heading-' + text
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
 }
-
-// Configure marked with the custom renderer
-const renderer = new CustomRenderer();
-marked.use({ renderer });
 
 const renderedMarkdown = computed(() => {
   if (!readmeContent.value) return "";
+
   try {
-    const html = marked.parse(readmeContent.value, {
+    let html = marked.parse(readmeContent.value, {
       async: false,
       breaks: true,
       gfm: true,
     }) as string;
 
-    // Add hash-link class to internal links
-    return html.replace(
-        /<a href="#([^"]+)"([^>]*)>/g,
-        '<a href="#$1" class="hash-link text-primary hover:underline font-medium"$2>'
+    // Add IDs to all headings for anchor navigation
+    html = html.replace(
+        /<h([1-6])([^>]*)>(.*?)<\/h\1>/gis,
+        (_, level, attrs, content) => {
+          // Skip if heading already has an ID
+          if (attrs && /\bid\s*=/i.test(attrs)) {
+            return `<h${level}${attrs}>${content}</h${level}>`;
+          }
+
+          const text = content.replace(/<[^>]+>/g, '').trim();
+          const slug = createSlug(text);
+
+          return `<h${level}${attrs} id="${slug}">${content}</h${level}>`;
+        }
     );
+
+    // Update anchor links to match heading IDs
+    html = html.replace(
+        /<a\s+([^>]*?)href="#([^"]+)"([^>]*)>/gi,
+        (_, before, hash, after) => {
+          const prefixedHash = hash.startsWith('heading-') ? hash : `heading-${hash}`;
+          return `<a ${before}href="#${prefixedHash}"${after} class="hash-link text-primary hover:underline font-medium">`;
+        }
+    );
+
+    return html;
   } catch (err) {
     console.error('Markdown parsing error:', err);
     return '';
   }
 });
 
-// --- HASH NAVIGATION ---
 function scrollToHash(hash: string) {
   nextTick(() => {
-    const el = document.querySelector(hash);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      const id = hash.startsWith('#') ? hash.substring(1) : hash;
+      const el = document.getElementById(id);
+
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 200);
   });
 }
 
@@ -167,11 +184,12 @@ watch(() => route.hash, (hash) => {
 });
 
 function setupHashLinks() {
-  const container = document.querySelector('.markdown-body');
-  if (!container) return;
+  nextTick(() => {
+    const container = document.querySelector('.markdown-body');
+    if (!container) return;
 
-  const observer = new MutationObserver(() => {
     const links = container.querySelectorAll('a.hash-link[href^="#"]');
+
     links.forEach(link => {
       if (!(link as any)._hasHandler) {
         link.addEventListener('click', e => {
@@ -179,15 +197,13 @@ function setupHashLinks() {
           const href = link.getAttribute('href');
           if (href) {
             scrollToHash(href);
-            window.history.replaceState(null, '', href);
+            window.history.pushState(null, '', href);
           }
         });
         (link as any)._hasHandler = true;
       }
     });
   });
-
-  observer.observe(container, { childList: true, subtree: true });
 }
 
 onMounted(() => {
