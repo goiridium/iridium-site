@@ -3,7 +3,6 @@ import { ref, onMounted, computed, nextTick, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { marked } from "marked";
 import hljs from 'highlight.js';
-import 'highlight.js/styles/github-dark.css';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import Navbar from "../components/Navbar.vue";
 import Footer from "../components/Footer.vue";

@@ -222,7 +222,7 @@ const filtersActive = computed(() => {
     <div class="max-w-6xl mx-auto">
       <div class="flex flex-col md:flex-row justify-between md:items-center text-center md:text-left mb-8">
         <div>
-          <h2 class="text-4xl font-bold mb-4">Plugin Directory</h2>
+          <h2 class="text-4xl font-bold mb-2">Plugin Directory</h2>
           <p class="text-muted-foreground text-lg">
             Discover community plugins for Iridium
           </p>
