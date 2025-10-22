@@ -255,7 +255,7 @@ onMounted(() => {
                       :key="version"
                       class="text-sm px-3 py-1 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium"
                   >
-                    Iridium v{{ version }}
+                    V{{ version }}
                   </span>
                 </div>
               </div>
@@ -275,8 +275,8 @@ onMounted(() => {
             <!-- Author Sidebar (1/4 width) -->
             <div class="lg:col-span-1">
               <Card class="bg-card border-border sticky top-4">
-                <CardHeader class="pb-3">
-                  <CardTitle class="text-sm font-medium text-muted-foreground">About Author</CardTitle>
+                <CardHeader class="pb-2">
+<!--                  <CardTitle class="text-sm font-medium text-muted-foreground">About Author</CardTitle>-->
                 </CardHeader>
                 <CardContent class="space-y-4">
                   <div class="flex flex-col items-center text-center">
