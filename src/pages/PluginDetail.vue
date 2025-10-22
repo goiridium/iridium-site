@@ -450,15 +450,165 @@ onMounted(() => {
 
   <Footer />
 </template>
-
 <style>
-/* Import highlight.js theme */
-@import 'highlight.js/styles/github-dark.css';
+/* GitHub Light Theme Tokens
+  (from github.css)
+*/
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  color: #d73a49
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  color: #6f42c1
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #005cc5
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  color: #032f62
+}
+.hljs-built_in,
+.hljs-symbol {
+  color: #e36209
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  color: #6a737d
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  color: #22863a
+}
+.hljs-subst {
+  color: #24292e
+}
+.hljs-section {
+  color: #005cc5;
+  font-weight: bold
+}
+.hljs-bullet {
+  color: #735c0f
+}
+.hljs-emphasis {
+  color: #24292e;
+  font-style: italic
+}
+.hljs-strong {
+  color: #24292e;
+  font-weight: bold
+}
+.hljs-addition {
+  color: #22863a;
+  background-color: #f0fff4
+}
+.hljs-deletion {
+  color: #b31d28;
+  background-color: #ffeef0
+}
+
+/* GitHub Dark Theme Tokens (prefixed with .dark)
+  (from github-dark.css)
+*/
+.dark .hljs-doctag,
+.dark .hljs-keyword,
+.dark .hljs-meta .hljs-keyword,
+.dark .hljs-template-tag,
+.dark .hljs-template-variable,
+.dark .hljs-type,
+.dark .hljs-variable.language_ {
+  color: #ff7b72
+}
+.dark .hljs-title,
+.dark .hljs-title.class_,
+.dark .hljs-title.class_.inherited__,
+.dark .hljs-title.function_ {
+  color: #d2a8ff
+}
+.dark .hljs-attr,
+.dark .hljs-attribute,
+.dark .hljs-literal,
+.dark .hljs-meta,
+.dark .hljs-number,
+.dark .hljs-operator,
+.dark .dark .hljs-variable,
+.dark .hljs-selector-attr,
+.dark .hljs-selector-class,
+.dark .hljs-selector-id {
+  color: #79c0ff
+}
+.dark .hljs-regexp,
+.dark .hljs-string,
+.dark .hljs-meta .hljs-string {
+  color: #a5d6ff
+}
+.dark .hljs-built_in,
+.dark .hljs-symbol {
+  color: #ffa657
+}
+.dark .hljs-comment,
+.dark .hljs-code,
+.dark .hljs-formula {
+  color: #8b949e
+}
+.dark .hljs-name,
+.dark .hljs-quote,
+.dark .hljs-selector-tag,
+.dark .hljs-selector-pseudo {
+  color: #7ee787
+}
+.dark .hljs-subst {
+  color: #c9d1d9
+}
+.dark .hljs-section {
+  color: #1f6feb;
+  font-weight: bold
+}
+.dark .hljs-bullet {
+  color: #f2cc60
+}
+.dark .hljs-emphasis {
+  color: #c9d1d9;
+  font-style: italic
+}
+.dark .hljs-strong {
+  color: #c9d1d9;
+  font-weight: bold
+}
+.dark .hljs-addition {
+  color: #aff5b4;
+  background-color: #033a16
+}
+.dark .hljs-deletion {
+  color: #ffdcd7;
+  background-color: #67060c
+}
+
 
 /* Override highlight.js styles for better integration */
 .hljs {
-  background: hsl(var(--muted)) !important;
-  color: hsl(var(--foreground)) !important;
+  display: block; /* Added from theme file */
   padding: 1rem !important;
   border-radius: 0.5rem !important;
   font-size: 0.875rem !important;
@@ -605,13 +755,7 @@ onMounted(() => {
   border: 1px solid hsl(var(--border));
 }
 
-.markdown-body pre code {
-  display: block;
-  padding: 0;
-  margin: 0;
 
-
-}
 
 .markdown-body table {
   border-spacing: 0;
@@ -656,96 +800,5 @@ onMounted(() => {
   margin: 24px 0;
   background-color: hsl(var(--border));
   border: 0;
-}
-
-/* Custom syntax highlighting for your theme */
-:root {
-  --syntax-bg: hsl(var(--muted));
-  --syntax-text: hsl(var(--foreground));
-  --syntax-comment: hsl(var(--muted-foreground));
-  --syntax-keyword: #f97583;
-  --syntax-string: #9ecbff;
-  --syntax-number: #79b8ff;
-  --syntax-function: #b392f0;
-  --syntax-class: #ffab70;
-  --syntax-variable: #85e89d;
-}
-
-.dark {
-  --syntax-keyword: #ff7b72;
-  --syntax-string: #a5d6ff;
-  --syntax-number: #79c0ff;
-  --syntax-function: #d2a8ff;
-  --syntax-class: #ffa657;
-  --syntax-variable: #7ee787;
-}
-
-.hljs-comment,
-.hljs-quote {
-  color: var(--syntax-comment);
-  font-style: italic;
-}
-
-.hljs-keyword,
-.hljs-selector-tag,
-.hljs-subst,
-.hljs-built_in {
-  color: var(--syntax-keyword);
-  font-weight: normal;
-}
-
-.hljs-string,
-.hljs-doctag,
-.hljs-template-string {
-  color: var(--syntax-string);
-}
-
-.hljs-number,
-.hljs-literal,
-.hljs-variable,
-.hljs-template-variable {
-  color: var(--syntax-number);
-}
-
-.hljs-title,
-.hljs-section,
-.hljs-selector-id,
-.hljs-function {
-  color: var(--syntax-function);
-  font-weight: bold;
-}
-
-.hljs-type,
-.hljs-class .hljs-title {
-  color: var(--syntax-class);
-}
-
-.hljs-tag,
-.hljs-name,
-.hljs-attribute {
-  color: var(--syntax-variable);
-  font-weight: normal;
-}
-
-.hljs-regexp,
-.hljs-link {
-  color: var(--syntax-keyword);
-}
-
-.hljs-symbol,
-.hljs-bullet {
-  color: var(--syntax-keyword);
-}
-
-.hljs-meta {
-  color: var(--syntax-comment);
-}
-
-.hljs-emphasis {
-  font-style: italic;
-}
-
-.hljs-strong {
-  font-weight: bold;
 }
 </style>
