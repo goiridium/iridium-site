@@ -3,7 +3,6 @@ import { ref } from "vue";
 
 import { useColorMode } from "@vueuse/core";
 const mode = useColorMode();
-mode.value = "dark";
 
 import {
   NavigationMenu,
@@ -199,4 +198,5 @@ const isOpen = ref<boolean>(false);
 .shadow-dark {
   box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.141);
 }
+
 </style>

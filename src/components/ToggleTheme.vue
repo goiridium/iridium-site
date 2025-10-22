@@ -3,17 +3,22 @@ import { useColorMode } from "@vueuse/core";
 const mode = useColorMode();
 import { Button } from "@/components/ui/button";
 import { Moon, Sun } from "lucide-vue-next";
+
+const toggleTheme = () => {
+  // useColorMode returns a ref-like; update .value to persist and apply class to <html>
+  mode.value = mode.value === "dark" ? "light" : "dark";
+};
 </script>
 
 <template>
   <Button
-    @click="mode = mode === 'dark' ? 'light' : 'dark'"
+    @click="toggleTheme"
     size="sm"
     variant="ghost"
     class="w-full justify-start"
   >
     <div
-      v-if="mode == 'light'"
+      v-if="mode === 'light'"
       class="flex gap-2"
     >
       <Moon class="size-5" />
@@ -21,7 +26,7 @@ import { Moon, Sun } from "lucide-vue-next";
     </div>
 
     <div
-      v-else="mode == 'dark'"
+      v-else-if="mode === 'dark'"
       class="flex gap-2"
     >
       <Sun class="size-5" />
