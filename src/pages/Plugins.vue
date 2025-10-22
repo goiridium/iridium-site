@@ -4,13 +4,27 @@ import { RouterLink } from "vue-router";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import Navbar from "../components/Navbar.vue";
 import Footer from "../components/Footer.vue";
+import authorsData from "../../data/authors.json";
+import pluginsData from "../../data/plugins.json";
+
+interface Author {
+  id: string;
+  name: string;
+  avatar?: string;
+  bio?: string;
+  website?: string;
+  github?: string;
+  twitter?: string;
+  bluesky?: string;
+  linkedin?: string;
+  dribbble?: string;
+}
 
 interface Plugin {
   id: string;
   slug: string;
   name: string;
-  author: string;
-  authorAvatar?: string;
+  authorId: string;
   description: string;
   previewImage?: string;
   githubRepo: string;
@@ -19,53 +33,45 @@ interface Plugin {
   createdAt?: string;
 }
 
+interface PluginWithAuthor extends Plugin {
+  author: Author;
+}
+
 const search = ref("");
-const plugins = ref<Plugin[]>([
-  {
-    id: "p1",
-    slug: "htmx-auth",
-    name: "HTMX Auth Helper",
-    author: "alice",
-    authorAvatar: "https://github.com/alice.png",
-    description: "Simple auth helpers for HTMX-driven flows with session management and middleware support.",
-    previewImage: "https://via.placeholder.com/400x200/6366f1/white?text=HTMX+Auth",
-    githubRepo: "asosick/filament-layout-manager",
-    tags: ["auth", "htmx", "middleware"],
-    createdAt: "2024-01-15"
-  },
-  {
-    id: "p2",
-    slug: "templ-forms",
-    name: "Templ Form Helpers",
-    author: "bob",
-    authorAvatar: "https://github.com/bob.png",
-    description: "Comprehensive form helpers and validations for Templ templates with built-in CSRF protection.",
-    previewImage: "https://via.placeholder.com/400x200/059669/white?text=Templ+Forms",
-    githubRepo: "bob/templ-forms",
-    tags: ["templ", "forms", "validation"],
-    createdAt: "2024-02-03"
-  },
-  {
-    id: "p3",
-    slug: "iridium-theme-dracula",
-    name: "Dracula Theme for Iridium",
-    author: "charlie",
-    authorAvatar: "https://github.com/charlie.png",
-    description: "A beautiful dark theme for Iridium admin UI inspired by the popular Dracula color scheme.",
-    previewImage: "https://via.placeholder.com/400x200/282a36/f8f8f2?text=Dracula+Theme",
-    githubRepo: "charlie/iridium-theme-dracula",
-    tags: ["theme", "ui", "dark-mode"],
-    createdAt: "2024-01-28"
-  },
-]);
+
+const authors = ref<Author[]>(authorsData);
+const plugins = ref<Plugin[]>(pluginsData);
+
+// Combine plugins with their author data
+const pluginsWithAuthors = computed<PluginWithAuthor[]>(() => {
+  return plugins.value.map(plugin => {
+    const author = authors.value.find(a => a.id === plugin.authorId);
+    if (!author) {
+      console.warn(`Author not found for plugin ${plugin.name}: ${plugin.authorId}`);
+      // Fallback author
+      return {
+        ...plugin,
+        author: {
+          id: plugin.authorId,
+          name: plugin.authorId,
+          avatar: `https://github.com/${plugin.authorId}.png`
+        }
+      };
+    }
+    return {
+      ...plugin,
+      author
+    };
+  });
+});
 
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase();
-  if (!q) return plugins.value;
-  return plugins.value.filter((p) => {
+  if (!q) return pluginsWithAuthors.value;
+  return pluginsWithAuthors.value.filter((p) => {
     return (
         p.name.toLowerCase().includes(q) ||
-        (p.author && p.author.toLowerCase().includes(q)) ||
+        (p.author.name && p.author.name.toLowerCase().includes(q)) ||
         (p.description && p.description.toLowerCase().includes(q)) ||
         (p.tags && p.tags.join(" ").toLowerCase().includes(q))
     );
@@ -131,12 +137,12 @@ const filtered = computed(() => {
 
               <div class="flex items-center gap-2 text-sm text-muted-foreground">
                 <img
-                    v-if="p.authorAvatar"
-                    :src="p.authorAvatar"
-                    :alt="p.author"
+                    v-if="p.author.avatar"
+                    :src="p.author.avatar"
+                    :alt="p.author.name"
                     class="w-5 h-5 rounded-full"
                 />
-                <span>by {{ p.author }}</span>
+                <span>by {{ p.author.name }}</span>
                 <span v-if="p.createdAt">• {{ new Date(p.createdAt).toLocaleDateString() }}</span>
               </div>
             </CardHeader>
