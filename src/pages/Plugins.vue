@@ -261,7 +261,7 @@ const filtersActive = computed(() => {
             <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border border-orange-500/50 hover:border-orange-500">
               <div class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted relative">
                 <div class="absolute top-2 right-2 z-10">
-                  <div class="bg-orange-500 text-orange-950 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
+                  <div class="bg-yellow-500 text-orange-950 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
                     <Star class="w-3 h-3" fill="currentColor" />
                     Featured
                   </div>
