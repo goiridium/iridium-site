@@ -145,3 +145,13 @@ html {
     @apply bg-background text-foreground;
   }
 }
+
+/* src/assets/index.css (append at the end) */
+/* Restore basic list styles where needed */
+ul { list-style-type: disc;  padding-left: 0; }
+ol { list-style-type: decimal;  padding-left: 0; }
+
+/* Optional: keep marker colors readable in dark mode */
+ul, ol { color: inherit; }
+ul li::marker { color: rgb(107 114 128); } /* example gray for light mode */
+.dark ul li::marker { color: rgb(148 163 184); } /* lighter gray for dark */
