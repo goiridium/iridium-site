@@ -5,10 +5,12 @@
     "name": "HTMX Auth Helper",
     "authorId": "alice",
     "description": "Simple auth helpers for HTMX-driven flows with session management and middleware support.",
-    "previewImage": "https://via.placeholder.com/800x400/6366f1/white?text=HTMX+Auth+Helper",
+    "previewImage": "https://filamentphp.com/images/content/plugins/images/asosick-layout-manager.webp",
     "githubRepo": "asosick/filament-layout-manager",
     "tags": ["auth", "htmx", "middleware"],
-    "createdAt": "2024-01-15"
+    "createdAt": "2024-01-15",
+    "isFeatured": true,
+    "supportedVersions": [1]
   },
   {
     "id": "p2",
