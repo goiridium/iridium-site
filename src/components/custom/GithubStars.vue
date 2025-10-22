@@ -42,7 +42,7 @@ onMounted(fetchStars);
 
     <!-- Star count pill -->
     <span
-        class="ml-2 inline-flex items-center gap-1 text-xs font-medium bg-muted/30 text-muted-foreground px-2 py-0.5 rounded-md border border-border"
+        class="ml-2 inline-flex items-center gap-1 text-xs font-medium bg-background  text-muted-foreground px-2 py-0.5 rounded-md border border-border"
     >
       <svg class="w-3 h-3 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
         <path
