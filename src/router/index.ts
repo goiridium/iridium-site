@@ -2,6 +2,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../pages/Home.vue'
 import Plugins from '../pages/Plugins.vue'
+import PluginDetail from '../pages/PluginDetail.vue'
 
 const routes = [
     {
@@ -13,6 +14,11 @@ const routes = [
         path: '/plugins',
         name: 'Plugins',
         component: Plugins
+    },
+    {
+        path: '/plugins/:slug',
+        name: 'PluginDetail',
+        component: PluginDetail
     }
 ]
 

@@ -44,15 +44,7 @@ const routeList: RouteProps[] = [
   },
   {
     href: "/",
-    label: "Demo (coming soon)",
-  },
-  {
-    href: "#features",
-    label: "Features",
-  },
-  {
-    href: "#faq",
-    label: "FAQ",
+    label: "Demo",
   },
   {
     href: "/plugins",
