@@ -181,19 +181,13 @@ onMounted(() => {
 
   <div v-if="plugin" class="min-h-screen bg-background">
     <!-- Hero Section -->
-    <section class="border-b border-border bg-muted/30">
+    <section class="border-b border-border">
       <div class="container py-12">
         <div class="max-w-4xl mx-auto">
           <div class="grid lg:grid-cols-3 gap-8 mb-8">
             <!-- Plugin Info -->
             <div class="lg:col-span-2">
               <div class="flex items-center gap-4 mb-6">
-                <img
-                    v-if="plugin.author.avatar"
-                    :src="plugin.author.avatar"
-                    :alt="plugin.author.name"
-                    class="w-16 h-16 rounded-full ring-2 ring-border"
-                />
                 <div>
                   <h1 class="text-3xl font-bold text-foreground">{{ plugin.name }}</h1>
                   <p class="text-muted-foreground text-lg">by {{ plugin.author.name }}</p>
