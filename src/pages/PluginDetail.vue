@@ -32,7 +32,6 @@ interface Author {
 
 interface Plugin {
   id: string;
-  slug: string;
   name: string;
   authorId: string;
   description: string;
@@ -207,31 +206,41 @@ function setupHashLinks() {
 }
 
 onMounted(() => {
-  const slug = route.params.slug as string;
-  const foundPlugin = plugins.value.find(p => p.slug === slug);
+  const userId = route.params.user_id as string;
+  const pluginId = route.params.plugin_id as string;
+
+  // Find the plugin by id AND authorId
+  const foundPlugin = plugins.value.find(
+      p => p.id === pluginId && p.authorId === userId
+  );
 
   if (!foundPlugin) {
+    console.warn(`Plugin not found: ${pluginId} for author ${userId}`);
     router.push('/plugins');
     return;
   }
 
-  const author = authors.value.find(a => a.id === foundPlugin.authorId);
+  const author = authors.value.find(a => a.id === userId);
   if (!author) {
-    console.warn(`Author not found: ${foundPlugin.authorId}`);
+    console.warn(`Author not found: ${userId}`);
     router.push('/plugins');
     return;
   }
 
   plugin.value = { ...foundPlugin, author };
 
+  // Fetch README
   fetchReadme().then(() => {
     nextTick(() => {
       hljs.highlightAll();
       setupHashLinks();
+
+      // Scroll to hash if present in URL
       if (route.hash) scrollToHash(route.hash);
     });
   });
 });
+
 </script>
 
 

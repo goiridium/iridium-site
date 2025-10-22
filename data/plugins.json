@@ -1,7 +1,6 @@
 [
   {
-    "id": "p1",
-    "slug": "htmx-auth",
+    "id": "htmx-auth",
     "name": "HTMX Auth Helper",
     "authorId": "august",
     "description": "Simple auth helpers for HTMX-driven flows with session management and middleware support.",
@@ -13,8 +12,7 @@
     "supportedVersions": [1]
   },
   {
-    "id": "p2",
-    "slug": "templ-forms",
+    "id": "templ-forms",
     "name": "Templ Form Helpers",
     "authorId": "bob",
     "description": "Comprehensive form helpers and validations for Templ templates with built-in CSRF protection.",
@@ -24,8 +22,7 @@
     "createdAt": "2024-02-03"
   },
   {
-    "id": "p3",
-    "slug": "iridium-theme-dracula",
+    "id": "iridium-theme-dracula",
     "name": "Dracula Theme for Iridium",
     "authorId": "charlie",
     "description": "A beautiful dark theme for Iridium admin UI inspired by the popular Dracula color scheme.",

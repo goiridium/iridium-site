@@ -46,7 +46,6 @@ interface Author {
 
 interface Plugin {
   id: string;
-  slug: string;
   name: string;
   authorId: string;
   description: string;
@@ -73,6 +72,11 @@ const pluginsPerPage = ref(9); // 3x3 grid
 // --- Data ---
 const authors = ref<Author[]>(authorsData);
 const plugins = ref<Plugin[]>(pluginsData);
+
+const pluginLink = (plugin: PluginWithAuthor) => {
+  return `/plugins/${plugin.author.id}/${plugin.id}`;
+};
+
 
 // Combine plugins with their author data
 const pluginsWithAuthors = computed<PluginWithAuthor[]>(() => {
@@ -244,13 +248,14 @@ const filtersActive = computed(() => {
         </div>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+          <!-- Featured Plugins -->
           <RouterLink
               v-for="p in featuredPlugins"
               :key="p.id"
-              :to="`/plugins/${p.slug}`"
+              :to="pluginLink(p)"
               class="group block"
           >
-            <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border border-orange-500/50 hover:border-orange-500">
+          <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border border-orange-500/50 hover:border-orange-500">
               <div class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted relative">
                 <div class="absolute top-2 right-2 z-10">
                   <div class="bg-yellow-500 text-orange-950 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
@@ -398,7 +403,7 @@ const filtersActive = computed(() => {
           <RouterLink
               v-for="p in paginatedPlugins"
               :key="p.id"
-              :to="`/plugins/${p.slug}`"
+              :to="pluginLink(p)"
               class="group block"
           >
             <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border border-transparent group-hover:border-orange-500/50">

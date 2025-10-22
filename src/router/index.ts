@@ -16,7 +16,7 @@ const routes = [
         component: Plugins
     },
     {
-        path: '/plugins/:slug',
+        path: '/plugins/:user_id/:plugin_id',
         name: 'PluginDetail',
         component: PluginDetail
     }
