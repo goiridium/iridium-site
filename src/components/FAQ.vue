@@ -20,8 +20,8 @@ const FAQList: FAQProps[] = [
   },
   {
     question:
-      "Why does this project exist?",
-    answer: "Many reasons. Chief among them I needed a compiled language (for performance & code obfuscation) for a project but wanted a similar dev experience I had using FilamentPHP in Laravel. That doesn't exist. So I started working on Iridium.",
+      "Who is Iridium for?",
+    answer: "Iridium is designed for developers & teams who need to build admin panels quickly and efficiently, and who would prefer to keep their entire app's stack just in Go!",
     value: "item-2",
   },
   {
@@ -33,15 +33,15 @@ const FAQList: FAQProps[] = [
   },
   {
     question:
-      "Is this just another go framework?",
+      "Is Iridium a framework?",
     answer:
-      "Iridium tries hard not to be a golang framework. We don't force you to use our logger, don't handle your DB migrations, & allow you to decide if you want to use an ORM or power everything from files/apis/arrays/etc. We also don't own your router & only use net/http interally.",
+      "Iridium is a UI framework for building admin panels in Go. It's not a full batteries-included framework that handles your entire stack however. We just take care of your UI; and you take care of everything else.",
     value: "item-4",
   },
   {
     question:
       "Can I contribute?",
-    answer: "Yes! We are in the early stages of development and would love help with features, bug fixes, documentation, translations, and more. Check out our GitHub repo to get started.",
+    answer: "Yes! We are in the early stages of development and would love help with features, bug fixes, documentation, translations, and more. Check out our docs contributing page for more info.",
     value: "item-5",
   },
 ];
@@ -79,15 +79,15 @@ const FAQList: FAQProps[] = [
     <h3 class="font-medium mt-4">
       Still have questions?
       <a
-        href="#"
-        class="text-muted-foreground"
+        href="https://github.com/iridiumgo/iridium/issues"
+        class="underline"
+        >Check our Github</a
       >
-        <a
-          href="https://github.com/iridiumgo/iridium/issues"
-          class="underline"
-          >Check our github</a
-        >
-      </a>
+      or
+      <a
+        href="https://discord.gg/838688888"
+        class="underline"
+        >join our discord.</a>
     </h3>
   </section>
 </template>

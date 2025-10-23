@@ -35,7 +35,7 @@ import { Anvil } from "lucide-vue-next";
 
         <div class="flex flex-wrap gap-10 md:justify-end md:gap-20">
           <div class="flex flex-col gap-2">
-            <h3 class="font-bold text-lg">Links</h3>
+            <h3 class="font-bold text-lg">External</h3>
             <div>
               <a
                 href="https://github.com/iridiumgo/iridium"
@@ -50,6 +50,41 @@ import { Anvil } from "lucide-vue-next";
                 class="opacity-60 hover:opacity-100"
               >
                 Organization
+              </a>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <h3 class="font-bold text-lg">Internal</h3>
+            <div>
+              <a
+                  href="https://iridiumgo.dev"
+                  class="opacity-60 hover:opacity-100"
+              >
+                Home
+              </a>
+            </div>
+            <div>
+              <a
+                  href="https://docs.iridiumgo.dev"
+                  class="opacity-60 hover:opacity-100"
+              >
+                Docs
+              </a>
+            </div>
+            <div>
+              <a
+                  href="https://demo.iridiumgo.dev"
+                  class="opacity-60 hover:opacity-100"
+              >
+                Demo
+              </a>
+            </div>
+            <div>
+              <a
+                  href="https://iridiumgo.dev/plugins"
+                  class="opacity-60 hover:opacity-100"
+              >
+                Plugins
               </a>
             </div>
           </div>

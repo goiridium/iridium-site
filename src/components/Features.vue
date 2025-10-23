@@ -50,7 +50,7 @@ const featureList: FeaturesProps[] = [
     icon: "plug",
     title: "Plugin System",
     description:
-      "Coming soon! Create and share plugins.",
+      "Create and share plugins to extend Iridium's functionality.",
   },
 ];
 
