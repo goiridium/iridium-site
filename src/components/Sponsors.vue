@@ -54,7 +54,7 @@ const sponsorCtaUrl = 'https://github.com/sponsors/iridiumgo';
         </h3>
 
         <p class="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-          These amazing organizations make Iridium possible. They keep our lights on and help Iridium develop.
+          These amazing organizations make Iridium possible. We would not be where we are today without their continued support.
         </p>
       </CardHeader>
 
