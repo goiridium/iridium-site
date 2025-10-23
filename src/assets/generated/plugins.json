@@ -1,61 +1,42 @@
 [
   {
-    "id": "htmx-auth",
-    "name": "HTMX Auth Helper",
-    "authorId": "august",
-    "description": "Simple auth helpers for HTMX-driven flows with session management and middleware support.",
-    "previewImage": "/generated/plugins/previews/htmx-auth-preview.png",
-    "githubRepo": "asosick/filament-layout-manager",
+    "id": "widget-gallery",
+    "name": "Widget Gallery",
+    "authorId": "iridium",
+    "description": "A collection of beautiful and customizable widgets for Iridium to enhance your application's UI/UX.",
+    "githubRepo": "iridiumgo/iridium-widget-galley",
     "tags": [
-      "auth",
-      "htmx",
-      "middleware"
+      "widgets",
+      "dark-mode"
     ],
-    "createdAt": "2024-01-15",
+    "createdAt": "2025-10-23",
     "isFeatured": true,
     "supportedVersions": [
       1
     ],
-    "stars": 47,
-    "readmeUrl": "/generated/plugins/readmes/august-htmx-auth.html",
-    "updatedAt": "2025-10-23T17:08:24.435Z"
+    "previewImage": null,
+    "stars": 0,
+    "readmeUrl": "/generated/plugins/readmes/iridium-widget-gallery.html",
+    "updatedAt": "2025-10-23T17:49:54.545Z"
   },
   {
-    "id": "templ-forms",
-    "name": "Templ Form Helpers",
-    "authorId": "bob",
-    "description": "Comprehensive form helpers and validations for Templ templates with built-in CSRF protection.",
-    "githubRepo": "bob/templ-forms",
+    "id": "iridium-layout-manager",
+    "name": "Iridium Layout Manager",
+    "authorId": "august",
+    "description": "Allow users to customize their dashboard layouts.",
+    "githubRepo": "asosick/iridium-layout-manager",
     "tags": [
-      "templ",
-      "forms",
-      "validation"
+      "widgets",
+      "dashboard"
     ],
-    "createdAt": "2024-02-03",
+    "createdAt": "2025-10-23",
+    "isFeatured": true,
     "supportedVersions": [
       1
     ],
+    "previewImage": null,
     "stars": 0,
-    "readmeUrl": null,
-    "error": "GitHub API error: 404"
-  },
-  {
-    "id": "iridium-theme-dracula",
-    "name": "Dracula Theme for Iridium",
-    "authorId": "charlie",
-    "description": "A beautiful dark theme for Iridium admin UI inspired by the popular Dracula color scheme.",
-    "githubRepo": "charlie/iridium-theme-dracula",
-    "tags": [
-      "theme",
-      "ui",
-      "dark-mode"
-    ],
-    "createdAt": "2024-01-28",
-    "supportedVersions": [
-      1
-    ],
-    "stars": 0,
-    "readmeUrl": null,
-    "error": "GitHub API error: 404"
+    "readmeUrl": "/generated/plugins/readmes/august-iridium-layout-manager.html",
+    "updatedAt": "2025-10-23T17:49:54.775Z"
   }
 ]

@@ -1,36 +1,24 @@
 [
   {
-    "id": "htmx-auth",
-    "name": "HTMX Auth Helper",
-    "authorId": "august",
-    "description": "Simple auth helpers for HTMX-driven flows with session management and middleware support.",
-    "previewImage": "htmx-auth-preview.png",
-    "githubRepo": "asosick/filament-layout-manager",
-    "tags": ["auth", "htmx", "middleware"],
-    "createdAt": "2024-01-15",
+    "id": "widget-gallery",
+    "name": "Widget Gallery",
+    "authorId": "iridium",
+    "description": "A collection of beautiful and customizable widgets for Iridium to enhance your application's UI/UX.",
+    "githubRepo": "iridiumgo/iridium-widget-galley",
+    "tags": ["widgets", "dark-mode"],
+    "createdAt": "2025-10-23",
     "isFeatured": true,
     "supportedVersions": [1]
   },
   {
-    "id": "templ-forms",
-    "name": "Templ Form Helpers",
-    "authorId": "bob",
-    "description": "Comprehensive form helpers and validations for Templ templates with built-in CSRF protection.",
-    "previewImage": "https://via.placeholder.com/800x400/059669/white?text=Templ+Form+Helpers",
-    "githubRepo": "bob/templ-forms",
-    "tags": ["templ", "forms", "validation"],
-    "createdAt": "2024-02-03",
-    "supportedVersions": [1]
-  },
-  {
-    "id": "iridium-theme-dracula",
-    "name": "Dracula Theme for Iridium",
-    "authorId": "charlie",
-    "description": "A beautiful dark theme for Iridium admin UI inspired by the popular Dracula color scheme.",
-    "previewImage": "https://via.placeholder.com/800x400/282a36/f8f8f2?text=Dracula+Theme",
-    "githubRepo": "charlie/iridium-theme-dracula",
-    "tags": ["theme", "ui", "dark-mode"],
-    "createdAt": "2024-01-28",
+    "id": "iridium-layout-manager",
+    "name": "Iridium Layout Manager",
+    "authorId": "august",
+    "description": "Allow users to customize their dashboard layouts.",
+    "githubRepo": "asosick/iridium-layout-manager",
+    "tags": ["widgets", "dashboard"],
+    "createdAt": "2025-10-23",
+    "isFeatured": true,
     "supportedVersions": [1]
   }
 ]
