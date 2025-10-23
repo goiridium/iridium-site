@@ -14,6 +14,7 @@ import GithubIcon from "@/icons/GithubIcon.vue";
 import LinkedInIcon from "@/icons/LinkedInIcon.vue";
 import TwitterIcon from "@/icons/TwitterIcon.vue";
 import {Author, Plugin, PluginWithAuthor} from "@/interfaces.ts";
+import FallbackPreview from "@/components/custom/FallbackPreview.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -227,6 +228,8 @@ onMounted(() => {
                     class="w-full h-full object-cover"
                 />
               </div>
+
+
             </div>
 
             <!-- Author Sidebar (1/4 width) -->

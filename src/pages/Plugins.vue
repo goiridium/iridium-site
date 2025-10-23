@@ -30,6 +30,7 @@ import Footer from "../components/Footer.vue";
 import authorsData from "../assets/generated/authors.json";
 import pluginsData from "../assets/generated/plugins.json";
 import {Author, Plugin, PluginWithAuthor} from "@/interfaces.ts";
+import FallbackPreview from "@/components/custom/FallbackPreview.vue";
 
 // --- Filter & Pagination State ---
 const search = ref("");
@@ -384,7 +385,7 @@ const filtersActive = computed(() => {
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div v-else class="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <div class="text-4xl opacity-50">📦</div>
+                  <FallbackPreview/>
                 </div>
               </div>
 

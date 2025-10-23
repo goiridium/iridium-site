@@ -1,10 +1,9 @@
 export interface Author {
     id: string;
     name: string;
-    avatar?: string;
+    github: string;
     bio?: string;
     website?: string;
-    github?: string;
     twitter?: string;
     bluesky?: string;
     linkedin?: string;
@@ -16,8 +15,8 @@ export interface Plugin {
     name: string;
     authorId: string;
     description: string;
-    previewImage?: string;
     githubRepo: string;
+    previewImage?: string;
     tags?: string[];
     createdAt?: string;
     isFeatured?: boolean;

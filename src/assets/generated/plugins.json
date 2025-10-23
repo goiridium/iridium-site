@@ -25,7 +25,6 @@
     "name": "Templ Form Helpers",
     "authorId": "bob",
     "description": "Comprehensive form helpers and validations for Templ templates with built-in CSRF protection.",
-    "previewImage": "https://via.placeholder.com/800x400/059669/white?text=Templ+Form+Helpers",
     "githubRepo": "bob/templ-forms",
     "tags": [
       "templ",
@@ -45,7 +44,6 @@
     "name": "Dracula Theme for Iridium",
     "authorId": "charlie",
     "description": "A beautiful dark theme for Iridium admin UI inspired by the popular Dracula color scheme.",
-    "previewImage": "https://via.placeholder.com/800x400/282a36/f8f8f2?text=Dracula+Theme",
     "githubRepo": "charlie/iridium-theme-dracula",
     "tags": [
       "theme",
