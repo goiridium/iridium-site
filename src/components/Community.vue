@@ -29,17 +29,16 @@ import DiscordIcon from "@/icons/DiscordIcon.vue";
                 class="w-20 h-20 m-auto mb-4"
                 :is="DiscordIcon"
               />
-              Ready to join this
+
               <span
                 class="text-transparent bg-gradient-to-r from-[#D247BF] to-primary bg-clip-text"
               >
-                Community?
+                Iridum Discord
               </span>
             </CardTitle>
           </CardHeader>
           <CardContent class="lg:w-[80%] text-xl text-muted-foreground">
-            Join our vibrant Discord community! Connect, share, and grow with
-            like-minded enthusiasts. Click to dive in! 🚀
+            Join our Discord community! Discuss projects, share ideas, and get help from other developers.
           </CardContent>
 
           <CardFooter>
@@ -48,7 +47,7 @@ import DiscordIcon from "@/icons/DiscordIcon.vue";
                 href="https://discord.gg/WpCQ3EVRwg"
                 target="_blank"
               >
-                Join Discord
+                Discord Invite
               </a>
             </Button>
           </CardFooter>
