@@ -2,6 +2,7 @@ export interface Author {
     id: string;
     name: string;
     github: string;
+    avatar?: string;
     bio?: string;
     website?: string;
     twitter?: string;
