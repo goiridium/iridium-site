@@ -244,7 +244,7 @@ const filtersActive = computed(() => {
       <div v-if="featuredPlugins.length > 0" class="mb-16">
         <div class="flex items-center gap-2 mb-6">
           <Star class="w-6 h-6 text-orange-500" fill="currentColor" />
-          <h3 class="text-2xl font-bold">Featured Plugins</h3>
+          <h3 class="text-2xl font-bold">First-Party Plugins</h3>
         </div>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">

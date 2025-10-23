@@ -1,70 +1,31 @@
 <script setup lang="ts">
-import { Marquee } from "@selemondev/vue3-marquee";
+// import { Marquee } from "@selemondev/vue3-marquee";
 import "@selemondev/vue3-marquee/dist/style.css";
 
 import {
-  Crown,
-  Vegan,
-  Ghost,
-  Puzzle,
-  Squirrel,
-  Cookie,
-  Drama,
+  LucideAntenna,
 } from "lucide-vue-next";
 
 interface sponsorsProps {
   icon: string;
   name: string;
+  link: string;
 }
 
 const sponsors: sponsorsProps[] = [
   {
-    icon: "crown",
-    name: "Acmebrand",
+    icon: "antenna",
+    name: "Broadcast Controls Inc.",
+    link: "http://www.broadcastcontrols.com/"
   },
-  {
-    icon: "vegan",
-    name: "Acmelogo",
-  },
-  {
-    icon: "ghost",
-    name: "Acmesponsor",
-  },
-  {
-    icon: "puzzle",
-    name: "Acmeipsum",
-  },
-  {
-    icon: "squirrel",
-    name: "Acme",
-  },
-  {
-    icon: "cookie",
-    name: "Accmee",
-  },
-  {
-    icon: "drama",
-    name: "Acmetech",
-  },
+
 ];
 
 const iconMap: Record<
   string,
-  | typeof Crown
-  | typeof Vegan
-  | typeof Ghost
-  | typeof Puzzle
-  | typeof Squirrel
-  | typeof Cookie
-  | typeof Drama
+  | typeof LucideAntenna
 > = {
-  crown: Crown,
-  vegan: Vegan,
-  ghost: Ghost,
-  puzzle: Puzzle,
-  squirrel: Squirrel,
-  cookie: Cookie,
-  drama: Drama,
+  antenna: LucideAntenna,
 };
 </script>
 
@@ -75,27 +36,28 @@ const iconMap: Record<
   >
     <h2 class="text-lg md:text-xl text-center mb-6">Our Platinum Sponsors</h2>
 
-    <div class="mx-auto">
-      <Marquee
-        class="gap-[3rem]"
-        :pauseOnHover="true"
-        :fade="true"
-        innerClassName="gap-[3rem]"
-      >
+    <div class="mx-auto flex justify-center items-center gap-4">
+<!--      <Marquee-->
+<!--        class="gap-[3rem]"-->
+<!--        :pauseOnHover="true"-->
+<!--        :fade="true"-->
+<!--        innerClassName="gap-[3rem]"-->
+<!--      >-->
         <div
           v-for="{ icon, name } in sponsors"
           :key="name"
         >
           <div class="flex items-center text-xl md:text-2xl font-medium">
-            <component
-              :is="iconMap[icon]"
-              class="mr-2"
-              stroke-width="3"
-            />
+<!--            <component-->
+<!--              :is="iconMap[icon]"-->
+<!--              class="mr-2"-->
+<!--              stroke-width="3"-->
+<!--            />-->
+            <img src="/public/sponsors/bci.png" alt="Broadcast Controls Logo" class="w-16 h-8 pr-2" />
             {{ name }}
           </div>
         </div>
-      </Marquee>
+<!--      </Marquee>-->
     </div>
   </section>
 </template>
