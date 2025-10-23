@@ -16,8 +16,28 @@
     ],
     "previewImage": null,
     "stars": 0,
-    "readmeUrl": "/generated/plugins/readmes/iridium-widget-gallery.html",
-    "updatedAt": "2025-10-23T17:49:54.545Z"
+    "readmeUrl": "/src/assets/generated/plugins/readmes/iridium-widget-gallery.html",
+    "updatedAt": "2025-10-23T18:02:59.726Z"
+  },
+  {
+    "id": "iridium-live-charts",
+    "name": "Iridium Live Charts",
+    "authorId": "iridium",
+    "description": "Server-sent events for real-time charting.",
+    "githubRepo": "iridiumgo/iridium-live-charts",
+    "tags": [
+      "charts",
+      "dark-mode"
+    ],
+    "createdAt": "2025-10-23",
+    "isFeatured": true,
+    "supportedVersions": [
+      1
+    ],
+    "previewImage": null,
+    "stars": 0,
+    "readmeUrl": "/src/assets/generated/plugins/readmes/iridium-iridium-live-charts.html",
+    "updatedAt": "2025-10-23T18:03:00.032Z"
   },
   {
     "id": "iridium-layout-manager",
@@ -27,16 +47,16 @@
     "githubRepo": "asosick/iridium-layout-manager",
     "tags": [
       "widgets",
-      "dashboard"
+      "dashboard",
+      "dark-mode"
     ],
     "createdAt": "2025-10-23",
-    "isFeatured": true,
     "supportedVersions": [
       1
     ],
     "previewImage": null,
     "stars": 0,
-    "readmeUrl": "/generated/plugins/readmes/august-iridium-layout-manager.html",
-    "updatedAt": "2025-10-23T17:49:54.775Z"
+    "readmeUrl": "/src/assets/generated/plugins/readmes/august-iridium-layout-manager.html",
+    "updatedAt": "2025-10-23T18:03:00.309Z"
   }
 ]

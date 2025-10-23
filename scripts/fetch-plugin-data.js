@@ -211,7 +211,7 @@ async function processPlugins() {
 
                 const success = await downloadImage(profile.avatar_url, filepath);
                 if (success) {
-                    avatarPath = `/generated/avatars/${filename}`;
+                    avatarPath = `/src/assets/generated/avatars/${filename}`;
                     console.log(`      ✓ Avatar downloaded`);
                 }
             }
@@ -247,7 +247,7 @@ async function processPlugins() {
                 const filename = `${plugin.authorId}-${plugin.id}.html`;
                 const filepath = `${OUTPUT_DIR}/plugins/readmes/${filename}`;
                 await fs.writeFile(filepath, readmeHtml);
-                readmeUrl = `/generated/plugins/readmes/${filename}`;
+                readmeUrl = `/src/assets/generated/plugins/readmes/${filename}`;
                 console.log(`      ✓ README processed`);
             } else {
                 console.log(`      ⚠ No README found`);

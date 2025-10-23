@@ -11,14 +11,24 @@
     "supportedVersions": [1]
   },
   {
+    "id": "iridium-live-charts",
+    "name": "Iridium Live Charts",
+    "authorId": "iridium",
+    "description": "Server-sent events for real-time charting.",
+    "githubRepo": "iridiumgo/iridium-live-charts",
+    "tags": ["charts", "dark-mode"],
+    "createdAt": "2025-10-23",
+    "isFeatured": true,
+    "supportedVersions": [1]
+  },
+  {
     "id": "iridium-layout-manager",
     "name": "Iridium Layout Manager",
     "authorId": "august",
     "description": "Allow users to customize their dashboard layouts.",
     "githubRepo": "asosick/iridium-layout-manager",
-    "tags": ["widgets", "dashboard"],
+    "tags": ["widgets", "dashboard", "dark-mode"],
     "createdAt": "2025-10-23",
-    "isFeatured": true,
     "supportedVersions": [1]
   }
 ]
