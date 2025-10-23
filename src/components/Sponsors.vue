@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import "@selemondev/vue3-marquee/dist/style.css";
 
-import { LucideAntenna, LucideStar, LucideHeart } from "lucide-vue-next";
+import { LucideAntenna, LucideHeart } from "lucide-vue-next";
 
 import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 import { ref } from 'vue';
-import IndividualSponsors from "@/components/IndividualSponsors.vue";
 
 interface sponsorsProps {
   icon: string;

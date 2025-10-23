@@ -49,8 +49,8 @@ const pluginLink = (plugin: PluginWithAuthor) => {
 
 
 // Combine plugins with their author data
-const pluginsWithAuthors = computed<PluginWithAuthor[]>(() => {
-  return plugins.value.map(plugin => {
+const pluginsWithAuthors = computed((): PluginWithAuthor[] => {
+  return plugins.value.map((plugin): PluginWithAuthor => {
     const author = authors.value.find(a => a.id === plugin.authorId);
     if (!author) {
       console.warn(`Author not found for plugin ${plugin.name}: ${plugin.authorId}`);
@@ -59,14 +59,22 @@ const pluginsWithAuthors = computed<PluginWithAuthor[]>(() => {
         author: {
           id: plugin.authorId,
           name: plugin.authorId,
+          // fallback to GitHub avatar using the id when we don't have an author entry
           avatar: `https://github.com/${plugin.authorId}.png`
         }
-      };
+      } as PluginWithAuthor;
     }
+
+    // Ensure we always have an avatar: prefer stored avatar, else fall back to GitHub handle if present
+    const avatarUrl = author.avatar || `https://github.com/${author.github || author.id}.png`;
+
     return {
       ...plugin,
-      author
-    };
+      author: {
+        ...author,
+        avatar: avatarUrl,
+      }
+    } as PluginWithAuthor;
   });
 });
 

@@ -12,6 +12,35 @@
       content="width=device-width, initial-scale=1.0"
     />
     <title>Iridium</title>
+      <style>
+          html,
+          body,
+          #app {
+              margin: 0;
+              padding: 0;
+              min-height: 100vh;
+              background-color: hsl(var(--background));
+              color: hsl(var(--foreground));
+              transition: background-color 0s; /* Prevent transition flash */
+          }
+
+          html.dark,
+          html.dark body,
+          html.dark #app {
+              background-color: hsl(var(--background));
+              color: hsl(var(--foreground));
+          }
+      </style>
+
+      <script>
+          // Apply stored theme class immediately (before Vue loads)
+          const stored = localStorage.getItem('vueuse-color-scheme');
+          if (stored === 'dark') {
+              document.documentElement.classList.add('dark');
+          } else if (stored === 'light') {
+              document.documentElement.classList.remove('dark');
+          }
+      </script>
 
     <!-- Canonical URL -->
     <link rel="canonical" href="https://iridiumgo.dev/">
@@ -82,8 +111,8 @@
       name="twitter:image"
       content="https://iridiumgo.dev/og-image.png"
     />
-    <script type="module" crossorigin src="/assets/index-Ddk_5Z2B.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CjGfNWZz.css">
+    <script type="module" crossorigin src="/assets/index-CotUzi9Y.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-cIYxUIGc.css">
   </head>
   <body>
     <div id="app"></div>
