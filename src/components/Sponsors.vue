@@ -32,7 +32,7 @@ function onLogoError(icon: string) {
   failedLogos.value = { ...failedLogos.value, [icon]: true };
 }
 
-const sponsorCtaUrl = 'https://github.com/sponsors/iridiumgo';
+const sponsorCtaUrl = 'https://github.com/sponsors/asosick';
 </script>
 
 <template>
