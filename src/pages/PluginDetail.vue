@@ -300,7 +300,7 @@ onMounted(() => {
                   <span
                       v-for="version in plugin.supportedVersions"
                       :key="version"
-                      class="text-sm px-3 py-1 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium"
+                      class="text-sm px-3 py-1 rounded bg-primary/10 text-primary text-sm dark:bg-primary/20 font-medium"
                   >
                     V{{ version }}
                   </span>
