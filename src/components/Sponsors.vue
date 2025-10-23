@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 import { ref } from 'vue';
+import IndividualSponsors from "@/components/IndividualSponsors.vue";
 
 interface sponsorsProps {
   icon: string;
@@ -15,7 +16,7 @@ interface sponsorsProps {
   link: string;
 }
 
-const sponsors: sponsorsProps[] = [
+const companySponsors: sponsorsProps[] = [
   {
     icon: "bci",
     name: "Broadcast Controls Inc.",
@@ -61,7 +62,7 @@ const sponsorCtaUrl = 'https://github.com/sponsors/iridiumgo';
       <CardContent class="relative">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div
-              v-for="({ icon, name, link }) in sponsors"
+              v-for="({ icon, name, link }) in companySponsors"
               :key="name"
               class="group relative"
           >
@@ -123,5 +124,8 @@ const sponsorCtaUrl = 'https://github.com/sponsors/iridiumgo';
         </Button>
       </CardFooter>
     </Card>
+
+  <!--    Individual Sponsors-->
+<!--    <IndividualSponsors />-->
   </section>
 </template>
