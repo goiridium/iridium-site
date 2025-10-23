@@ -5,7 +5,7 @@
     "bio": "The open source organization developing the Iridium project.",
     "website": "https://iridiumgo.dev",
     "github": "iridiumgo",
-    "avatar": "/src/assets/generated/avatars/iridium.png"
+    "avatar": "/generated/avatars/iridium.png"
   },
   {
     "id": "august",
@@ -14,6 +14,6 @@
     "website": "https://sosick.ca",
     "github": "asosick",
     "twitter": "asosick_",
-    "avatar": "/src/assets/generated/avatars/august.png"
+    "avatar": "/generated/avatars/august.png"
   }
 ]

@@ -17,9 +17,15 @@ marked.setOptions({
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const DATA_DIR = './data';
-const OUTPUT_DIR = './src/assets/generated';
+
+// JSON output directory
+const ASSETS_OUTPUT_DIR = './src/assets/generated';
+
+// Public output directory for HTML/readmes, images, avatars
+const PUBLIC_OUTPUT_DIR = './public/generated';
+
 const PREVIEWS_SRC = './data/previews';
-const PREVIEWS_DEST = './src/assets/generated/plugins/previews';
+const PREVIEWS_DEST = `${PUBLIC_OUTPUT_DIR}/plugins/previews`;
 
 async function fetchWithRetry(url, options = {}, retries = 3) {
     for (let i = 0; i < retries; i++) {
@@ -39,7 +45,7 @@ async function fetchWithRetry(url, options = {}, retries = 3) {
 }
 
 async function fetchGitHubAPI(endpoint) {
-    const headers = { 'Accept': 'application/vnd.github.v3+json' };
+    const headers: Record<string, string> = { 'Accept': 'application/vnd.github.v3+json' };
     if (GITHUB_TOKEN) headers['Authorization'] = `token ${GITHUB_TOKEN}`;
 
     const response = await fetchWithRetry(`https://api.github.com${endpoint}`, { headers });
@@ -47,7 +53,7 @@ async function fetchGitHubAPI(endpoint) {
     return response.json();
 }
 
-async function fetchReadme(repo) {
+async function fetchReadme(repo: string) {
     const urls = [
         `https://raw.githubusercontent.com/${repo}/main/README.md`,
         `https://raw.githubusercontent.com/${repo}/master/README.md`
@@ -64,7 +70,7 @@ async function fetchReadme(repo) {
     return null;
 }
 
-async function downloadImage(url, filepath) {
+async function downloadImage(url: string, filepath: string) {
     try {
         const response = await fetchWithRetry(url);
         if (!response.ok) throw new Error(`Failed to download: ${response.status}`);
@@ -78,7 +84,7 @@ async function downloadImage(url, filepath) {
     }
 }
 
-async function copyDirectory(src, dest) {
+async function copyDirectory(src: string, dest: string) {
     try {
         await fs.mkdir(dest, { recursive: true });
         const entries = await fs.readdir(src, { withFileTypes: true });
@@ -94,7 +100,7 @@ async function copyDirectory(src, dest) {
             }
         }
         return true;
-    } catch (error) {
+    } catch (error: any) {
         if (error.code === 'ENOENT') {
             console.warn(`Source directory ${src} not found, skipping...`);
             return false;
@@ -103,7 +109,7 @@ async function copyDirectory(src, dest) {
     }
 }
 
-function createSlug(text) {
+function createSlug(text: string) {
     return 'heading-' + text
         .toLowerCase()
         .trim()
@@ -112,23 +118,19 @@ function createSlug(text) {
         .replace(/^-+|-+$/g, '');
 }
 
-function processMarkdown(markdown) {
+function processMarkdown(markdown: string) {
     let html = marked.parse(markdown);
 
-    // Add IDs to headings
     html = html.replace(
         /<h([1-6])([^>]*)>(.*?)<\/h\1>/gis,
         (_, level, attrs, content) => {
-            if (attrs && /\bid\s*=/i.test(attrs)) {
-                return `<h${level}${attrs}>${content}</h${level}>`;
-            }
+            if (attrs && /\bid\s*=/i.test(attrs)) return `<h${level}${attrs}>${content}</h${level}>`;
             const text = content.replace(/<[^>]+>/g, '').trim();
             const slug = createSlug(text);
             return `<h${level}${attrs} id="${slug}">${content}</h${level}>`;
         }
     );
 
-    // Fix anchor links
     html = html.replace(
         /<a\s+([^>]*?)href="#([^"]+)"([^>]*)>/gi,
         (_, before, hash, after) => {
@@ -140,17 +142,14 @@ function processMarkdown(markdown) {
     return html;
 }
 
-function validateUniqueness(plugins) {
+function validateUniqueness(plugins: any[]) {
     const seen = new Set();
     const userIds = new Set();
-    const duplicates = [];
+    const duplicates: string[] = [];
 
     for (const plugin of plugins) {
         const key = `${plugin.authorId}/${plugin.id}`;
-
-        if (seen.has(key)) {
-            duplicates.push(key);
-        }
+        if (seen.has(key)) duplicates.push(key);
         seen.add(key);
         userIds.add(plugin.authorId);
     }
@@ -166,32 +165,24 @@ async function processPlugins() {
     console.log('🚀 Starting plugin data processing...\n');
 
     // Load source data
-    console.log('📂 Loading data files...');
     const pluginsData = JSON.parse(await fs.readFile(`${DATA_DIR}/plugins.json`, 'utf-8'));
     const authorsData = JSON.parse(await fs.readFile(`${DATA_DIR}/authors.json`, 'utf-8'));
 
-    // Validate uniqueness
-    console.log('🔍 Validating data uniqueness...');
     const stats = validateUniqueness(pluginsData);
     console.log(`   ✓ ${stats.totalPlugins} plugins from ${stats.uniqueAuthors} authors validated\n`);
 
-    // Create directory structure
-    await fs.mkdir(`${OUTPUT_DIR}/plugins/readmes`, { recursive: true });
-    await fs.mkdir(`${OUTPUT_DIR}/avatars`, { recursive: true });
+    // Ensure directories exist
+    await fs.mkdir(`${ASSETS_OUTPUT_DIR}/plugins`, { recursive: true });
+    await fs.mkdir(`${PUBLIC_OUTPUT_DIR}/plugins/readmes`, { recursive: true });
+    await fs.mkdir(`${PUBLIC_OUTPUT_DIR}/avatars`, { recursive: true });
 
     // Copy preview images
     console.log('🖼️  Copying preview images...');
     const previewsCopied = await copyDirectory(PREVIEWS_SRC, PREVIEWS_DEST);
-    if (previewsCopied) {
-        console.log('   ✓ Preview images copied\n');
-    } else {
-        console.log('   ⚠ No preview images found\n');
-    }
+    if (previewsCopied) console.log('   ✓ Preview images copied\n');
+    else console.log('   ⚠ No preview images found\n');
 
-    const enrichedPlugins = [];
     const enrichedAuthors = new Map();
-
-    // Process authors
     console.log('👤 Processing authors...');
     for (const author of authorsData) {
         if (!author.github) {
@@ -200,19 +191,15 @@ async function processPlugins() {
         }
 
         try {
-            console.log(`   Fetching ${author.github}...`);
             const profile = await fetchGitHubAPI(`/users/${author.github}`);
-
-            // Download avatar
             let avatarPath = author.avatar;
+
             if (profile.avatar_url) {
                 const filename = `${author.id}.png`;
-                const filepath = `${OUTPUT_DIR}/avatars/${filename}`;
-
+                const filepath = `${PUBLIC_OUTPUT_DIR}/avatars/${filename}`;
                 const success = await downloadImage(profile.avatar_url, filepath);
                 if (success) {
-                    avatarPath = `/src/assets/generated/avatars/${filename}`;
-                    console.log(`      ✓ Avatar downloaded`);
+                    avatarPath = `/generated/avatars/${filename}`;
                 }
             }
 
@@ -223,37 +210,28 @@ async function processPlugins() {
                 name: author.name || profile.name || author.github
             });
         } catch (error) {
-            console.error(`      ✗ Error: ${error.message}`);
+            console.error(`      ✗ Error: ${(error as Error).message}`);
             enrichedAuthors.set(author.id, author);
         }
     }
-    console.log();
 
-    // Process plugins
+    const enrichedPlugins = [];
     console.log('🔌 Processing plugins...');
     for (const plugin of pluginsData) {
         console.log(`   ${plugin.authorId}/${plugin.id} - ${plugin.name}`);
-
         try {
-            // Fetch repo data
             const repoData = await fetchGitHubAPI(`/repos/${plugin.githubRepo}`);
-
-            // Fetch and process README
             const readme = await fetchReadme(plugin.githubRepo);
             let readmeUrl = null;
 
             if (readme) {
                 const readmeHtml = processMarkdown(readme);
                 const filename = `${plugin.authorId}-${plugin.id}.html`;
-                const filepath = `${OUTPUT_DIR}/plugins/readmes/${filename}`;
+                const filepath = `${PUBLIC_OUTPUT_DIR}/plugins/readmes/${filename}`;
                 await fs.writeFile(filepath, readmeHtml);
-                readmeUrl = `/src/assets/generated/plugins/readmes/${filename}`;
-                console.log(`      ✓ README processed`);
-            } else {
-                console.log(`      ⚠ No README found`);
+                readmeUrl = `/generated/plugins/readmes/${filename}`;
             }
 
-            // Handle preview images - if specified, reference local file
             let previewImage = null;
             if (plugin.previewImage) {
                 const filename = path.basename(plugin.previewImage);
@@ -268,44 +246,30 @@ async function processPlugins() {
                 updatedAt: new Date().toISOString()
             });
 
-            console.log(`      ✓ Stars: ${repoData.stargazers_count}`);
-
-            // Rate limiting
             await new Promise(resolve => setTimeout(resolve, 100));
-
         } catch (error) {
-            console.error(`      ✗ Error: ${error.message}`);
+            console.error(`      ✗ Error: ${(error as Error).message}`);
             enrichedPlugins.push({
                 ...plugin,
                 stars: 0,
                 readmeUrl: null,
-                error: error.message
-            });
+                error: (error as Error).message
+        });
         }
     }
 
-    // Save processed data
-    console.log('\n💾 Saving processed data...');
+    console.log('\n💾 Saving processed JSON...');
     await fs.writeFile(
-        `${OUTPUT_DIR}/plugins.json`,
+        `${ASSETS_OUTPUT_DIR}/plugins.json`,
         JSON.stringify(enrichedPlugins, null, 2)
     );
 
     await fs.writeFile(
-        `${OUTPUT_DIR}/authors.json`,
+        `${ASSETS_OUTPUT_DIR}/authors.json`,
         JSON.stringify(Array.from(enrichedAuthors.values()), null, 2)
     );
 
     console.log('\n✅ Processing complete!');
-    console.log(`   Plugins: ${enrichedPlugins.length}`);
-    console.log(`   Authors: ${enrichedAuthors.size}`);
-    console.log(`   READMEs: ${enrichedPlugins.filter(p => p.readmeUrl).length}`);
-    console.log(`\n📁 Output structure:`);
-    console.log(`   ${OUTPUT_DIR}/plugins.json`);
-    console.log(`   ${OUTPUT_DIR}/authors.json`);
-    console.log(`   ${OUTPUT_DIR}/plugins/readmes/`);
-    console.log(`   ${OUTPUT_DIR}/plugins/previews/`);
-    console.log(`   ${OUTPUT_DIR}/avatars/`);
 }
 
 processPlugins().catch(console.error);

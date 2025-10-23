@@ -16,8 +16,8 @@
     ],
     "previewImage": null,
     "stars": 0,
-    "readmeUrl": "/src/assets/generated/plugins/readmes/iridium-widget-gallery.html",
-    "updatedAt": "2025-10-23T18:02:59.726Z"
+    "readmeUrl": "/generated/plugins/readmes/iridium-widget-gallery.html",
+    "updatedAt": "2025-10-23T18:31:38.926Z"
   },
   {
     "id": "iridium-live-charts",
@@ -36,8 +36,8 @@
     ],
     "previewImage": null,
     "stars": 0,
-    "readmeUrl": "/src/assets/generated/plugins/readmes/iridium-iridium-live-charts.html",
-    "updatedAt": "2025-10-23T18:03:00.032Z"
+    "readmeUrl": "/generated/plugins/readmes/iridium-iridium-live-charts.html",
+    "updatedAt": "2025-10-23T18:31:39.173Z"
   },
   {
     "id": "iridium-layout-manager",
@@ -56,7 +56,7 @@
     ],
     "previewImage": null,
     "stars": 0,
-    "readmeUrl": "/src/assets/generated/plugins/readmes/august-iridium-layout-manager.html",
-    "updatedAt": "2025-10-23T18:03:00.309Z"
+    "readmeUrl": "/generated/plugins/readmes/august-iridium-layout-manager.html",
+    "updatedAt": "2025-10-23T18:31:39.386Z"
   }
 ]
