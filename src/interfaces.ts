@@ -23,7 +23,8 @@ export interface Plugin {
     isFeatured?: boolean;
     supportedVersions?: number[];
     stars?: number;
-    readmeUrl?: string;
+    readmeUrl?: string | null;
+    error?: string;
     updatedAt?: string;
 }
 
