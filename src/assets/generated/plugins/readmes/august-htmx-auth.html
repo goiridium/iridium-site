@@ -1,0 +1,317 @@
+<h1 id="heading-filament-layout-manager">Filament Layout Manager</h1>
+<p><a href="https://packagist.org/packages/asosick/filament-layout-manager"><img src="https://img.shields.io/packagist/v/asosick/filament-layout-manager.svg?style=flat-square" alt="Latest Version on Packagist"></a><br><a href="https://packagist.org/packages/asosick/filament-layout-manager"><img src="https://img.shields.io/packagist/dt/asosick/filament-layout-manager.svg?style=flat-square" alt="Total Downloads"></a></p>
+<h3 id="heading-allow-users-to-create-amp-customize-their-own-filamentphp-pages-composed-of-livewire-components">Allow users to create &amp; customize their own FilamentPHP pages composed of Livewire components</h3>
+<h3 id="heading-demo">Demo</h3>
+<p><img src="https://raw.githubusercontent.com/asosick/filament-layout-manager/main/demo.gif" alt="demo.gif"></p>
+<h2 id="heading-table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#heading-installation" class="hash-link">Installation</a></li>
+<li><a href="#heading-usage" class="hash-link">Usage</a><ul>
+<li><a href="#heading-1-generate-a-new-page" class="hash-link">Generate a new page</a></li>
+<li><a href="#heading-2-extend-your-page-from-layoutmanagerpage" class="hash-link">Extend your page from LayoutManagerPage</a></li>
+<li><a href="#heading-3-remove-auto-generated-view-property" class="hash-link">Remove auto-generated $view property</a></li>
+<li><a href="#heading-4-define-your-components" class="hash-link">Define your components</a></li>
+<li><a href="#heading-passing-widget-data" class="hash-link">Passing Widget Data</a></li>
+<li><a href="#heading-renaming-selection-options" class="hash-link">Renaming Selection Options</a></li>
+</ul>
+</li>
+<li><a href="#heading-multiple-layouts" class="hash-link">Multiple Layouts</a></li>
+<li><a href="#heading-customization" class="hash-link">Customization</a><ul>
+<li><a href="#heading-2-extend-layoutmanager" class="hash-link">Extend LayoutManager</a></li>
+<li><a href="#heading-3-update-config" class="hash-link">Update Config</a></li>
+</ul>
+</li>
+<li><a href="#heading-saving-layouts-to-a-database" class="hash-link">Saving Layouts to a Database</a></li>
+<li><a href="#heading-adding-header-actions" class="hash-link">Adding Header Actions</a></li>
+<li><a href="#heading-optional-wrapping-in-a-filamentphp-page" class="hash-link">Wrapping in a FilamentPHP page</a></li>
+<li><a href="#heading-child-component-data-stores" class="hash-link">Child Component Data Stores</a><ul>
+<li><a href="#heading-why-is-this-useful" class="hash-link">Why is this useful?</a></li>
+<li><a href="#heading-event-hook" class="hash-link">Event Hook</a></li>
+<li><a href="#heading-updating-the-components-store" class="hash-link">Updating the component&#39;s store</a></li>
+<li><a href="#heading-using-the-store" class="hash-link">Using the store</a></li>
+<li><a href="#heading-customizing" class="hash-link">Customizing</a></li>
+</ul>
+</li>
+<li><a href="#heading-changelog" class="hash-link">Changelog</a></li>
+<li><a href="#heading-contributing" class="hash-link">Contributing</a></li>
+<li><a href="#heading-security-vulnerabilities" class="hash-link">Security Vulnerabilities</a></li>
+<li><a href="#heading-credits" class="hash-link">Credits</a></li>
+<li><a href="#heading-open-for-work" class="hash-link">Open For Work</a></li>
+<li><a href="#heading-license" class="hash-link">License</a></li>
+</ul>
+<h2 id="heading-installation">Installation</h2>
+<p>You can install the package via composer:</p>
+<h4 id="heading-filament-v4">Filament V4</h4>
+<pre><code class="language-bash">composer require asosick/filament-layout-manager:^2.0
+</code></pre>
+<h4 id="heading-filament-v3">Filament V3</h4>
+<pre><code class="language-bash">composer require asosick/filament-layout-manager:^1.0
+</code></pre>
+<p>You can publish the config file with:</p>
+<pre><code class="language-bash">php artisan vendor:publish --tag=&quot;filament-layout-manager-config&quot;
+</code></pre>
+<p>Optionally, you can publish the views using</p>
+<pre><code class="language-bash">php artisan vendor:publish --tag=&quot;filament-layout-manager-views&quot;
+</code></pre>
+<p>Optionally, you can publish the translation files using</p>
+<pre><code class="language-bash">php artisan vendor:publish --tag=&quot;filament-layout-manager-translations&quot;
+</code></pre>
+<h2 id="heading-usage">Usage</h2>
+<p>The easiest way to use Filament Layout Manager is by creating a new page.</p>
+<h3 id="heading-1-generate-a-new-page">1. Generate a new page</h3>
+<pre><code class="language-bash"># Replace TestPage with your new page&#39;s name
+php artisan make:filament-page TestPage
+</code></pre>
+<h3 id="heading-2-extend-your-page-from-layoutmanagerpage">2. Extend your page from <code>LayoutManagerPage</code></h3>
+<p>Your custom page needs to extend from <code>use Asosick\FilamentLayoutManager\Pages\LayoutManagerPage;</code></p>
+<pre><code class="language-php">use Asosick\FilamentLayoutManager\Pages\LayoutManagerPage;
+class TestPage extends LayoutManagerPage {}
+</code></pre>
+<h3 id="heading-3-remove-auto-generated-view-property">3. Remove auto-generated $view property</h3>
+<p>To ensure to correct view is rendered, please delete the autogenerated view property in your new Page class. The view to be used is defined in <code>LayoutManagerPage</code> and this property overrides it.</p>
+<pre><code class="language-php">use Asosick\FilamentLayoutManager\Pages\LayoutManagerPage;
+class TestPage extends LayoutManagerPage
+{
+ //    protected static string $view = &#39;filament.pages.custom-page&#39;; &lt;- DELETE OR COMMENT THIS
+}
+</code></pre>
+<h3 id="heading-4-define-your-components">4. Define your components</h3>
+<p>You can now define the livewire components you&#39;d like users to be able to add to this new page using the <code>getComponents()</code> method:</p>
+<pre><code class="language-php">class TestPage extends LayoutManagerPage
+{
+    protected function getComponents(): array
+    {
+        // Replace with your chosen components
+        return [
+            LivewireComponent::class,
+            CompaniesWidget::class,
+            BlogPostsChart::class,
+        ];
+    }
+}
+</code></pre>
+<p>You can now visit your page, unlock your layout, and begin reorganizing.</p>
+<h3 id="heading-passing-widget-data">Passing Widget Data</h3>
+<p>Similar to a traditional filament page, you are able to pass data directly to your widgets. (Support for passing data to custom components coming soon...)</p>
+<p><em><strong>NOTE: Data passed to this widget will be applied to all its instances. For component specific data, see section below on component data stores</strong></em></p>
+<pre><code class="language-php">class TestPage extends LayoutManagerPage
+{
+    protected function getComponents(): array
+    {
+        return [
+            CompaniesWidget::make([
+                &#39;company&#39; =&gt; &#39;Apple&#39;
+            ]),
+        ];
+    }
+}
+</code></pre>
+<p>This passes your data <code>[&#39;company&#39;=&gt;&#39;Apple&#39;]</code> to your widget in a <code>data</code> property. You can access that in your <code>mount()</code> function or via a direct property like any Livewire component.</p>
+<pre><code class="language-php">class CompaniesWidget extends BaseWidget
+{
+    public array $data;
+    public function mount(array $data){
+        $this-&gt;data = $data;
+    }
+//... other methods &amp; properties
+}
+</code></pre>
+<h3 id="heading-renaming-selection-options">Renaming Selection Options</h3>
+<p>The names associated with your selected components can be changed by overriding the <code>getComponentSelectOptions</code> method in your custom page. Be sure to order the array you provided to match the order of the components you provided</p>
+<pre><code class="language-php">class TestPage extends LayoutManagerPage
+{
+    protected function getComponents(): array
+    {
+        return [
+            CompaniesWidget::class, //Default select option is `CompaniesWidget`
+        ];
+    }
+
+    protected function getComponentSelectOptions(): array
+    {
+        return [&#39;My Company Widget&#39;];
+    }
+}
+</code></pre>
+<h2 id="heading-multiple-layouts">Multiple Layouts</h2>
+<p>Users are able to define multiple layouts they can switch between.</p>
+<p>Each layout is mapped to a keybinding based on its number:</p>
+<ul>
+<li><code>command+1 | ctrl+1</code> =&gt; layout 1</li>
+<li><code>command+2 | ctrl+2</code> =&gt; layout 2 </li>
+<li>so forth...</li>
+</ul>
+<p>Change the default number of views using the <code>getLayoutCount()</code> function in your page class or update the configuration file.</p>
+<h2 id="heading-customization">Customization</h2>
+<p>Filament Layout Manager wraps your Livewire components inside a customizable class, allowing users to modify them.</p>
+<p>This wrapper class is different from your Page class or its Blade view. The Page class renders the wrapper component, while the wrapper enables user manipulation of Livewire components.</p>
+<p>The wrapper class that must be extended to enable customization is <code>Asosick\FilamentLayoutManager\Http\Livewire\LayoutManager.php</code></p>
+<p>In order to customize say the colour of one of the header buttons, first:</p>
+<h4 id="heading-1-publish-the-configuration-file">1) Publish the configuration file</h4>
+<pre><code class="language-bash">php artisan vendor:publish --tag=&quot;filament-layout-manager-config&quot;
+</code></pre>
+<h4 id="heading-2-extend-layoutmanager">2) Extend LayoutManager</h4>
+<p>Create a new class in your application called (for example) <code>App\Livewire\CustomLayoutManager.php</code><br>and extend that class off of <code>Asosick\FilamentLayoutManager\Http\Livewire\LayoutManager.php</code></p>
+<pre><code class="language-php">namespace App\Livewire;
+use Asosick\FilamentLayoutManager\Http\Livewire\LayoutManager;
+use Filament\Actions\Action;
+
+class CustomLayoutManager extends LayoutManager
+{
+    /* Example of changing the colour of the add button to red */
+    public function addAction(): Action
+    {
+        return parent::addAction()-&gt;color(&#39;danger&#39;);
+    }
+}
+</code></pre>
+<h4 id="heading-3-update-config">3) Update config</h4>
+<p>Update your configuration to point to your new custom class.</p>
+<pre><code class="language-php">// newly published config file
+return [
+    &#39;layout_manager&#39; =&gt; \App\Livewire\CustomLayoutManager::class,
+    // Other settings 
+    // ...
+];
+</code></pre>
+<p>I recommend exploring the code in <code>LayoutManager</code> when digging into customization. You&#39;ll want to ensure you&#39;re still calling the require methods on actions you edit.</p>
+<h3 id="heading-saving-layouts-to-a-database">Saving Layouts to a Database</h3>
+<p>By default, layouts are saved in the user&#39;s session and are not persisted</p>
+<p>In order to save your user&#39;s layout to a database (or file, etc.), you&#39;ll need to</p>
+<ol>
+<li>Override <code>LayoutManager</code> as shown above</li>
+<li>Implement a new <code>save()</code> function to persist the layout</li>
+<li>Implement a new <code>load()</code> function to load the layout</li>
+</ol>
+<p><strong>Where a user&#39;s layout is saved in your database and how that is managed is your concern.</strong></p>
+<p>There needs to be somewhere to store this information. Perhaps a json column on your user&#39;s table called <code>settings</code> for example. You&#39;ll need to create a column if it doesn&#39;t exist in your DB.</p>
+<h4 id="heading-example">Example</h4>
+<p>Assumes a <code>settings</code> json column on your user&#39;s model where settings can be stored.</p>
+<pre><code class="language-php">namespace App\Livewire;
+
+use Asosick\FilamentLayoutManager\Http\Livewire\LayoutManager;
+use Illuminate\Support\Arr;
+
+class CustomLayoutManager extends LayoutManager
+{
+    public function save(): void
+    {
+        $user = auth()-&gt;user();
+        $user-&gt;settings = [
+            &#39;container&#39; =&gt; $this-&gt;container
+        ];
+        $user-&gt;save();
+    }
+
+    public function load(): void
+    {
+        $user = auth()-&gt;user();
+        $this-&gt;container = Arr::get(
+            json_decode($user-&gt;settings, true),
+            &#39;container&#39;,
+            []
+        );
+    }
+}
+</code></pre>
+<h3 id="heading-adding-header-actions">Adding Header Actions</h3>
+<p>Header actions can be added to the right of the &#39;Lock&#39; button by overriding the <code>getHeaderActions()</code> method in your custom LayoutManager (<em>NOT your custom page</em>).</p>
+<p>Example:</p>
+<pre><code class="language-php">namespace App\Livewire;
+
+use Asosick\FilamentLayoutManager\Http\Livewire\LayoutManager;
+use Filament\Actions\Action;
+use Illuminate\Support\Facades\Log;
+
+class CustomLayoutManager extends LayoutManager
+{
+    public function getHeaderActions(): array
+    {
+        return [
+            Action::make(&#39;hello&#39;)
+                -&gt;action(fn () =&gt; Log::info(&#39;hello world!&#39;)),
+            Action::make(&#39;goodbye&#39;)
+                -&gt;action(fn () =&gt; Log::info(&#39;goodbye world!&#39;)),
+        ];
+    }
+}
+</code></pre>
+<h4 id="heading-optional-wrapping-in-a-filamentphp-page">(Optional) Wrapping in a FilamentPHP page</h4>
+<p>By default, the LayoutManagerPage is not rendered with the traditional FilamentPHP page tags. If, for some reason, you need everything wrapped in a FilamentPHP page, you can enable that as so:</p>
+<pre><code class="language-php">namespace App\Filament\Pages;
+use Asosick\FilamentLayoutManager\Pages\LayoutManagerPage;
+use Filament\Actions\Action;
+
+class TestPage extends LayoutManagerPage
+{
+    /* Wrap the LayoutManager component in a traditional filament page */
+    public function shouldWrapInFilamentPage(): bool
+    {
+        return true;
+    }
+
+    /* Can now use existing filament header actions */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make(&#39;my-header-action&#39;)
+        ];
+    }
+}
+</code></pre>
+<p>or</p>
+<pre><code class="language-php">/* In filament-layout-manage.php config file */
+&#39;wrap_in_filament_page&#39; =&gt; true,
+</code></pre>
+<p>You may need to override some filament css hooks to get the spacing right for what you need.</p>
+<h2 id="heading-child-component-data-stores">Child Component Data Stores</h2>
+<p>Components can save data about themselves (like table filters or form values) and restore it when the user returns to the page.</p>
+<h4 id="heading-why-is-this-useful">Why is this useful?</h4>
+<p>For example, in my application, I wanted table widgets to remember the filters users applied across sessions.</p>
+<p>Filament does provide a <code>persistToSession()</code> option for tables, but this does not work for multiple table widgets or across sessions.</p>
+<h3 id="heading-event-hook">Event Hook</h3>
+<p>I&#39;ve provided a livewire event for you to utilize for this purpose.</p>
+<p>Each livewire component rendered through your layout manager is passed a value called <code>container_key</code> used to keep track of its data.<br>Component specific data is passed via the <code>store</code> property.</p>
+<p>Each livewire component can dispatch an event to the <code>LayoutManager</code> class to update it&#39;s <code>store</code> which is saved alongside your layout data.</p>
+<h3 id="heading-getting-the-component-key-and-store">Getting the component key and store</h3>
+<p>Define the container_key and store properties in your widget or component class</p>
+<pre><code class="language-php">/* 
+Provide the following as part of your child component (like a widget class), to get the id and your data (in store).
+*/
+public string $container_key;
+public array $store;
+
+public function mount(string $container_key, array $store){
+    $this-&gt;container_key = $container_key;
+    $this-&gt;store = $store;
+}
+</code></pre>
+<h3 id="heading-updating-the-component39s-store">Updating the component&#39;s store</h3>
+<p>Execute the following anywhere in your child-component (like a table widget), while replacing the <code>store: []</code> with actual data.</p>
+<pre><code class="language-php">$this-&gt;dispatch(&#39;component-store-update&#39;,
+    id: $this-&gt;container_key,
+    store: []
+);
+</code></pre>
+<p>(For example, I dispatch the above in my table widget where store is all the current table filters)</p>
+<h3 id="heading-using-the-store">Using the store</h3>
+<p>Your components <code>store</code> property is passed just like any livewire property on reloads of your layout.</p>
+<h3 id="heading-customizing">Customizing</h3>
+<p>This <code>component-store-update</code> event method is present in <code>LayoutManager</code> meaning if you want to change it&#39;s behaviour, you are free to do so in your custom layout manager.</p>
+<p>How to create a custom layout manager is detailed above in this README.</p>
+<h2 id="heading-changelog">Changelog</h2>
+<p>Please see <a href="CHANGELOG.md">CHANGELOG</a> for more information on what has changed recently.</p>
+<h2 id="heading-contributing">Contributing</h2>
+<p>Please see <a href=".github/CONTRIBUTING.md">CONTRIBUTING</a> for details. All contributors welcome - don&#39;t be shy :)</p>
+<h2 id="heading-security-vulnerabilities">Security Vulnerabilities</h2>
+<p>Please review <a href="../../security/policy">our security policy</a> on how to report security vulnerabilities.</p>
+<h2 id="heading-credits">Credits</h2>
+<ul>
+<li><a href="https://github.com/asosick">August</a></li>
+<li><a href="../../contributors">All Contributors</a></li>
+</ul>
+<h2 id="heading-open-for-work">Open for work</h2>
+<p>Enjoy this package and looking for a Laravel developer to join your team? Shoot me a message on <a href="https://www.linkedin.com/in/asosick/">LinkedIn</a> or via email at <a href="mailto:august@sosick.ca">august@sosick.ca</a>!</p>
+<p>I am based out of Toronto, Ontario, Canada, but I am open to all development opportunities, Laravel or otherwise!</p>
+<h2 id="heading-license">License</h2>
+<p>The MIT License (MIT). Please see <a href="LICENSE.md">License File</a> for more information.</p>

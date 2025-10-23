@@ -1,0 +1,47 @@
+[
+  {
+    "id": "iridium",
+    "name": "Iridium",
+    "bio": "Full-stack developer passionate about HTMX and modern web technologies. Building tools to make auth easier.",
+    "website": "https://iridiumgo.dev",
+    "github": "iridiumgo",
+    "avatar": "/generated/avatars/iridium.png"
+  },
+  {
+    "id": "august",
+    "name": "August Sosick",
+    "bio": "Full-stack developer passionate about HTMX and modern web technologies. Building tools to make auth easier.",
+    "website": "https://sosick.ca",
+    "github": "asosick",
+    "avatar": "/generated/avatars/august.png"
+  },
+  {
+    "id": "alice",
+    "name": "Alice Johnson",
+    "bio": "Full-stack developer passionate about HTMX and modern web technologies. Building tools to make auth easier.",
+    "website": "https://alicejohnson.dev",
+    "github": "alice",
+    "twitter": "alice_codes",
+    "bluesky": "alice.dev",
+    "linkedin": "alicejohnson",
+    "avatar": "/generated/avatars/alice.png"
+  },
+  {
+    "id": "bob",
+    "name": "Bob Smith",
+    "bio": "Backend developer specializing in Go and template systems. Creator of various form validation libraries.",
+    "website": "https://bobsmith.io",
+    "github": "bob",
+    "twitter": "bob_dev",
+    "avatar": "/generated/avatars/bob.png"
+  },
+  {
+    "id": "charlie",
+    "name": "Charlie Brown",
+    "bio": "UI/UX developer with a passion for dark themes and accessible design. Contributing to open source since 2018.",
+    "github": "charlie",
+    "bluesky": "charlie.bsky.social",
+    "dribbble": "charliebrown",
+    "avatar": "/generated/avatars/charlie.png"
+  }
+]

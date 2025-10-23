@@ -3,7 +3,6 @@
   {
     "id": "iridium",
     "name": "Iridium",
-    "avatar": "https://avatars.githubusercontent.com/u/231770775?s=200&v=4",
     "bio": "Full-stack developer passionate about HTMX and modern web technologies. Building tools to make auth easier.",
     "website": "https://iridiumgo.dev",
     "github": "iridiumgo"
@@ -11,7 +10,6 @@
   {
     "id": "august",
     "name": "August Sosick",
-    "avatar": "https://avatars.githubusercontent.com/u/57464533?v=4",
     "bio": "Full-stack developer passionate about HTMX and modern web technologies. Building tools to make auth easier.",
     "website": "https://sosick.ca",
     "github": "asosick"
@@ -19,7 +17,6 @@
   {
     "id": "alice",
     "name": "Alice Johnson",
-    "avatar": "https://github.com/alice.png",
     "bio": "Full-stack developer passionate about HTMX and modern web technologies. Building tools to make auth easier.",
     "website": "https://alicejohnson.dev",
     "github": "alice",
@@ -30,7 +27,6 @@
   {
     "id": "bob",
     "name": "Bob Smith",
-    "avatar": "https://github.com/bob.png",
     "bio": "Backend developer specializing in Go and template systems. Creator of various form validation libraries.",
     "website": "https://bobsmith.io",
     "github": "bob",
@@ -39,7 +35,6 @@
   {
     "id": "charlie",
     "name": "Charlie Brown",
-    "avatar": "https://github.com/charlie.png",
     "bio": "UI/UX developer with a passion for dark themes and accessible design. Contributing to open source since 2018.",
     "github": "charlie",
     "bluesky": "charlie.bsky.social",

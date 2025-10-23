@@ -4,7 +4,7 @@
     "name": "HTMX Auth Helper",
     "authorId": "august",
     "description": "Simple auth helpers for HTMX-driven flows with session management and middleware support.",
-    "previewImage": "https://filamentphp.com/images/content/plugins/images/asosick-layout-manager.webp",
+    "previewImage": "htmx-auth-preview.png",
     "githubRepo": "asosick/filament-layout-manager",
     "tags": ["auth", "htmx", "middleware"],
     "createdAt": "2024-01-15",
@@ -19,7 +19,8 @@
     "previewImage": "https://via.placeholder.com/800x400/059669/white?text=Templ+Form+Helpers",
     "githubRepo": "bob/templ-forms",
     "tags": ["templ", "forms", "validation"],
-    "createdAt": "2024-02-03"
+    "createdAt": "2024-02-03",
+    "supportedVersions": [1]
   },
   {
     "id": "iridium-theme-dracula",
@@ -29,6 +30,7 @@
     "previewImage": "https://via.placeholder.com/800x400/282a36/f8f8f2?text=Dracula+Theme",
     "githubRepo": "charlie/iridium-theme-dracula",
     "tags": ["theme", "ui", "dark-mode"],
-    "createdAt": "2024-01-28"
+    "createdAt": "2024-01-28",
+    "supportedVersions": [1]
   }
 ]

@@ -15,7 +15,6 @@ import { Badge } from "@/components/ui/badge";
 // Added more icons and swapped for the orange theme
 import {
   Search,
-  Tag,
   X,
   ArrowRight,
   PackageSearch,
@@ -28,39 +27,9 @@ import {
 
 import Navbar from "../components/Navbar.vue";
 import Footer from "../components/Footer.vue";
-import authorsData from "../../data/authors.json";
-import pluginsData from "../../data/plugins.json";
-
-interface Author {
-  id: string;
-  name: string;
-  avatar?: string;
-  bio?: string;
-  website?: string;
-  github?: string;
-  twitter?: string;
-  bluesky?: string;
-  linkedin?: string;
-  dribbble?: string;
-}
-
-interface Plugin {
-  id: string;
-  name: string;
-  authorId: string;
-  description: string;
-  previewImage?: string;
-  githubRepo: string;
-  readmeUrl?: string;
-  tags?: string[];
-  createdAt?: string;
-  isFeatured?: boolean;
-  supportedVersions?: number[]; // Array of supported Iridium versions [1, 2, 3]
-}
-
-interface PluginWithAuthor extends Plugin {
-  author: Author;
-}
+import authorsData from "../assets/generated/authors.json";
+import pluginsData from "../assets/generated/plugins.json";
+import {Author, Plugin, PluginWithAuthor} from "@/interfaces.ts";
 
 // --- Filter & Pagination State ---
 const search = ref("");
