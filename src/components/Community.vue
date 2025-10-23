@@ -45,7 +45,7 @@ import DiscordIcon from "@/icons/DiscordIcon.vue";
           <CardFooter>
             <Button as-child>
               <a
-                href="https://discord.com/"
+                href="https://discord.gg/WpCQ3EVRwg"
                 target="_blank"
               >
                 Join Discord

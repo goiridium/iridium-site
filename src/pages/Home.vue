@@ -17,10 +17,10 @@ import Community from "@/components/Community.vue";
 <template>
   <Navbar />
   <Hero />
-  <Sponsors/>
   <Benefits />
   <Features />
-  <FAQ />
+  <Sponsors/>
   <Community/>
+  <FAQ />
   <Footer />
 </template>
