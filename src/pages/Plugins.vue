@@ -187,240 +187,142 @@ const filtersActive = computed(() => {
   return search.value !== "" || selectedVersion.value !== 'all' || selectedTags.value.length > 0;
 });
 </script>
-
 <template>
   <Navbar />
-  <section class="container py-12 relative overflow-hidden">
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] md:w-[100%] h-[800px] -z-10
-                bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))]
-                from-orange-100/50 via-transparent to-transparent
-                dark:from-orange-900/30 dark:via-transparent"
+  <section class="relative container py-12 overflow-hidden">
+    <!-- Animated soft gradient glow in the background -->
+    <div
+        class="pointer-events-none absolute inset-x-0 -top-40 h-[600px] -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-200/60 via-transparent to-transparent dark:from-orange-900/40 dark:via-transparent bg-orb-animate"
+        aria-hidden="true"
     />
 
     <div class="max-w-6xl mx-auto">
-      <div class="flex flex-col md:flex-row justify-between md:items-center text-center md:text-left mb-8">
-        <div>
-          <h2 class="text-4xl font-bold mb-2">Plugin Directory</h2>
-          <p class="text-muted-foreground text-lg">
-            Discover community plugins for Iridium
-          </p>
-        </div>
-        <div class="mt-6 md:mt-0 md:ml-6 flex-shrink-0">
-          <a href="https://docs.iridiumgo.dev/v1/plugins" target="_blank" rel="noopener noreferrer">
-            <Button size="lg" class="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-md px-6 font-medium text-white transition-all duration-300 hover:scale-105 focus:ring-4 focus:ring-orange-500/50
-                                   bg-gradient-to-r from-orange-500 to-red-500
-                                   hover:from-orange-600 hover:to-red-600
-                                    hover:shadow-lg dark:shadow-orange-500/30 dark:hover:shadow-orange-400/40">
-              <Wrench class="w-5 h-5 mr-2 transition-transform duration-300 group-hover:rotate-12" />
-              <span>Create your own plugin</span>
-              <ArrowRight class="w-5 h-5 ml-2 transition-transform duration-300 group-hover:translate-x-1" />
-            </Button>
-          </a>
-        </div>
-      </div>
-
-      <div v-if="featuredPlugins.length > 0" class="mb-16">
-        <div class="flex items-center gap-2 mb-6">
-          <Star class="w-6 h-6 text-orange-500" fill="currentColor" />
-          <h3 class="text-2xl font-bold">First-Party Plugins</h3>
-        </div>
-
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          <!-- Featured Plugins -->
-          <RouterLink
-              v-for="p in featuredPlugins"
-              :key="p.id"
-              :to="pluginLink(p)"
-              class="group block"
-          >
-          <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border border-orange-500/50 hover:border-orange-500">
-              <div class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted relative">
-                <div class="absolute top-2 right-2 z-10">
-                  <div class="bg-yellow-500 text-orange-950 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
-                    <Star class="w-3 h-3" fill="currentColor" />
-                    Featured
-                  </div>
-                </div>
-                <img
-                    v-if="p.previewImage"
-                    :src="p.previewImage"
-                    :alt="`${p.name} preview`"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+      <FadeInSection offsetClass="translate-y-6">
+        <div
+            class="flex flex-col md:flex-row justify-between md:items-center text-center md:text-left mb-8"
+        >
+          <div>
+            <h2
+                class="text-4xl font-bold mb-2 tracking-tight animate-title-pop"
+            >
+              Plugin Directory
+            </h2>
+            <p class="text-muted-foreground text-lg">
+              Discover community plugins for Iridium
+            </p>
+          </div>
+          <div class="mt-6 md:mt-0 md:ml-6 flex-shrink-0">
+            <a
+                href="https://docs.iridiumgo.dev/v1/plugins"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+              <Button
+                  size="lg"
+                  class="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-md px-6 font-medium text-white transition-all duration-300 hover:scale-105 focus:ring-4 focus:ring-orange-500/50 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 hover:shadow-lg dark:shadow-orange-500/30 dark:hover:shadow-orange-400/40"
+              >
+                <span
+                    class="absolute inset-0 bg-gradient-to-r from-white/10 via-transparent to-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                 />
-                <div v-else class="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <FallbackPreview/>
-                </div>
-              </div>
-
-              <CardHeader class="pb-2">
-                <div class="flex items-start justify-between gap-2">
-                  <CardTitle class="text-lg group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                    {{ p.name }}
-                  </CardTitle>
-                </div>
-
-                <div class="flex items-center gap-2 text-sm text-muted-foreground">
-                  <img
-                      v-if="p.author.avatar"
-                      :src="p.author.avatar"
-                      :alt="p.author.name"
-                      class="w-5 h-5 rounded-full"
-                  />
-                  <span>by {{ p.author.name }}</span>
-                </div>
-              </CardHeader>
-
-              <CardContent>
-                <p class="text-muted-foreground mb-4 line-clamp-2">{{ p.description }}</p>
-
-                <div class="flex items-center gap-2 mb-3" v-if="p.supportedVersions && p.supportedVersions.length > 0">
-                  <span class="text-xs text-muted-foreground">Supports:</span>
-                  <div class="flex gap-1">
-                    <span
-                        v-for="version in p.supportedVersions"
-                        :key="version"
-                        class="text-xs px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 font-medium"
-                    >
-                      v{{ version }}
-                    </span>
-                  </div>
-                </div>
-
-                <div class="flex gap-2 flex-wrap">
-                  <span
-                      v-for="tag in p.tags?.slice(0, 3) || []"
-                      :key="tag"
-                      class="text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/70 dark:text-orange-300"
-                  >
-                    {{ tag }}
-                  </span>
-                  <span
-                      v-if="p.tags && p.tags.length > 3"
-                      class="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground"
-                  >
-                    +{{ p.tags.length - 3 }}
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          </RouterLink>
+                <Wrench
+                    class="relative w-5 h-5 mr-2 transition-transform duration-300 group-hover:rotate-12 group-hover:-translate-y-0.5"
+                />
+                <span class="relative">Create your own plugin</span>
+                <ArrowRight
+                    class="relative w-5 h-5 ml-2 transition-transform duration-300 group-hover:translate-x-1"
+                />
+              </Button>
+            </a>
+          </div>
         </div>
-      </div>
+      </FadeInSection>
 
-      <div>
-        <div class="flex items-center gap-2 mb-6">
-          <Users class="w-6 h-6 text-orange-500" />
-          <h3 class="text-2xl font-bold">Community Plugins</h3>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div class="relative col-span-1 md:col-span-2">
-            <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-            <Input
-                v-model="search"
-                type="search"
-                placeholder="Search plugins by name, author, or description..."
-                class="pl-10 h-11 focus:ring-orange-500 focus:border-orange-500"
-                aria-label="Search plugins"
+      <FadeInSection offsetClass="translate-y-6" :delay="80">
+        <div v-if="featuredPlugins.length > 0" class="mb-16">
+          <div class="flex items-center gap-2 mb-6">
+            <Star
+                class="w-6 h-6 text-orange-500 animate-pulse-slow drop-shadow-sm"
+                fill="currentColor"
             />
+            <h3 class="text-2xl font-bold">First-Party Plugins</h3>
           </div>
 
-          <div class="relative">
-            <ListTree class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-            <Select v-model="selectedVersion">
-              <SelectTrigger class="h-11 pl-10 focus:ring-orange-500 focus:border-orange-500" aria-label="Filter by version">
-                <SelectValue placeholder="All versions" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All versions</SelectItem>
-                <SelectItem
-                    v-for="version in allVersions"
-                    :key="version"
-                    :value="String(version)"
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Featured Plugins -->
+            <RouterLink
+                v-for="p in featuredPlugins"
+                :key="p.id"
+                :to="pluginLink(p)"
+                class="group block"
+            >
+              <Card
+                  class="h-full card-animated hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border border-orange-500/50 hover:border-orange-500"
+              >
+                <div
+                    class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted relative"
                 >
-                  Iridium v{{ version }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div class="mb-8">
-          <div class="flex items-center gap-2 mb-3">
-            <Flame class="w-4 h-4 text-muted-foreground" />
-            <h4 class="text-sm font-medium text-muted-foreground">Filter by tag</h4>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <Badge
-                v-for="tag in filterableTags"
-                :key="tag"
-                @click="toggleTag(tag)"
-                :variant="selectedTags.includes(tag) ? 'default' : 'outline'"
-                class="cursor-pointer transition-all hover:scale-105"
-                :class="{
-                'bg-orange-600 hover:bg-orange-700 text-white dark:bg-orange-500 dark:hover:bg-orange-600': selectedTags.includes(tag),
-                'border-orange-500/50 text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-900/50': !selectedTags.includes(tag)
-              }"
-            >
-              {{ tag }}
-            </Badge>
-            <Button
-                v-if="filtersActive"
-                @click="clearFilters"
-                variant="ghost"
-                size="sm"
-                class="h-auto text-muted-foreground hover:bg-transparent hover:text-red-500"
-            >
-              <X class="w-4 h-4 mr-1" />
-              Clear all
-            </Button>
-          </div>
-        </div>
-
-        <div class="min-h-[500px]"> <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <RouterLink
-              v-for="p in paginatedPlugins"
-              :key="p.id"
-              :to="pluginLink(p)"
-              class="group block"
-          >
-            <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border  group-hover:border-orange-500/50">
-              <div class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted">
-                <img
-                    v-if="p.previewImage"
-                    :src="p.previewImage"
-                    :alt="`${p.name} preview`"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div v-else class="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <FallbackPreview/>
-                </div>
-              </div>
-
-              <CardHeader class="pb-2">
-                <div class="flex items-start justify-between gap-2">
-                  <CardTitle class="text-lg group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                    {{ p.name }}
-                  </CardTitle>
-                </div>
-
-                <div class="flex items-center gap-2 text-sm text-muted-foreground">
+                  <div class="absolute top-2 right-2 z-10">
+                    <div
+                        class="bg-yellow-500 text-orange-950 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm badge-pop"
+                    >
+                      <Star class="w-3 h-3" fill="currentColor" />
+                      Featured
+                    </div>
+                  </div>
                   <img
-                      v-if="p.author.avatar"
-                      :src="p.author.avatar"
-                      :alt="p.author.name"
-                      class="w-5 h-5 rounded-full"
+                      v-if="p.previewImage"
+                      :src="p.previewImage"
+                      :alt="`${p.name} preview`"
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <span>by {{ p.author.name }}</span>
+                  <div
+                      v-else
+                      class="w-full h-full flex items-center justify-center text-muted-foreground"
+                  >
+                    <FallbackPreview />
+                  </div>
+                  <div
+                      class="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-t from-black/40 via-transparent to-transparent"
+                  />
                 </div>
-              </CardHeader>
 
-              <CardContent>
-                <p class="text-muted-foreground mb-4 line-clamp-2">{{ p.description }}</p>
+                <CardHeader class="pb-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <CardTitle
+                        class="text-lg group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors"
+                    >
+                      {{ p.name }}
+                    </CardTitle>
+                  </div>
 
-                <div class="flex items-center gap-2 mb-3" v-if="p.supportedVersions && p.supportedVersions.length > 0">
-                  <span class="text-xs text-muted-foreground">Supports:</span>
-                  <div class="flex gap-1">
+                  <div
+                      class="flex items-center gap-2 text-sm text-muted-foreground"
+                  >
+                    <img
+                        v-if="p.author.avatar"
+                        :src="p.author.avatar"
+                        :alt="p.author.name"
+                        class="w-5 h-5 rounded-full"
+                    />
+                    <span>by {{ p.author.name }}</span>
+                  </div>
+                </CardHeader>
+
+                <CardContent>
+                  <p class="text-muted-foreground mb-4 line-clamp-2">
+                    {{ p.description }}
+                  </p>
+
+                  <div
+                      class="flex items-center gap-2 mb-3"
+                      v-if="
+                      p.supportedVersions && p.supportedVersions.length > 0
+                    "
+                  >
+                    <span class="text-xs text-muted-foreground">
+                      Supports:
+                    </span>
+                    <div class="flex gap-1">
                       <span
                           v-for="version in p.supportedVersions"
                           :key="version"
@@ -428,10 +330,10 @@ const filtersActive = computed(() => {
                       >
                         v{{ version }}
                       </span>
+                    </div>
                   </div>
-                </div>
 
-                <div class="flex gap-2 flex-wrap">
+                  <div class="flex gap-2 flex-wrap">
                     <span
                         v-for="tag in p.tags?.slice(0, 3) || []"
                         :key="tag"
@@ -439,51 +341,247 @@ const filtersActive = computed(() => {
                     >
                       {{ tag }}
                     </span>
-                  <span
-                      v-if="p.tags && p.tags.length > 3"
-                      class="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground"
-                  >
+                    <span
+                        v-if="p.tags && p.tags.length > 3"
+                        class="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground"
+                    >
                       +{{ p.tags.length - 3 }}
                     </span>
-                </div>
-              </CardContent>
-            </Card>
-          </RouterLink>
-        </div>
-
-          <div v-if="filtered.length === 0" class="mt-12 text-center">
-            <div class="text-6xl mb-4 ">
-              <PackageSearch class="w-20 h-20 inline-block" />
-            </div>
-            <h3 class="text-xl font-semibold mb-2">No plugins found</h3>
-            <p class="text-muted-foreground">Try adjusting your search terms or filters.</p>
-            <a href="https://docs.iridiumgo.dev/v1/plugins" target="_blank" rel="noopener noreferrer" class="underline inline-block">Or create your own</a>
+                  </div>
+                </CardContent>
+              </Card>
+            </RouterLink>
           </div>
         </div>
+      </FadeInSection>
 
-        <div v-if="totalPages > 1" class="flex items-center justify-center gap-4 mt-12">
-          <Button
-              @click="prevPage"
-              :disabled="currentPage === 1"
-              variant="outline"
-              class="hover:bg-orange-100 dark:hover:bg-orange-900/50 hover:border-orange-400"
+      <FadeInSection offsetClass="translate-y-6" :delay="120">
+        <div>
+          <div class="flex items-center gap-2 mb-6">
+            <Users class="w-6 h-6 text-orange-500" />
+            <h3 class="text-2xl font-bold">Community Plugins</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="relative col-span-1 md:col-span-2">
+              <Search
+                  class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground"
+              />
+              <Input
+                  v-model="search"
+                  type="search"
+                  placeholder="Search plugins by name, author, or description..."
+                  class="pl-10 h-11 focus:ring-orange-500 focus:border-orange-500 transition-all"
+                  aria-label="Search plugins"
+              />
+            </div>
+
+            <div class="relative">
+              <ListTree
+                  class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground"
+              />
+              <Select v-model="selectedVersion">
+                <SelectTrigger
+                    class="h-11 pl-10 focus:ring-orange-500 focus:border-orange-500"
+                    aria-label="Filter by version"
+                >
+                  <SelectValue placeholder="All versions" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All versions</SelectItem>
+                  <SelectItem
+                      v-for="version in allVersions"
+                      :key="version"
+                      :value="String(version)"
+                  >
+                    Iridium v{{ version }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div class="mb-8">
+            <div class="flex items-center gap-2 mb-3">
+              <Flame class="w-4 h-4 text-muted-foreground" />
+              <h4 class="text-sm font-medium text-muted-foreground">
+                Filter by tag
+              </h4>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <Badge
+                  v-for="tag in filterableTags"
+                  :key="tag"
+                  @click="toggleTag(tag)"
+                  :variant="selectedTags.includes(tag) ? 'default' : 'outline'"
+                  class="cursor-pointer transition-all hover:scale-105"
+                  :class="{
+                  'bg-orange-600 hover:bg-orange-700 text-white dark:bg-orange-500 dark:hover:bg-orange-600':
+                    selectedTags.includes(tag),
+                  'border-orange-500/50 text-orange-600 hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-900/50':
+                    !selectedTags.includes(tag),
+                }"
+              >
+                {{ tag }}
+              </Badge>
+              <Button
+                  v-if="filtersActive"
+                  @click="clearFilters"
+                  variant="ghost"
+                  size="sm"
+                  class="h-auto text-muted-foreground hover:bg-transparent hover:text-red-500 transition-colors"
+              >
+                <X class="w-4 h-4 mr-1" />
+                Clear all
+              </Button>
+            </div>
+          </div>
+
+          <div class="min-h-[500px]">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <RouterLink
+                  v-for="p in paginatedPlugins"
+                  :key="p.id"
+                  :to="pluginLink(p)"
+                  class="group block"
+              >
+                <Card
+                    class="h-full card-animated hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border group-hover:border-orange-500/50"
+                >
+                  <div
+                      class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted relative"
+                  >
+                    <img
+                        v-if="p.previewImage"
+                        :src="p.previewImage"
+                        :alt="`${p.name} preview`"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div
+                        v-else
+                        class="w-full h-full flex items-center justify-center text-muted-foreground"
+                    >
+                      <FallbackPreview />
+                    </div>
+                    <div
+                        class="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-t from-black/30 via-transparent to-transparent"
+                    />
+                  </div>
+
+                  <CardHeader class="pb-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <CardTitle
+                          class="text-lg group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors"
+                      >
+                        {{ p.name }}
+                      </CardTitle>
+                    </div>
+
+                    <div
+                        class="flex items-center gap-2 text-sm text-muted-foreground"
+                    >
+                      <img
+                          v-if="p.author.avatar"
+                          :src="p.author.avatar"
+                          :alt="p.author.name"
+                          class="w-5 h-5 rounded-full"
+                      />
+                      <span>by {{ p.author.name }}</span>
+                    </div>
+                  </CardHeader>
+
+                  <CardContent>
+                    <p class="text-muted-foreground mb-4 line-clamp-2">
+                      {{ p.description }}
+                    </p>
+
+                    <div
+                        class="flex items-center gap-2 mb-3"
+                        v-if="
+                        p.supportedVersions && p.supportedVersions.length > 0
+                      "
+                    >
+                      <span class="text-xs text-muted-foreground">
+                        Supports:
+                      </span>
+                      <div class="flex gap-1">
+                        <span
+                            v-for="version in p.supportedVersions"
+                            :key="version"
+                            class="text-xs px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 font-medium"
+                        >
+                          v{{ version }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="flex gap-2 flex-wrap">
+                      <span
+                          v-for="tag in p.tags?.slice(0, 3) || []"
+                          :key="tag"
+                          class="text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/70 dark:text-orange-300"
+                      >
+                        {{ tag }}
+                      </span>
+                      <span
+                          v-if="p.tags && p.tags.length > 3"
+                          class="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground"
+                      >
+                        +{{ p.tags.length - 3 }}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </RouterLink>
+            </div>
+
+            <div v-if="filtered.length === 0" class="mt-12 text-center">
+              <div class="text-6xl mb-4">
+                <PackageSearch
+                    class="w-20 h-20 inline-block text-muted-foreground animate-no-results"
+                />
+              </div>
+              <h3 class="text-xl font-semibold mb-2">No plugins found</h3>
+              <p class="text-muted-foreground">
+                Try adjusting your search terms or filters.
+              </p>
+              <a
+                  href="https://docs.iridiumgo.dev/v1/plugins"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline inline-block mt-2 hover:text-orange-500 transition-colors"
+              >
+                Or create your own
+              </a>
+            </div>
+          </div>
+
+          <div
+              v-if="totalPages > 1"
+              class="flex items-center justify-center gap-4 mt-12"
           >
-            Previous
-          </Button>
-          <span class="text-sm text-muted-foreground">
-            Page {{ currentPage }} of {{ totalPages }}
-          </span>
-          <Button
-              @click="nextPage"
-              :disabled="currentPage === totalPages"
-              variant="outline"
-              class="hover:bg-orange-100 dark:hover:bg-orange-900/50 hover:border-orange-400"
-          >
-            Next
-          </Button>
+            <Button
+                @click="prevPage"
+                :disabled="currentPage === 1"
+                variant="outline"
+                class="hover:bg-orange-100 dark:hover:bg-orange-900/50 hover:border-orange-400 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              Previous
+            </Button>
+            <span class="text-sm text-muted-foreground">
+              Page {{ currentPage }} of {{ totalPages }}
+            </span>
+            <Button
+                @click="nextPage"
+                :disabled="currentPage === totalPages"
+                variant="outline"
+                class="hover:bg-orange-100 dark:hover:bg-orange-900/50 hover:border-orange-400 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              Next
+            </Button>
+          </div>
         </div>
-
-      </div>
+      </FadeInSection>
     </div>
   </section>
   <Footer />
@@ -495,5 +593,91 @@ const filtersActive = computed(() => {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Soft slow movement for the background orb */
+@keyframes orb-float {
+  0% {
+    transform: translate3d(-10px, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(10px, 10px, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(-10px, 0, 0) scale(1);
+  }
+}
+.bg-orb-animate {
+  animation: orb-float 18s ease-in-out infinite;
+}
+
+/* Slight pop-in for the title */
+@keyframes title-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-title-pop {
+  animation: title-pop 0.6s ease-out both;
+}
+
+/* Slow pulse for icon accents */
+@keyframes pulse-slow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+.animate-pulse-slow {
+  animation: pulse-slow 2.8s ease-in-out infinite;
+}
+
+/* Featured badge pop-in */
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.9) translateY(4px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+.badge-pop {
+  animation: badge-pop 0.4s ease-out both;
+}
+
+/* Subtle tilt + lift on hover for cards */
+.card-animated {
+  transform-origin: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+  border-color 0.25s ease;
+}
+.card-animated:hover {
+  transform: translateY(-4px) translateZ(0) scale(1.01);
+}
+
+/* No results icon wiggle / pulse */
+@keyframes no-results {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.05);
+  }
+}
+.animate-no-results {
+  animation: no-results 1.8s ease-in-out infinite;
 }
 </style>
