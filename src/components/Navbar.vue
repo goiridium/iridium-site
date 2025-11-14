@@ -25,6 +25,7 @@ import { Separator } from "@/components/ui/separator";
 import { Anvil, Menu } from "lucide-vue-next";
 import GithubIcon from "@/icons/GithubIcon.vue";
 import ToggleTheme from "./ToggleTheme.vue";
+import DiscordIcon from "@/icons/DiscordIcon.vue";
 
 interface RouteProps {
   href: string;
@@ -170,22 +171,35 @@ const isOpen = ref<boolean>(false);
     </NavigationMenu>
 
     <div class="hidden lg:flex">
-      <ToggleTheme />
-
       <Button
-        as-child
-        size="sm"
-        variant="ghost"
-        aria-label="View on GitHub"
+          as-child
+          size="sm"
+          variant="ghost"
+          aria-label="View on GitHub"
       >
         <a
-          aria-label="View on GitHub"
-          href="https://github.com/iridiumgo/iridium"
-          target="_blank"
+            aria-label="View on GitHub"
+            href="https://github.com/iridiumgo/iridium"
+            target="_blank"
         >
           <GithubIcon class="size-5" />
         </a>
       </Button>
+      <Button
+        as-child
+        size="sm"
+        variant="ghost"
+        aria-label="Join our Discord server"
+      >
+        <a
+          aria-label="View on GitHub"
+          href="https://discord.gg/WpCQ3EVRwg"
+          target="_blank"
+        >
+          <DiscordIcon class="size-5" />
+        </a>
+      </Button>
+      <ToggleTheme />
     </div>
   </header>
 </template>
