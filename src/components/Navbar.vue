@@ -42,7 +42,7 @@ const routeList: RouteProps[] = [
     label: "Home",
   },
   {
-    href: "https://docs.iridiumgo.dev",
+    href: "https://docs.iridiumgo.dev/v1/getting-started/",
     label: "Docs",
   },
   {

@@ -28,7 +28,7 @@ const FAQList: FAQProps[] = [
     question: 
       "What dependencies does Iridium use?",
     answer:
-      "Iridium's core dependencies are HTMX, Alpine.JS, Templ, & TailwindCSS. Chart.js is only required if widgets are added. As of right now GORM & LucideIcons are required, but with some additional work, these should become optional.",
+      "Iridium's core dependencies are HTMX, Alpine.JS, Templ, & TailwindCSS. \n\nApexCharts.js and Flatpickr.js are dynamically loaded if you choose to use them. You do not have to use GORM at all, but it is a dependency right now. (We'll work on making it an optional include in the future).",
     value: "item-3",
   },
   {
@@ -41,7 +41,7 @@ const FAQList: FAQProps[] = [
   {
     question:
       "Can I contribute?",
-    answer: "Yes! We are in the early stages of development and would love help with features, bug fixes, documentation, translations, and more. Check out our docs contributing page for more info.",
+    answer: "Yes! We are in the early stages of development and would love help with features, bug fixes, documentation, translations, and more. Check out our docs contributing page for more info!",
     value: "item-5",
   },
 ];

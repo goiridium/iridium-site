@@ -25,19 +25,19 @@ const benefitList: BenefitsProps[] = [
     icon: "databaseZap",
     title: "Assign a resource",
     description:
-      "Create a resource to provide a CRUD interface over your data (DB, api, arrays).",
+      "Create a resource to provide a CRUD interface over your data-sources (DB, api, arrays).",
   },
   {
     icon: "settings",
     title: "Customize your app",
     description:
-      "Customize your tables with filters & actions, add in additional pages, user-authentication, charts, & more.",
+      "Customize your app with table filters & actions, custom pages, user-authentication/permissions, charts, & more.",
   },
   {
     icon: "send",
     title: "Deploy",
     description:
-      "Deploy Iridium as a single binary along with the rest of your application to web, or desktop. That's it!",
+      "Deploy your Iridium-based app to web, or desktop. No additional build step required!",
   },
 ];
 

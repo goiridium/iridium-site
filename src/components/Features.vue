@@ -17,10 +17,22 @@ interface FeaturesProps {
 
 const featureList: FeaturesProps[] = [
   {
+    icon: "palette",
+    title: "Shadcn Theme support",
+    description:
+        "Drop-in any shadcn theme and change Iridium's look instantly.",
+  },
+  {
     icon: "tabletSmartphone",
     title: "Mobile Friendly",
     description:
       "Iridium adapts your application for mobile & desktop automatically.",
+  },
+  {
+    icon: "plug",
+    title: "Plugin System",
+    description:
+        "Create and share plugins to extend Iridium's functionality.",
   },
   {
     icon: "packageCheck",
@@ -40,18 +52,8 @@ const featureList: FeaturesProps[] = [
     description:
       "Override css styles, components & layouts, or even our end-to-end resolution layer to tailor Iridium to your needs.",
   },
-  {
-    icon: "palette",
-    title: "Shadcn Theme support",
-    description:
-      "Drop-in any shadcn theme and change Iridium's look instantly.",
-  },
-  {
-    icon: "plug",
-    title: "Plugin System",
-    description:
-      "Create and share plugins to extend Iridium's functionality.",
-  },
+
+
 ];
 
 const iconMap: Record<
