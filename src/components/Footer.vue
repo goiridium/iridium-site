@@ -31,6 +31,11 @@ import { Anvil } from "lucide-vue-next";
               August Sosick
             </a>
           </div>
+          <div class="text-sm text-accent-foreground/80">
+            <a href="mailto:mail@iridiumgo.dev" class="underline hover:text-primary transition-colors">
+              mail@iridiumgo.dev
+            </a>
+          </div>
         </div>
 
         <div class="flex flex-wrap gap-10 md:justify-end md:gap-20">

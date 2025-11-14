@@ -12,6 +12,8 @@ import {
   Drama,
 } from "lucide-vue-next";
 
+const GITHUB_SPONSORS_URL = "https://github.com/sponsors/asosick"; // Update with your GitHub username
+
 interface sponsorsProps {
   icon: string;
   name: string;
@@ -20,33 +22,35 @@ interface sponsorsProps {
 const sponsors: sponsorsProps[] = [
   {
     icon: "crown",
-    name: "Your name here?",
+    name: "Your Github here?",
   },
   {
     icon: "vegan",
-    name: "Your name here?",
+    name: "Your Github here?",
   },
   {
     icon: "ghost",
-    name: "Your name here?",
+    name: "Your Github here?",
   },
   {
     icon: "puzzle",
-    name: "Your name here?",
+    name: "Your Github here?",
   },
   {
     icon: "squirrel",
-    name: "Your name here?",
+    name: "Your Github here?",
   },
   {
     icon: "cookie",
-    name: "Your name here?",
+    name: "Your Github here?",
   },
   {
     icon: "drama",
-    name: "Your name here?",
+    name: "Your Github here?",
   },
 ];
+
+const duplicatedSponsors = [...sponsors, ];
 
 const iconMap: Record<
     string,
@@ -71,30 +75,34 @@ const iconMap: Record<
 <template>
   <section
       id="sponsors"
-      class=" mx-auto pt-10"
+      class="mx-auto max-w-screen-xl w-full"
   >
-    <h2 class="text-lg md:text-xl text-center mb-6">Our Individual Sponsors</h2>
+    <h2 class="text-2xl  text-center mb-6 ">Our Individual Sponsors</h2>
 
     <div class="mx-auto">
       <Marquee
-          class="gap-[3rem]"
-          :pauseOnHover="true"
           :fade="true"
-          innerClassName="gap-[3rem]"
+          direction="left"
+          :reverse="false"
+          :pauseOnHover="true"
+          className="gap-12"
+          innerClassName="gap-12"
       >
-        <div
-            v-for="{ icon, name } in sponsors"
-            :key="name"
+        <a
+        v-for="({ icon, name }, index) in duplicatedSponsors"
+        :key="`${name}-${index}`"
+        :href="GITHUB_SPONSORS_URL"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center whitespace-nowrap text-md font-medium hover:text-primary transition-colors cursor-pointer"
         >
-          <div class="flex items-center text-sm md:text-sm font-medium">
-            <component
-                :is="iconMap[icon]"
-                class="mr-2"
-                stroke-width="3"
-            />
-            {{ name }}
-          </div>
-        </div>
+        <component
+            :is="iconMap[icon]"
+            class="mr-2 w-4 h-4"
+            stroke-width="2.5"
+        />
+        {{ name }}
+        </a>
       </Marquee>
     </div>
   </section>

@@ -384,7 +384,7 @@ const filtersActive = computed(() => {
               :to="pluginLink(p)"
               class="group block"
           >
-            <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border border-transparent group-hover:border-orange-500/50">
+            <Card class="h-full hover:shadow-lg dark:hover:shadow-2xl transition-all duration-300 group-hover:scale-[1.02] bg-card border  group-hover:border-orange-500/50">
               <div class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted">
                 <img
                     v-if="p.previewImage"

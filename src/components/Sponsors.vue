@@ -36,7 +36,7 @@ const sponsorCtaUrl = 'https://github.com/sponsors/asosick';
 </script>
 
 <template>
-  <section id="sponsors" class="max-w-5xl mx-auto pb-24 sm:pb-32 px-4">
+  <section id="sponsors" class="max-w-5xl mx-auto pb-12 sm:pb-24 px-4">
     <Card class="bg-background relative overflow-hidden border-2 shadow-xl">
       <div class="absolute inset-0  from-primary/10 via-transparent to-primary/10 pointer-events-none"></div>
 
@@ -50,7 +50,7 @@ const sponsorCtaUrl = 'https://github.com/sponsors/asosick';
           </Badge>
         </div>
         <h3 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-[#D247BF] to-primary bg-clip-text text-transparent">
-          Our Sponsors
+          Our Top Sponsors
         </h3>
 
         <p class="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
