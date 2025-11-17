@@ -48,8 +48,8 @@ import { ArrowRight } from "lucide-vue-next";
             class="w-5/6 md:w-1/4 font-bold"
           >
             <a
-              href="/"
-              >Demo (coming soon)</a
+              href="https://demo.iridiumgo.dev/admin/login"
+              >Demo</a
             >
           </Button>
         </div>
