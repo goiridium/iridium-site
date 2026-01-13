@@ -25,7 +25,7 @@ const benefitList: BenefitsProps[] = [
     icon: "databaseZap",
     title: "Assign a resource",
     description:
-      "Create a resource to provide a CRUD interface over your data-sources (DB, api, arrays).",
+      "Create a resource to provide a CRUD interface over your data-sources (DB, api, arrays, etc.).",
   },
   {
     icon: "settings",
@@ -68,7 +68,7 @@ const iconMap: Record<
           Getting Started
         </h2>
         <p class="text-xl text-muted-foreground mb-8">
-          Iridium aims to provide a clean defaults to let you get an Admin Panel up and running in minutes.
+          Iridium provides clean defaults to get your next Admin Panel up and running in minutes.
         </p>
       </div>
 

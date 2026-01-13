@@ -12,7 +12,7 @@ const props = defineProps<{
       :href="props.url"
       target="_blank"
       rel="noopener noreferrer"
-      class="inline-flex items-center gap-2 px-4 py-2 border text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+      class="inline-flex items-center gap-2 px-4 py-2 border  rounded-lg hover:bg-primary/90 transition-colors"
   >
     <!-- GitHub Icon -->
     <GithubIcon/>

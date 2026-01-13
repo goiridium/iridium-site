@@ -26,7 +26,7 @@ const featureList: FeaturesProps[] = [
     icon: "tabletSmartphone",
     title: "Mobile Friendly",
     description:
-      "Iridium adapts your application for mobile & desktop automatically.",
+      "Adapts your application for mobile & desktop automatically.",
   },
   {
     icon: "plug",
@@ -36,9 +36,9 @@ const featureList: FeaturesProps[] = [
   },
   {
     icon: "packageCheck",
-    title: "Single Binary Deployment",
+    title: "Statically typed forms",
     description:
-      "Golang produces a single binary, making deployments easy.",
+      "Define your forms using static typing to ensure type safety and clarity.",
   },
   {
     icon: "appWindow",

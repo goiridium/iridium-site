@@ -25,9 +25,7 @@ import { ArrowRight } from "lucide-vue-next";
           </h1>
         </div>
 
-        <p class="max-w-screen-sm mx-auto text-xl text-muted-foreground">
-          Using HTMX, Alpine.js, & Templ.
-        </p>
+
 
         <div class="space-y-4 md:space-y-0 md:space-x-4">
           <Button as-child class="w-5/6 md:w-1/4 font-bold group/arrow">
