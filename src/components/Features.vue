@@ -1,71 +1,77 @@
 <script setup lang="ts">
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
 import {
-  TabletSmartphone,
+  Database,
   PackageCheck,
   AppWindow,
   SlidersHorizontal,
   Palette,
   Plug,
 } from "lucide-vue-next";
+
 interface FeaturesProps {
   icon: string;
   title: string;
   description: string;
+  accent: string;
+  wide?: boolean; // lg:col-span-2
+  full?: boolean; // lg:col-span-3, horizontal layout
 }
 
 const featureList: FeaturesProps[] = [
   {
-    icon: "palette",
-    title: "Shadcn Theme support",
+    icon: "packageCheck",
+    title: "Reactive, Statically-Typed Forms",
     description:
-        "Drop-in any shadcn theme and change Iridium's look instantly.",
+      "Define type-aware forms using Go's generic system that seemlessly react to user input on the fly.",
+    accent: "from-emerald-500/20 to-green-500/5",
   },
-  {
-    icon: "tabletSmartphone",
-    title: "Mobile Friendly",
+    {
+    icon: "database",
+    title: "Data Agnostic",
     description:
-      "Adapts your application for mobile & desktop automatically.",
+      "Power your forms and tables from in-memory arrays, your ORM of choice, an API, or any data-source you prefer. No ORM lock-in.",
+    accent: "from-sky-500/20 to-blue-500/5",
   },
-  {
+    {
     icon: "plug",
     title: "Plugin System",
     description:
-        "Create and share plugins to extend Iridium's functionality.",
+      "Extend Iridium's functionality with community plugins or build your own. Share and discover on the plugin registry.",
+    accent: "from-pink-500/20 to-rose-500/5",
   },
   {
-    icon: "packageCheck",
-    title: "Statically typed forms",
+    icon: "palette",
+    title: "Shadcn Theme Support",
     description:
-      "Define your forms using static typing to ensure type safety and clarity.",
+      "Drop-in any shadcn theme and change Iridium's look instantly.",
+    accent: "from-orange-500/20 to-amber-500/5",
   },
   {
     icon: "appWindow",
-    title: "Desktop App Support",
+    title: "Easy Deployments",
     description:
-      "Iridium is compatible with Wails, a phenomenal project that makes creating desktop apps with Go easy.",
+      "Iridium compiles to a single binary with all required files already embedded for you. No additional build steps required.",
+    accent: "from-amber-500/20 to-orange-500/5",
   },
   {
     icon: "slidersHorizontal",
-    title: "Customizable",
+    title: "Deeply Customizable",
     description:
-      "Override css styles, components & layouts, or even our end-to-end resolution layer to tailor Iridium to your needs.",
+      "Override CSS, components, layouts, or the entire resolution layer to escape Iridium's defaults and build the app you need.",
+    accent: "from-primary/20 to-orange-400/5",
   },
-
-
 ];
 
 const iconMap: Record<
   string,
-  | typeof TabletSmartphone
+  | typeof Database
   | typeof PackageCheck
   | typeof AppWindow
   | typeof SlidersHorizontal
   | typeof Palette
   | typeof Plug
 > = {
-  tabletSmartphone: TabletSmartphone,
+  database: Database,
   packageCheck: PackageCheck,
   appWindow: AppWindow,
   slidersHorizontal: SlidersHorizontal,
@@ -75,49 +81,50 @@ const iconMap: Record<
 </script>
 
 <template>
-  <section
-    id="features"
-    class="container py-24 sm:py-32"
-  >
-    <h2 class="text-lg text-primary text-center mb-2 tracking-wider">
-      Features
-    </h2>
+  <section id="features" class="container py-16 sm:py-20">
+    <div class="text-center mb-16">
+      <!-- <p class="text-sm font-semibold text-primary tracking-widest uppercase mb-3">Feature Highlights</p> -->
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">
+        Feature Highlights
+      </h2>
+      <p class="text-muted-foreground mt-4 max-w-md mx-auto">
+        Some of what we're most proud of
+      </p>
+    </div>
 
-    <h2 class="text-3xl md:text-4xl text-center font-bold mb-4">
-      What to expect
-    </h2>
-
-    <!-- <h3 class="md:w-1/2 mx-auto text-xl text-center text-muted-foreground mb-8">
-    </h3> -->
-
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- Bento Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       <div
-        v-for="{ icon, title, description } in featureList"
+        v-for="{ icon, title, description, accent, wide, full } in featureList"
         :key="title"
+        :class="[
+          'group relative flex rounded-2xl border border-border/60 overflow-hidden transition-all duration-300 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-0.5 bg-card',
+          full ? 'lg:col-span-3 flex-row items-center gap-8' : 'flex-col',
+          wide ? 'lg:col-span-2' : '',
+        ]"
       >
-        <Card class="h-full bg-background border-0 shadow-none">
-          <CardHeader class="flex justify-center items-center">
-            <div
-              class="bg-primary/20 p-2 rounded-full ring-8 ring-primary/10 mb-4"
-            >
-              <component
-                :is="iconMap[icon]"
-                class="size-6 text-primary"
-              />
-            </div>
+        <!-- Inner accent gradient (top-right corner) -->
+        <div
+          :class="['absolute top-0 right-0 w-40 h-40 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none bg-gradient-to-br', accent]"
+        ></div>
 
-            <CardTitle>
-              {{ title }}
-            </CardTitle>
-          </CardHeader>
+        <!-- Content -->
+        <div :class="['relative z-10 p-6 gap-4', full ? 'flex flex-row items-center w-full' : 'flex flex-col']">
+          <!-- Icon -->
+          <div :class="['inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 border border-primary/15 group-hover:bg-primary/15 group-hover:border-primary/30 transition-colors flex-shrink-0', full ? 'mr-2' : '']">
+            <component :is="iconMap[icon]" class="size-5 text-primary" />
+          </div>
 
-          <CardContent class="text-muted-foreground text-center">
-            {{ description }}
-          </CardContent>
-        </Card>
+          <!-- Text -->
+          <div :class="full ? 'flex flex-row items-baseline gap-3 flex-wrap' : ''">
+            <h3 class="font-semibold text-base mb-1.5">{{ title }}</h3>
+            <p class="text-sm text-muted-foreground leading-relaxed">{{ description }}</p>
+          </div>
+        </div>
+
+        <!-- Bottom gradient line on hover -->
+        <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
       </div>
     </div>
   </section>
 </template>
-
-<style lang="less" scoped></style>

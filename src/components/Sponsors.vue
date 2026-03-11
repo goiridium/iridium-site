@@ -43,13 +43,13 @@ const sponsorCtaUrl = 'https://github.com/sponsors/asosick';
       <div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-bl-full blur-3xl"></div>
       <div class="absolute bottom-0 left-0 w-32 h-32 bg-primary/10 rounded-tr-full blur-3xl"></div>
 
-      <CardHeader class="relative text-center space-y-3 pb-8">
+      <CardHeader class="relative text-center space-y-3 pb-4">
         <div class="flex items-center justify-center gap-2">
           <Badge variant="secondary" class="text-xs font-semibold px-3 py-1 bg-background/50 text-primary border border-primary/20">
             TOP TIER
           </Badge>
         </div>
-        <h3 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-[#D247BF] to-primary bg-clip-text text-transparent">
+        <h3 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-primary to-amber-400 bg-clip-text text-transparent">
           Our Top Sponsors
         </h3>
 
@@ -59,11 +59,11 @@ const sponsorCtaUrl = 'https://github.com/sponsors/asosick';
       </CardHeader>
 
       <CardContent class="relative">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="flex flex-wrap gap-4 justify-center">
           <div
               v-for="({ icon, name, link }) in companySponsors"
               :key="name"
-              class="group relative"
+              class="group relative w-full max-w-xs"
           >
             <a
                 :href="link"
@@ -107,7 +107,7 @@ const sponsorCtaUrl = 'https://github.com/sponsors/asosick';
 
       </CardContent>
 
-      <CardFooter class="relative justify-center pt-8 pb-6">
+      <CardFooter class="relative justify-center pt-4 pb-4">
         <Button
             as-child
             size="lg"

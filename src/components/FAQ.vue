@@ -28,7 +28,7 @@ const FAQList: FAQProps[] = [
     question: 
       "What dependencies does Iridium use?",
     answer:
-      "Iridium's core dependencies are HTMX, Alpine.JS, Templ, & TailwindCSS. \n\nApexCharts.js and Flatpickr.js are dynamically loaded if you choose to use them. You do not have to use GORM at all, but it is a dependency right now. (We'll work on making it an optional include in the future).",
+      "Iridium's core dependencies are HTMX, Alpine.JS, Templ, & TailwindCSS. \n\nApexCharts.js, Flatpickr.js, and FilePond are dynamically loaded if you choose to use them. You do not have to use GORM at all, but it is a dependency right now. (We'll work on making it an optional include in the future).",
     value: "item-3",
   },
   {
@@ -48,46 +48,33 @@ const FAQList: FAQProps[] = [
 </script>
 
 <template>
-  <section
-    id="faq"
-    class="container md:w-[700px] py-24 sm:py-32"
-  >
-    <div class="text-center mb-8">
-      <h2 class="text-lg text-primary text-center mb-2 tracking-wider">FAQS</h2>
-
-      <h2 class="text-3xl md:text-4xl text-center font-bold">
-        Common Questions
-      </h2>
+  <section id="faq" class="container max-w-2xl py-24 sm:py-32">
+    <div class="text-center mb-12">
+      <p class="text-sm font-semibold text-primary tracking-widest uppercase mb-3">FAQ</p>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">Common questions</h2>
     </div>
 
-    <Accordion
-      type="single"
-      collapsible
-      class="AccordionRoot"
-    >
+    <Accordion type="single" collapsible>
       <AccordionItem
         v-for="{ question, answer, value } in FAQList"
         :key="value"
         :value="value"
+        class="border-border/50"
       >
-        <AccordionTrigger class="text-left"> {{ question }} </AccordionTrigger>
-
-        <AccordionContent>{{ answer }}</AccordionContent>
+        <AccordionTrigger class="text-left font-medium hover:text-primary transition-colors">
+          {{ question }}
+        </AccordionTrigger>
+        <AccordionContent class="text-muted-foreground leading-relaxed">
+          {{ answer }}
+        </AccordionContent>
       </AccordionItem>
     </Accordion>
 
-    <h3 class="font-medium mt-4">
+    <p class="text-sm text-muted-foreground mt-8">
       Still have questions?
-      <a
-        href="https://github.com/iridiumgo/iridium/issues"
-        class="underline"
-        >Check our Github</a
-      >
+      <a href="https://github.com/iridiumgo/iridium/issues" class="text-primary hover:underline transition-colors">Open an issue on GitHub</a>
       or
-      <a
-        href="https://discord.gg/838688888"
-        class="underline"
-        >join our discord.</a>
-    </h3>
+      <a href="https://discord.gg/WpCQ3EVRwg" class="text-primary hover:underline transition-colors">join our Discord.</a>
+    </p>
   </section>
 </template>

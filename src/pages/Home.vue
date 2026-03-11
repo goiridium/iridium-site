@@ -12,19 +12,13 @@ import FadeInSection from "@/components/FadeInSection.vue";
 </script>
 
 <template>
-  <div class="relative overflow-hidden bg-background text-foreground">
-    <!-- Soft gradient glow in the background -->
-
-
+  <div class="relative">
     <Navbar />
 
     <!-- Hero: slight upward offset -->
     <FadeInSection offsetClass="translate-y-8">
       <Hero />
     </FadeInSection>
-
-    <!-- Subtle separator -->
-    <div class="mx-auto my-12 h-px max-w-5xl bg-border/60"></div>
 
     <!-- Benefits: slide from left -->
     <FadeInSection offsetClass="translate-x-8">

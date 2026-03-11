@@ -1,99 +1,68 @@
 <script setup lang="ts">
 import { Anvil } from "lucide-vue-next";
 </script>
-<template>
-  <footer
-    id="footer"
-    class="container py-24 pb-16 sm:py-32 sm:pb-24"
-  >
-    <div class="p-6 bg-muted/50 dark:bg-card border rounded-2xl">
-      <div
-        class="flex flex-col md:flex-row justify-between items-start gap-10"
-      >
-        <div class="flex flex-col items-start">
-          <a
-            href="/"
-            class="flex font-bold items-center"
-          >
-            <Anvil
-              class="bg-gradient-to-tr from-primary via-primary/70 to-primary rounded-lg w-9 h-9 mr-2 border text-white p-1.5"
-            />
 
-            <h3 class="text-2xl">Iridium</h3>
+<template>
+  <footer id="footer" class="border-t border-border/50 bg-muted/20">
+    <div class="container py-12 pb-8">
+      <div class="flex flex-col md:flex-row justify-between items-start gap-10">
+
+        <!-- Brand -->
+        <div class="flex flex-col gap-3">
+          <a href="/" class="flex items-center gap-2 font-bold">
+            <div class="flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-orange-800 shadow-sm shadow-primary/30">
+              <Anvil class="size-4 text-white" />
+            </div>
+            <span class="text-base tracking-tight">Iridium</span>
           </a>
-          <div class="mt-4 text-sm text-muted-foreground">
-            &copy; 2025
-            <a
-              href="https://sosick.ca"
-              target="_blank"
-              class="text-primary transition-all ml-1"
-            >
+          <p class="text-sm text-muted-foreground max-w-[180px] leading-relaxed">
+            HTMX-powered admin panels for Go.
+          </p>
+          <div class="text-xs text-muted-foreground">
+            &copy; 2026
+            <a href="https://sosick.ca" target="_blank" class="text-primary hover:underline ml-1 transition-colors">
               August Sosick
             </a>
           </div>
-          <div class="text-sm text-accent-foreground/80">
-            <a href="mailto:mail@iridiumgo.dev" class="underline hover:text-primary transition-colors">
-              mail@iridiumgo.dev
+          <a href="mailto:mail@iridiumgo.dev" class="text-xs text-muted-foreground hover:text-primary transition-colors">
+            mail@iridiumgo.dev
+          </a>
+        </div>
+
+        <!-- Links -->
+        <div class="flex flex-wrap gap-10 md:gap-16">
+          <div class="flex flex-col gap-3">
+            <h3 class="text-sm font-semibold">External</h3>
+            <a href="https://github.com/iridiumgo/iridium" target="_blank" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              GitHub
+            </a>
+            <a href="https://discord.gg/WpCQ3EVRwg" target="_blank" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Discord
+            </a>
+            <a href="https://github.com/iridiumgo" target="_blank" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Organization
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <h3 class="text-sm font-semibold">Resources</h3>
+            <a href="https://docs.iridiumgo.dev" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Docs
+            </a>
+            <a href="https://demo.iridiumgo.dev" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Demo
+            </a>
+            <a href="https://iridiumgo.dev/plugins" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Plugins
             </a>
           </div>
         </div>
+      </div>
 
-        <div class="flex flex-wrap gap-10 md:justify-end md:gap-20">
-          <div class="flex flex-col gap-2">
-            <h3 class="font-bold text-lg">External</h3>
-            <div>
-              <a
-                href="https://github.com/iridiumgo/iridium"
-                class="opacity-60 hover:opacity-100"
-              >
-                Github
-              </a>
-            </div>
-            <div>
-              <a
-                href="https://github.com/iridiumgo"
-                class="opacity-60 hover:opacity-100"
-              >
-                Organization
-              </a>
-            </div>
-          </div>
-          <div class="flex flex-col gap-2">
-            <h3 class="font-bold text-lg">Internal</h3>
-            <div>
-              <a
-                  href="https://iridiumgo.dev"
-                  class="opacity-60 hover:opacity-100"
-              >
-                Home
-              </a>
-            </div>
-            <div>
-              <a
-                  href="https://docs.iridiumgo.dev"
-                  class="opacity-60 hover:opacity-100"
-              >
-                Docs
-              </a>
-            </div>
-            <div>
-              <a
-                  href="https://demo.iridiumgo.dev"
-                  class="opacity-60 hover:opacity-100"
-              >
-                Demo
-              </a>
-            </div>
-            <div>
-              <a
-                  href="https://iridiumgo.dev/plugins"
-                  class="opacity-60 hover:opacity-100"
-              >
-                Plugins
-              </a>
-            </div>
-          </div>
-        </div>
+      <!-- Bottom bar -->
+      <div class="mt-10 pt-6 border-t border-border/40 flex items-center justify-between">
+        <p class="text-xs text-muted-foreground/60">MIT Licensed.</p>
+        <div class="h-1 w-16 rounded-full bg-gradient-to-r from-primary/40 to-amber-400/40"></div>
       </div>
     </div>
   </footer>
