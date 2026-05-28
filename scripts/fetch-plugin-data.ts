@@ -139,6 +139,8 @@ function processMarkdown(markdown: string) {
         }
     );
 
+    html = html.replace(/<br\s*\/?>/gi, " ");
+
     return html;
 }
 
