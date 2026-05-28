@@ -1,7 +1,6 @@
 
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../pages/Home.vue'
-import PluginsComingSoon from '../pages/PluginsComingSoon.vue'
 import NotFound from "@/pages/NotFound.vue";
 import Error from "@/pages/Error.vue";
 import PluginDetail from '@/pages/PluginDetail.vue';
