@@ -1,2 +1,97 @@
 <h1 id="heading-iridium-layout-manager">Iridium Layout Manager</h1>
-<p>Iridium layout managers allows you to customize and re-organize your dashboards using <code>sortable.js</code>.</p>
+<p>A standalone plugin for <a href="https://github.com/iridiumgo/iridium">Iridium</a> that<br>lets your end-users arrange their own dashboard pages: pick blocks (Iridium<br>widgets or arbitrary <code>templ</code> components) from a dropdown, drop them onto the<br>page, drag-to-reorder, resize their column span, and save the result. Layouts<br>persist per-user (cookie/session by default; pluggable for DB-backed storage).</p>
+<p>Ported from the <a href="https://github.com/asosick/filament-layout-manager">FilamentPHP Filament Layout Manager</a><br>plugin to Iridium&#39;s HTMX + Alpine + templ stack. The port was done essentially 100% by claude/codex partly as an<br>exercise to see how well it handles direct ports.</p>
+<p>Drag-to-reorder is powered by the Alpine Sort plugin that Iridium already bundles, so the plugin ships only<br>a tiny JS helper and a CSS file.</p>
+<p>This plugin can serve as a starting point for understanding how to build your own Iridium plugin.<br>The beauty of Go is its duck typing lets you mix and match your custom code into Iridium fairly easily.</p>
+<h2 id="heading-install">Install</h2>
+<pre><code class="language-bash">go get github.com/asosick/iridium_layout_manager@latest
+</code></pre>
+<h2 id="heading-quick-start">Quick start</h2>
+<pre><code class="language-go">package main
+
+import (
+    &quot;github.com/iridiumgo/iridium/core/panel&quot;
+    &quot;github.com/iridiumgo/iridium/core/widget/stats&quot;
+
+    layoutmgr &quot;github.com/asosick/iridium_layout_manager&quot;
+    &quot;myapp/dashboard/components&quot; // your own templ components
+)
+
+func main() {
+    salesStats := stats.NewStatsWidgetResolvable(&quot;sales-stats&quot;).
+        SetName(&quot;Sales Today&quot;)
+        // ... configure stats ...
+
+    dashboard := layoutmgr.NewLayoutManagerPage(&quot;Dashboard&quot;, &quot;dashboard&quot;).
+        Blocks(
+            layoutmgr.StaticBlock(&quot;welcome&quot;, &quot;Welcome banner&quot;, components.Welcome()),
+            layoutmgr.DynamicBlock(&quot;greeting&quot;, &quot;Personal greeting&quot;,
+                func(w http.ResponseWriter, r *http.Request) templ.Component {
+                    return components.Hello(r) // can read the current user
+                },
+            ),
+            layoutmgr.WidgetBlock(&quot;salesStats&quot;, &quot;Sales stats&quot;, salesStats),
+        ).
+        GridColumns(3)
+
+    p := panel.NewPanel(&quot;/admin&quot;).Pages(dashboard)
+    // ... mount the panel as usual ...
+}
+</code></pre>
+<p>That&#39;s it. Visit the page, click <strong>🔒 Edit</strong>, pick a block from the dropdown,<br>hit <strong>+ Add</strong> — your block appears on the grid. Drag the <code>⠿</code> handle to reorder,<br>use the <code>+</code>/<code>−</code>/<code>⇔</code> buttons to resize, and <code>×</code> to remove. Click <strong>Save</strong> to<br>commit the current arrangement (fires your <code>SaveHook</code>, or just persists the<br>session by default).</p>
+<h2 id="heading-block-kinds">Block kinds</h2>
+<table>
+<thead>
+<tr>
+<th>Adapter</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>StaticBlock(key, label, c)</code></td>
+<td>Tile is a fixed <code>templ.Component</code> (no per-request data).</td>
+</tr>
+<tr>
+<td><code>DynamicBlock(key, label, fn)</code></td>
+<td>Tile needs the <code>(w, r)</code> (DB queries, current user, etc.).</td>
+</tr>
+<tr>
+<td><code>WidgetBlock(key, label, w)</code></td>
+<td>Tile is an existing Iridium widget (chart, stats, form, table).</td>
+</tr>
+</tbody></table>
+<p>You can mix them freely in a single <code>Blocks(...)</code> call.</p>
+<h2 id="heading-configuration">Configuration</h2>
+<pre><code class="language-go">layoutmgr.NewLayoutManagerPage(&quot;Dashboard&quot;, &quot;dashboard&quot;).
+    Blocks(...).
+    GridColumns(3).            // 1..N column grid
+    Heading(&quot;My Dashboard&quot;).   // override the H1
+    ShowLockButton(true).      // hide to lock the page in edit mode permanently
+    Reorderable(true).         // enable drag-to-reorder
+    Resizeable(true).          // enable +/-/full-width controls
+    SaveHook(myDBSave).        // optional — persist to DB on Save click
+    LoadHook(myDBLoad)         // optional — load from DB on each render
+</code></pre>
+<h3 id="heading-persistence">Persistence</h3>
+<p>By default the plugin stores each user&#39;s layout in Iridium&#39;s gorilla session<br>(under a key namespaced by the page slug, separate from the auth cookie so<br>clearing one doesn&#39;t nuke the other). Zero config required.</p>
+<p>To swap in your own storage, provide both hooks:</p>
+<pre><code class="language-go">type LoadHook func(r *http.Request) (LayoutState, error)
+type SaveHook func(r *http.Request, state LayoutState) error
+</code></pre>
+<p><code>LayoutState</code> is JSON-serialisable; just persist it as a blob keyed by user.</p>
+<blockquote>
+<p><strong>Note:</strong> Working changes (add / remove / resize / reorder) are <em>always</em><br>committed to the session so the user&#39;s edits survive page reloads. Your<br><code>SaveHook</code> is only called when the user clicks the <strong>Save</strong> button — that&#39;s<br>the &quot;commit to permanent storage&quot; event.</p>
+</blockquote>
+<h2 id="heading-how-drag-to-reorder-works">How drag-to-reorder works</h2>
+<p>The plugin uses the Alpine Sort plugin that Iridium&#39;s core JS bundle already<br>ships with — no extra JS dependency. After a drop:</p>
+<ol>
+<li>Alpine reorders the <code>&lt;div data-lm-block&gt;</code> elements in the DOM.</li>
+<li>The <code>handleReorder</code> Alpine method (registered by the plugin) reads the<br>new order from <code>data-id</code> attributes.</li>
+<li>It POSTs <code>{&quot;order&quot;: [...]}</code> to the page&#39;s <code>/lm/reorder</code> endpoint.</li>
+<li>The server reorders the saved state and returns the freshly-rendered<br>grid; htmx swaps it back in.</li>
+</ol>
+<p>The server&#39;s order is the source of truth, so the morph-swap also corrects<br>any DOM drift if a concurrent request lands.</p>
+<h2 id="heading-status">Status</h2>
+<p>v1 — single layout, session-backed by default, no per-block custom state.<br>Multi-layout tabs and per-block stores are deferred features from the<br>Filament original; both can land later without API breaks.</p>
+<h2 id="heading-license">License</h2>
+<p>MIT</p>

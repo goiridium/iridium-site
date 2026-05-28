@@ -1,62 +1,22 @@
 [
   {
-    "id": "widget-gallery",
-    "name": "Widget Gallery",
-    "authorId": "iridium",
-    "description": "A collection of beautiful and customizable widgets for Iridium to enhance your application's UI/UX.",
-    "githubRepo": "iridiumgo/iridium-widget-galley",
-    "tags": [
-      "widgets",
-      "dark-mode"
-    ],
-    "createdAt": "2025-10-23",
-    "isFeatured": true,
-    "supportedVersions": [
-      1
-    ],
-    "previewImage": null,
-    "stars": 0,
-    "readmeUrl": "/generated/plugins/readmes/iridium-widget-gallery.html",
-    "updatedAt": "2025-10-23T18:31:38.926Z"
-  },
-  {
-    "id": "iridium-live-charts",
-    "name": "Iridium Live Charts",
-    "authorId": "iridium",
-    "description": "Server-sent events for real-time charting.",
-    "githubRepo": "iridiumgo/iridium-live-charts",
-    "tags": [
-      "charts",
-      "dark-mode"
-    ],
-    "createdAt": "2025-10-23",
-    "isFeatured": true,
-    "supportedVersions": [
-      1
-    ],
-    "previewImage": null,
-    "stars": 0,
-    "readmeUrl": "/generated/plugins/readmes/iridium-iridium-live-charts.html",
-    "updatedAt": "2025-10-23T18:31:39.173Z"
-  },
-  {
     "id": "iridium-layout-manager",
     "name": "Iridium Layout Manager",
     "authorId": "august",
     "description": "Allow users to customize their dashboard layouts.",
-    "githubRepo": "asosick/iridium-layout-manager",
+    "githubRepo": "asosick/iridium_layout_manager",
     "tags": [
       "widgets",
       "dashboard",
       "dark-mode"
     ],
-    "createdAt": "2025-10-23",
+    "createdAt": "2026-06-28",
     "supportedVersions": [
       1
     ],
     "previewImage": null,
-    "stars": 0,
+    "stars": 1,
     "readmeUrl": "/generated/plugins/readmes/august-iridium-layout-manager.html",
-    "updatedAt": "2025-10-23T18:31:39.386Z"
+    "updatedAt": "2026-05-28T14:23:15.329Z"
   }
 ]

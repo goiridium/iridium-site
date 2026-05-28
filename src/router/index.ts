@@ -11,8 +11,8 @@ import Error from "@/pages/Error.vue";
 
 const routes = [
     { path: '/', name: 'Home', component: Home },
-    { path: '/plugins', name: 'Plugins', component: PluginsComingSoon },
-    // { path: '/plugins/:user_id/:plugin_id', name: 'PluginDetail', component: PluginDetail },
+    //{ path: '/plugins', name: 'Plugins', component: PluginsComingSoon },
+    { path: '/plugins/:user_id/:plugin_id', name: 'PluginDetail', component: PluginDetail },
     { path: '/error', name: 'Error', component: Error },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
 ]
