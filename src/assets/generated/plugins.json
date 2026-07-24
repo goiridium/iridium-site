@@ -17,6 +17,25 @@
     "previewImage": null,
     "stars": 1,
     "readmeUrl": "/generated/plugins/readmes/august-iridium-layout-manager.html",
-    "updatedAt": "2026-05-28T14:30:30.948Z"
+    "updatedAt": "2026-07-24T18:45:10.837Z"
+  },
+  {
+    "id": "iridium-logger",
+    "name": "Iridium Logger",
+    "authorId": "august",
+    "description": "Custom logging component with better visuals and live streaming",
+    "githubRepo": "asosick/iridium-logger",
+    "tags": [
+      "component",
+      "dark-mode"
+    ],
+    "createdAt": "2026-09-24",
+    "supportedVersions": [
+      1
+    ],
+    "previewImage": null,
+    "stars": 0,
+    "readmeUrl": "/generated/plugins/readmes/august-iridium-logger.html",
+    "updatedAt": "2026-07-24T18:45:11.173Z"
   }
 ]

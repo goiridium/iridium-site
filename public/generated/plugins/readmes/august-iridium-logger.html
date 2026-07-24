@@ -1,0 +1,110 @@
+<h1 id="heading-iridium-logger">Iridium Logger</h1>
+<p><code>iridium-logger</code> is a presentational form component for viewing and following server log files inside an Iridium form. It uses Iridium&#39;s form resolution, field wrapper, route middleware, and embedded asset registry.</p>
+<p>The browser bundle wraps <a href="https://tanstack.com/virtual/latest">TanStack Virtual</a> for row virtualization and <a href="https://github.com/kubetail-org/fancy-ansi">Fancy ANSI</a> for safe ANSI rendering. It does not introduce React, an iframe, a separate application, or a CDN dependency.</p>
+<h2 id="heading-features">Features</h2>
+<ul>
+<li>Live file tailing over Server-Sent Events</li>
+<li>Rotation and copy-truncate support</li>
+<li>Virtualized rows with bounded browser memory</li>
+<li>Logfmt-aware timestamps, levels, and messages</li>
+<li>Level toggles, text filtering, pause buffering, and tail-follow mode</li>
+<li>Safe ANSI colour rendering</li>
+<li>Iridium labels, descriptions, column spans, themes, and page middleware</li>
+<li>Server-owned source IDs; browser requests cannot provide filesystem paths</li>
+</ul>
+<h2 id="heading-install">Install</h2>
+<pre><code class="language-sh">go get github.com/asosick/iridium-logger
+</code></pre>
+<p>The plugin embeds its compiled JavaScript and CSS. Consuming applications do not run npm. npm is only required when changing the plugin&#39;s frontend source.</p>
+<h2 id="heading-add-it-to-an-iridium-form">Add it to an Iridium form</h2>
+<p>Create one handler during application setup, then place the field in a form schema:</p>
+<pre><code class="language-go">stream, err := iridiumlogs.NewHandler(iridiumlogs.Config{
+    Sources: []iridiumlogs.Source{
+        {ID: &quot;application&quot;, Path: &quot;/var/log/my-app/application.log&quot;},
+        {ID: &quot;worker&quot;, Path: &quot;/var/log/my-app/worker.log&quot;},
+    },
+})
+if err != nil {
+    return nil, err
+}
+
+definition := form.NewForm[LogPage](nil).
+    HideFooter().
+    Schema(
+        iridiumlogs.New[LogPage](&quot;ApplicationLogs&quot;, &quot;/admin/system/logs/stream&quot;).
+            Source(&quot;application&quot;).
+            Label(&quot;Application logs&quot;).
+            Description(&quot;Live output from the application process.&quot;).
+            Levels(&quot;DEBUG&quot;, &quot;INFO&quot;, &quot;WARN&quot;, &quot;ERROR&quot;).
+            InitialLines(250).
+            MaxEntries(5000).
+            Height(&quot;40rem&quot;),
+    )
+
+page := panel.NewPanelFormPage[LogPage](&quot;Logs&quot;, &quot;/system/logs&quot;, definition).
+    CustomRoutes(func(mux wrapper.IMux) {
+        stream.RegisterRoute(mux, &quot;/stream&quot;)
+    })
+</code></pre>
+<p>In this example the panel is mounted at <code>/admin</code>, the page is <code>/system/logs</code>, and its custom route is <code>/stream</code>. Therefore the field&#39;s browser-visible endpoint is <code>/admin/system/logs/stream</code>.</p>
+<p><code>CustomRoutes</code> is important: Iridium applies the page and panel middleware to the stream. Logs commonly contain private operational data, so the route should never be mounted outside authenticated authorization middleware.</p>
+<h2 id="heading-generated-application-helpers">Generated application helpers</h2>
+<p>An application can expose the plugin through the same generated-style helper used by its other Iridium fields:</p>
+<pre><code class="language-go">func FormLogs(name, endpoint string) *iridiumlogs.FormLogViewer[models.User] {
+    return iridiumlogs.New[models.User](name, endpoint)
+}
+</code></pre>
+<p>The resulting field can be used alongside ordinary inputs, cards, tabs, grids, and other form components.</p>
+<h2 id="heading-field-api">Field API</h2>
+<pre><code class="language-go">iridiumlogs.New[Model](name, endpoint)
+    .Source(&quot;application&quot;)
+    .Label(&quot;Application logs&quot;)
+    .Description(&quot;Current process output&quot;)
+    .Height(&quot;32rem&quot;)
+    .Levels(&quot;TRACE&quot;, &quot;DEBUG&quot;, &quot;INFO&quot;, &quot;WARN&quot;, &quot;ERROR&quot;)
+    .InitialLines(250)
+    .MaxEntries(5000)
+    .ColumnSpan(2)
+</code></pre>
+<p>Optional behaviour:</p>
+<ul>
+<li><code>SourceFn</code> and <code>EndpointFn</code> resolve values from <code>*ctxForm.Field[T]</code>.</li>
+<li><code>WithoutSearch</code> removes the text filter.</li>
+<li><code>WithoutFollow</code> starts with automatic tail-following disabled.</li>
+<li><code>WithoutANSI</code> strips ANSI sequences and renders plain text.</li>
+<li><code>HiddenFn</code> controls visibility through the normal form context.</li>
+</ul>
+<p>The field is presentational and non-dehydrated. It does not submit log content or change the form&#39;s model.</p>
+<p>For a live select of files within one server-owned directory, configure a directory source and resolve the filename from form state:</p>
+<pre><code class="language-go">stream, err := iridiumlogs.NewHandler(iridiumlogs.Config{
+    Directories: []iridiumlogs.DirectorySource{{ID: &quot;logs&quot;, Path: &quot;./storage/logs&quot;}},
+})
+
+iridiumlogs.New[Model](&quot;RuntimeLogs&quot;, &quot;/admin/logs/stream&quot;).
+    Directory(&quot;logs&quot;).
+    SourceFn(func(ctx *ctxForm.Field[Model]) string {
+        filename, _ := Get[string](ctx, &quot;File&quot;)
+        return filename
+    })
+</code></pre>
+<p>Directory sources accept regular direct children only. Traversal, nested paths, missing files, directories, and symbolic links are rejected.</p>
+<h2 id="heading-stream-limits">Stream limits</h2>
+<p>Defaults:</p>
+<ul>
+<li>2,000 maximum initial lines</li>
+<li>256 KiB maximum line size</li>
+<li>50 simultaneous streams per handler</li>
+<li>250 ms file polling interval</li>
+<li>15 second SSE heartbeat</li>
+<li>5,000 entries retained by each browser field</li>
+</ul>
+<p>These are configurable through <code>Config</code> and the field builder. Missing files are tolerated, allowing the application to start before a log file is created.</p>
+<p>Reverse proxies must pass SSE responses without buffering. The handler sets <code>X-Accel-Buffering: no</code>, although proxy-specific configuration may still be required.</p>
+<h2 id="heading-frontend-development">Frontend development</h2>
+<p>After changing <code>frontend/log-viewer.js</code> or <code>frontend/log-viewer.css</code>:</p>
+<pre><code class="language-sh">npm install
+npm run build
+templ generate
+go test ./...
+</code></pre>
+<p>Commit the regenerated files in <code>dist</code>; they are embedded into the Go binary.</p>
