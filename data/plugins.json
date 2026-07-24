@@ -18,7 +18,7 @@
     "tags": ["component", "dark-mode"],
     "createdAt": "2026-09-24",
     "supportedVersions": [1],
-    "previewImage": "iridium-layout-manager.png",
-    "previewImageDark": "iridium-layout-manager-dark.png"
+    "previewImage": "iridium-logger.png",
+    "previewImageDark": "iridium-logger-dark.png"
   }
 ]
