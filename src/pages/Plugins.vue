@@ -31,6 +31,9 @@ import authorsData from "../assets/generated/authors.json";
 import pluginsData from "../assets/generated/plugins.json";
 import {Author, Plugin, PluginWithAuthor} from "@/interfaces.ts";
 import FallbackPreview from "@/components/custom/FallbackPreview.vue";
+import { useColorMode } from "@vueuse/core";
+
+const mode = useColorMode();
 
 // --- Filter & Pagination State ---
 const search = ref("");
@@ -45,6 +48,12 @@ const plugins = ref<Plugin[]>(pluginsData);
 
 const pluginLink = (plugin: PluginWithAuthor) => {
   return `/plugins/${plugin.author.id}/${plugin.id}`;
+};
+
+const previewImage = (plugin: Plugin) => {
+  return mode.value === "dark"
+    ? plugin.previewImageDark || plugin.previewImage || undefined
+    : plugin.previewImage || undefined;
 };
 
 
@@ -270,8 +279,8 @@ const filtersActive = computed(() => {
                     </div>
                   </div>
                   <img
-                      v-if="p.previewImage"
-                      :src="p.previewImage"
+                      v-if="previewImage(p)"
+                      :src="previewImage(p)"
                       :alt="`${p.name} preview`"
                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
@@ -452,8 +461,8 @@ const filtersActive = computed(() => {
                       class="aspect-video w-full overflow-hidden rounded-t-lg bg-muted relative"
                   >
                     <img
-                        v-if="p.previewImage"
-                        :src="p.previewImage"
+                        v-if="previewImage(p)"
+                        :src="previewImage(p)"
                         :alt="`${p.name} preview`"
                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />

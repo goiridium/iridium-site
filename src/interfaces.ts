@@ -18,6 +18,7 @@ export interface Plugin {
     description: string;
     githubRepo: string;
     previewImage?: string | null;
+    previewImageDark?: string | null;
     tags?: string[];
     createdAt?: string;
     isFeatured?: boolean;

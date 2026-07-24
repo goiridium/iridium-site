@@ -15,9 +15,10 @@
       1
     ],
     "previewImage": null,
+    "previewImageDark": null,
     "stars": 1,
     "readmeUrl": "/generated/plugins/readmes/august-iridium-layout-manager.html",
-    "updatedAt": "2026-07-24T18:45:10.837Z"
+    "updatedAt": "2026-07-24T19:13:38.758Z"
   },
   {
     "id": "iridium-logger",
@@ -33,9 +34,10 @@
     "supportedVersions": [
       1
     ],
-    "previewImage": null,
+    "previewImage": "/generated/plugins/previews/iridium-layout-manager.png",
+    "previewImageDark": "/generated/plugins/previews/iridium-layout-manager-dark.png",
     "stars": 0,
     "readmeUrl": "/generated/plugins/readmes/august-iridium-logger.html",
-    "updatedAt": "2026-07-24T18:45:11.173Z"
+    "updatedAt": "2026-07-24T19:13:39.005Z"
   }
 ]

@@ -240,9 +240,16 @@ async function processPlugins() {
                 previewImage = `/generated/plugins/previews/${filename}`;
             }
 
+            let previewImageDark = null;
+            if (plugin.previewImageDark) {
+                const filename = path.basename(plugin.previewImageDark);
+                previewImageDark = `/generated/plugins/previews/${filename}`;
+            }
+
             enrichedPlugins.push({
                 ...plugin,
                 previewImage,
+                previewImageDark,
                 stars: repoData.stargazers_count,
                 readmeUrl,
                 updatedAt: new Date().toISOString()

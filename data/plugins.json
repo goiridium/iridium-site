@@ -17,6 +17,8 @@
     "githubRepo": "asosick/iridium-logger",
     "tags": ["component", "dark-mode"],
     "createdAt": "2026-09-24",
-    "supportedVersions": [1]
+    "supportedVersions": [1],
+    "previewImage": "iridium-layout-manager.png",
+    "previewImageDark": "iridium-layout-manager-dark.png"
   }
 ]

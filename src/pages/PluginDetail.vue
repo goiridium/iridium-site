@@ -15,6 +15,7 @@ import LinkedInIcon from "@/icons/LinkedInIcon.vue";
 import TwitterIcon from "@/icons/TwitterIcon.vue";
 import {Author, Plugin, PluginWithAuthor} from "@/interfaces.ts";
 import GithubStars from "@/components/custom/GithubStars.vue";
+import { useColorMode } from "@vueuse/core";
 
 const route = useRoute();
 const router = useRouter();
@@ -23,6 +24,7 @@ const plugin = ref<PluginWithAuthor | null>(null);
 const readmeHtml = ref("");
 const loading = ref(true);
 const error = ref("");
+const mode = useColorMode();
 
 const authors = ref<Author[]>(authorsData);
 const plugins = ref<Plugin[]>(pluginsData);
@@ -30,6 +32,13 @@ const plugins = ref<Plugin[]>(pluginsData);
 const githubUrl = computed(() =>
     plugin.value ? `https://github.com/${plugin.value.githubRepo}` : ""
 );
+
+const previewImage = computed(() => {
+  if (!plugin.value) return null;
+  return mode.value === "dark"
+    ? plugin.value.previewImageDark || plugin.value.previewImage
+    : plugin.value.previewImage;
+});
 
 const socialLinks = computed(() => {
   if (!plugin.value?.author) return [];
@@ -211,9 +220,9 @@ onMounted(() => {
               </div>
 
               <!-- Preview Image -->
-              <div v-if="plugin.previewImage" class="aspect-video w-full overflow-hidden rounded-lg bg-muted border border-border">
+              <div v-if="previewImage" class="aspect-video w-full overflow-hidden rounded-lg bg-muted border border-border">
                 <img
-                    :src="plugin.previewImage"
+                    :src="previewImage"
                     :alt="`${plugin.name} preview`"
                     class="w-full h-full object-cover"
                 />
