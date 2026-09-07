@@ -32,8 +32,8 @@ interface RouteProps {
 
 const routeList: RouteProps[] = [
   { href: "/", label: "Home" },
-  { href: "https://docs.iridiumgo.dev", label: "Docs" },
-  { href: "https://demo.iridiumgo.dev/admin/login", label: "Demo" },
+  { href: "https://docs.goiridium.dev", label: "Docs" },
+  { href: "https://demo.goiridium.dev/admin/login", label: "Demo" },
   { href: "/plugins", label: "Plugins" },
 ];
 
@@ -120,7 +120,7 @@ const isOpen = ref<boolean>(false);
     <!-- Right actions -->
     <div class="hidden lg:flex items-center gap-1">
       <Button as-child size="sm" variant="ghost" class="px-2" aria-label="View on GitHub">
-        <a href="https://github.com/iridiumgo/iridium" target="_blank" aria-label="View on GitHub">
+        <a href="https://github.com/goiridium/iridium" target="_blank" aria-label="View on GitHub">
           <GithubIcon class="size-4" />
         </a>
       </Button>

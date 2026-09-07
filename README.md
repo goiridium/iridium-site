@@ -1,5 +1,5 @@
 # Iridium Landing Page
-Iridium's landing page at [see here](https://iridiumgo.dev)
+Iridium's landing page at [see here](https://goiridium.dev)
 
 ### FAQ
 #### Why isn't this written in Go + Templ?

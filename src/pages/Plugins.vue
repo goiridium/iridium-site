@@ -222,7 +222,7 @@ const filtersActive = computed(() => {
           </div>
           <div class="mt-6 md:mt-0 md:ml-6 flex-shrink-0">
             <a
-                href="https://docs.iridiumgo.dev/v1/plugins"
+                href="https://docs.goiridium.dev/v1/plugins"
                 target="_blank"
                 rel="noopener noreferrer"
             >
@@ -555,7 +555,7 @@ const filtersActive = computed(() => {
                 Try adjusting your search terms or filters.
               </p>
               <a
-                  href="https://docs.iridiumgo.dev/v1/plugins"
+                  href="https://docs.goiridium.dev/v1/plugins"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="underline inline-block mt-2 hover:text-orange-500 transition-colors"

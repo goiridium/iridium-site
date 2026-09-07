@@ -72,7 +72,7 @@ const FAQList: FAQProps[] = [
 
     <p class="text-sm text-muted-foreground mt-8">
       Still have questions?
-      <a href="https://github.com/iridiumgo/iridium/issues" class="text-primary hover:underline transition-colors">Open an issue on GitHub</a>
+      <a href="https://github.com/goiridium/iridium/issues" class="text-primary hover:underline transition-colors">Open an issue on GitHub</a>
       or
       <a href="https://discord.gg/WpCQ3EVRwg" class="text-primary hover:underline transition-colors">join our Discord.</a>
     </p>

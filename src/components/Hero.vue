@@ -95,13 +95,13 @@ watch(activeTab, async (newTab) => {
 
           <div class="flex flex-col sm:flex-row gap-3 pt-2">
             <Button as-child size="lg" class="font-semibold group/arrow h-11 px-7 shadow-lg shadow-primary/25">
-              <a href="https://docs.iridiumgo.dev" class="flex items-center">
+              <a href="https://docs.goiridium.dev" class="flex items-center">
                 Get Started
                 <ArrowRight class="size-4 ml-2 group-hover/arrow:translate-x-1 transition-transform" />
               </a>
             </Button>
             <Button as-child size="lg" variant="outline" class="font-semibold h-11 px-7">
-              <a href="https://demo.iridiumgo.dev/admin/login">View Demo</a>
+              <a href="https://demo.goiridium.dev/admin/login">View Demo</a>
             </Button>
           </div>
 
@@ -267,7 +267,7 @@ watch(activeTab, async (newTab) => {
               </p>
             </div>
             <Button as-child size="default" class="gap-2 font-semibold shadow-sm shadow-primary/20 flex-shrink-0">
-              <a href="https://demo.iridiumgo.dev/admin/login" target="_blank" class="flex items-center gap-1.5">
+              <a href="https://demo.goiridium.dev/admin/login" target="_blank" class="flex items-center gap-1.5">
                 Open demo
                 <ExternalLink class="size-3.5" />
               </a>

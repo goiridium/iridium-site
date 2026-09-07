@@ -24,8 +24,8 @@ import { Anvil } from "lucide-vue-next";
               August Sosick
             </a>
           </div>
-          <a href="mailto:mail@iridiumgo.dev" class="text-xs text-muted-foreground hover:text-primary transition-colors">
-            mail@iridiumgo.dev
+          <a href="mailto:mail@goiridium.dev" class="text-xs text-muted-foreground hover:text-primary transition-colors">
+            mail@goiridium.dev
           </a>
         </div>
 
@@ -33,26 +33,26 @@ import { Anvil } from "lucide-vue-next";
         <div class="flex flex-wrap gap-10 md:gap-16">
           <div class="flex flex-col gap-3">
             <h3 class="text-sm font-semibold">External</h3>
-            <a href="https://github.com/iridiumgo/iridium" target="_blank" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a href="https://github.com/goiridium/iridium" target="_blank" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
               GitHub
             </a>
             <a href="https://discord.gg/WpCQ3EVRwg" target="_blank" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Discord
             </a>
-            <a href="https://github.com/iridiumgo" target="_blank" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a href="https://github.com/goiridium" target="_blank" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Organization
             </a>
           </div>
 
           <div class="flex flex-col gap-3">
             <h3 class="text-sm font-semibold">Resources</h3>
-            <a href="https://docs.iridiumgo.dev" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a href="https://docs.goiridium.dev" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Docs
             </a>
-            <a href="https://demo.iridiumgo.dev" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a href="https://demo.goiridium.dev" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Demo
             </a>
-            <a href="https://iridiumgo.dev/plugins" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <a href="https://goiridium.dev/plugins" class="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Plugins
             </a>
           </div>
