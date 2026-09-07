@@ -3,9 +3,8 @@
     "id": "iridium",
     "name": "Iridium",
     "bio": "The open source organization developing the Iridium project.",
-    "website": "https://iridiumgo.dev",
-    "github": "iridiumgo",
-    "avatar": "/generated/avatars/iridium.png"
+    "website": "https://goiridium.dev",
+    "github": "iridiumgo"
   },
   {
     "id": "august",
@@ -13,7 +12,6 @@
     "bio": "Full-stack developer located in Toronto 🇨🇦",
     "website": "https://sosick.ca",
     "github": "asosick",
-    "twitter": "asosick_",
-    "avatar": "/generated/avatars/august.png"
+    "twitter": "asosick_"
   }
 ]
