@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Source for public/og-image.png (1200x630). Re-render with the command in README.md. -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1200px;height:630px;overflow:hidden;background:#0b0c0e;color:#eceef1;font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .grid{position:absolute;inset:0;background-image:linear-gradient(#24272d 1px,transparent 1px),linear-gradient(90deg,#24272d 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 75% 70% at 70% 30%,#000 25%,transparent 75%);opacity:.7}
+  .wrap{position:absolute;inset:0;padding:64px 72px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:500;letter-spacing:-.01em}
+  .mark{position:relative;width:46px;height:46px;border:1.5px solid #343841;background:#121418;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:18px}
+  .mark::after{content:"";position:absolute;left:-1.5px;right:-1.5px;bottom:-1.5px;height:4px;background:#3466ff}
+  .eyebrow{margin-top:74px;font-family:"JetBrains Mono",monospace;font-size:18px;letter-spacing:.06em;color:#a3a8b1;display:flex;align-items:center;gap:14px}
+  .eyebrow i{width:9px;height:9px;background:#3466ff;box-shadow:0 0 16px #3466ff}
+  h1{margin-top:22px;font-size:112px;line-height:.92;letter-spacing:-.05em;font-weight:800}
+  h1 span{display:block}
+  .hot{background-image:linear-gradient(180deg,#c3d1ff,#5f86ff 72%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:6px}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:"JetBrains Mono",monospace;font-size:20px;color:#80868f}
+  .foot b{color:#eceef1;font-weight:500}
+  .tile{position:absolute;right:72px;top:64px;width:178px;height:178px;border:1.5px solid #343841;background:#121418;font-family:"JetBrains Mono",monospace;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+  .tile::after{content:"";position:absolute;left:-1.5px;right:-1.5px;bottom:-1.5px;height:5px;background:#3466ff}
+  .tile .z{position:absolute;top:14px;left:16px;font-size:17px;color:#80868f}
+  .tile .sym{position:absolute;left:14px;top:38px;font-family:"Inter Tight",sans-serif;font-weight:800;font-size:76px;letter-spacing:-.05em;line-height:1}
+  .tile .nm{position:absolute;left:16px;bottom:38px;font-size:15px;color:#a3a8b1}
+  .tile .cfg{position:absolute;left:16px;bottom:16px;font-size:11px;color:#80868f}
+</style></head>
+<body>
+  <div class="grid"></div>
+  <div class="tile"><span class="z">77</span><span class="sym">Ir</span><span class="nm">Iridium</span><span class="cfg">[Xe] 4f¹⁴ 5d⁷ 6s²</span></div>
+  <div class="wrap">
+    <div class="brand"><span class="mark">Ir</span>Iridium</div>
+    <div class="eyebrow"><i></i>ADMIN UI FRAMEWORK FOR GO / HTMX / MIT</div>
+    <h1><span>Admin panels,</span><span class="hot">forged in Go.</span></h1>
+    <div class="foot"><span>Typed Go in · reactive back-office out · <b>one binary</b></span><span><b>goiridium.dev</b></span></div>
+  </div>
+</body></html>

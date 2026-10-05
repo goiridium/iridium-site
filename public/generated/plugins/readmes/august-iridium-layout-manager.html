@@ -1,45 +1,54 @@
 <h1 id="heading-iridium-layout-manager">Iridium Layout Manager</h1>
-<p>A standalone plugin for <a href="https://github.com/iridiumgo/iridium">Iridium</a> that lets your end-users arrange their own dashboard pages: pick blocks (Iridium widgets or arbitrary <code>templ</code> components) from a dropdown, drop them onto the page, drag-to-reorder, resize their column span, and commit the result. Layouts persist per-user (cookie/session by default; pluggable for DB-backed storage).</p>
-<p>Ported from the <a href="https://github.com/asosick/filament-layout-manager">FilamentPHP Filament Layout Manager</a> plugin to Iridium&#39;s HTMX + Alpine + templ stack.</p>
+<p>A standalone plugin for <a href="https://github.com/iridiumgo/iridium" target="_blank" rel="noopener noreferrer">Iridium</a> that
+lets your end-users arrange their own dashboard pages: pick blocks (Iridium
+widgets or arbitrary <code>templ</code> components) from a dropdown, drop them onto the
+page, drag-to-reorder, resize their column span, and commit the result. Layouts
+persist per-user (cookie/session by default; pluggable for DB-backed storage).</p>
+<p>Ported from the <a href="https://github.com/asosick/filament-layout-manager" target="_blank" rel="noopener noreferrer">FilamentPHP Filament Layout Manager</a>
+plugin to Iridium&#39;s HTMX + Alpine + templ stack.</p>
 <p>Drag-to-reorder is powered by the Alpine Sort plugin that Iridium already bundles.</p>
-<p>This plugin can serve as a starting point for understanding how to build your own Iridium plugin. The beauty of Go is its duck typing lets you mix and match your custom code into Iridium fairly easily.</p>
+<p>This plugin can serve as a starting point for understanding how to build your own Iridium plugin.
+The beauty of Go is its duck typing lets you mix and match your custom code into Iridium fairly easily.</p>
 <h2 id="heading-install">Install</h2>
-<pre><code class="language-bash">go get github.com/asosick/iridium_layout_manager@latest
-</code></pre>
+<pre><code class="hljs language-bash">go get github.com/asosick/iridium_layout_manager@latest</code></pre>
 <h2 id="heading-quick-start">Quick start</h2>
-<pre><code class="language-go">package main
+<pre><code class="hljs language-go"><span class="hljs-keyword">package</span> main
 
-import (
-    &quot;github.com/iridiumgo/iridium/core/panel&quot;
-    &quot;github.com/iridiumgo/iridium/core/widget/stats&quot;
+<span class="hljs-keyword">import</span> (
+    <span class="hljs-string">&quot;github.com/iridiumgo/iridium/core/panel&quot;</span>
+    <span class="hljs-string">&quot;github.com/iridiumgo/iridium/core/widget/stats&quot;</span>
 
-    layoutmgr &quot;github.com/asosick/iridium_layout_manager&quot;
-    &quot;myapp/dashboard/components&quot; // your own templ components
+    layoutmgr <span class="hljs-string">&quot;github.com/asosick/iridium_layout_manager&quot;</span>
+    <span class="hljs-string">&quot;myapp/dashboard/components&quot;</span> <span class="hljs-comment">// your own templ components</span>
 )
 
-func main() {
-    salesStats := stats.NewStatsWidgetResolvable(&quot;sales-stats&quot;).
-        SetName(&quot;Sales Today&quot;)
-        // ... configure stats ...
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+    salesStats := stats.NewStatsWidgetResolvable(<span class="hljs-string">&quot;sales-stats&quot;</span>).
+        SetName(<span class="hljs-string">&quot;Sales Today&quot;</span>)
+        <span class="hljs-comment">// ... configure stats ...</span>
 
-    dashboard := layoutmgr.NewLayoutManagerPage(&quot;Dashboard&quot;, &quot;dashboard&quot;).
+    dashboard := layoutmgr.NewLayoutManagerPage(<span class="hljs-string">&quot;Dashboard&quot;</span>, <span class="hljs-string">&quot;dashboard&quot;</span>).
         Blocks(
-            layoutmgr.StaticBlock(&quot;welcome&quot;, &quot;Welcome banner&quot;, components.Welcome()),
-            layoutmgr.DynamicBlock(&quot;greeting&quot;, &quot;Personal greeting&quot;,
-                func(w http.ResponseWriter, r *http.Request) templ.Component {
-                    return components.Hello(r) // can read the current user
+            layoutmgr.StaticBlock(<span class="hljs-string">&quot;welcome&quot;</span>, <span class="hljs-string">&quot;Welcome banner&quot;</span>, components.Welcome()),
+            layoutmgr.DynamicBlock(<span class="hljs-string">&quot;greeting&quot;</span>, <span class="hljs-string">&quot;Personal greeting&quot;</span>,
+                <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(w http.ResponseWriter, r *http.Request)</span></span> templ.Component {
+                    <span class="hljs-keyword">return</span> components.Hello(r) <span class="hljs-comment">// can read the current user</span>
                 },
             ),
-            layoutmgr.WidgetBlock(&quot;salesStats&quot;, &quot;Sales stats&quot;, salesStats),
+            layoutmgr.WidgetBlock(<span class="hljs-string">&quot;salesStats&quot;</span>, <span class="hljs-string">&quot;Sales stats&quot;</span>, salesStats),
         ).
-        GridColumns(3)
+        GridColumns(<span class="hljs-number">3</span>)
 
-    p := panel.NewPanel(&quot;/admin&quot;).Pages(dashboard)
-    // ... mount the panel as usual ...
-}
-</code></pre>
-<p>That&#39;s it. Visit the page, click <strong>🔒 Edit</strong>, pick a block from the dropdown, hit <strong>+ Add</strong> — your block appears on the grid. Drag the <code>⠿</code> handle or use the left/right buttons to reorder. Resize with the corner handle or the size buttons, and use <code>×</code> to remove. <strong>Done</strong> commits and locks the arrangement; <strong>Reset</strong> restores the last committed arrangement.</p>
-<p>Widgets are packed with a masonry-style grid, so a tall widget does not force unrelated shorter widgets to leave an empty row beneath them.</p>
+    p := panel.NewPanel(<span class="hljs-string">&quot;/admin&quot;</span>).Pages(dashboard)
+    <span class="hljs-comment">// ... mount the panel as usual ...</span>
+}</code></pre>
+<p>That&#39;s it. Visit the page, click <strong>🔒 Edit</strong>, pick a block from the dropdown,
+hit <strong>+ Add</strong> — your block appears on the grid. Drag the <code>⠿</code> handle or use the
+left/right buttons to reorder. Resize with the corner handle or the size
+buttons, and use <code>×</code> to remove. <strong>Done</strong> commits and locks the arrangement;
+<strong>Reset</strong> restores the last committed arrangement.</p>
+<p>Widgets are packed with a masonry-style grid, so a tall widget does not force
+unrelated shorter widgets to leave an empty row beneath them.</p>
 <h2 id="heading-block-kinds">Block kinds</h2>
 <table>
 <thead>
@@ -63,37 +72,49 @@ func main() {
 </tbody></table>
 <p>You can mix them freely in a single <code>Blocks(...)</code> call.</p>
 <h2 id="heading-configuration">Configuration</h2>
-<pre><code class="language-go">layoutmgr.NewLayoutManagerPage(&quot;Dashboard&quot;, &quot;dashboard&quot;).
+<pre><code class="hljs language-go">layoutmgr.NewLayoutManagerPage(<span class="hljs-string">&quot;Dashboard&quot;</span>, <span class="hljs-string">&quot;dashboard&quot;</span>).
     Blocks(...).
-    GridColumns(3).            // 1..N column grid
-    LayoutCount(3).            // number of pages the user can flip between (default 3)
-    Heading(&quot;My Dashboard&quot;).   // override the H1
-    ShowLockButton(true).      // hide to keep the page permanently editable
-    Reorderable(true).         // enable drag-to-reorder
-    Resizable(true).           // enable resize controls
-    SaveHook(myDBSave).        // optional — persist to DB when Done is clicked
-    LoadHook(myDBLoad)         // optional — seed a new user session from DB
-</code></pre>
+    GridColumns(<span class="hljs-number">3</span>).            <span class="hljs-comment">// 1..N column grid</span>
+    LayoutCount(<span class="hljs-number">3</span>).            <span class="hljs-comment">// number of pages the user can flip between (default 3)</span>
+    Heading(<span class="hljs-string">&quot;My Dashboard&quot;</span>).   <span class="hljs-comment">// override the H1</span>
+    ShowLockButton(<span class="hljs-literal">true</span>).      <span class="hljs-comment">// hide to keep the page permanently editable</span>
+    Reorderable(<span class="hljs-literal">true</span>).         <span class="hljs-comment">// enable drag-to-reorder</span>
+    Resizable(<span class="hljs-literal">true</span>).           <span class="hljs-comment">// enable resize controls</span>
+    SaveHook(myDBSave).        <span class="hljs-comment">// optional — persist to DB when Done is clicked</span>
+    LoadHook(myDBLoad)         <span class="hljs-comment">// optional — seed a new user session from DB</span></code></pre>
 <h3 id="heading-multiple-pages">Multiple pages</h3>
-<p>Each user gets <code>LayoutCount</code> separate pages (default 3) to arrange independently. Numbered buttons at the top switch between them, and <code>cmd/ctrl + 1..9</code> jump straight to a page. In edit mode every page number is shown so you can populate empty ones; in view mode only pages that actually contain blocks show their number (and the strip hides entirely when only one page is in use). All pages persist together in a single <code>LayoutState</code>.</p>
+<p>Each user gets <code>LayoutCount</code> separate pages (default 3) to arrange independently.
+Numbered buttons at the top switch between them, and <code>cmd/ctrl + 1..9</code> jump
+straight to a page. In edit mode every page number is shown so you can populate
+empty ones; in view mode only pages that actually contain blocks show their
+number (and the strip hides entirely when only one page is in use). All pages
+persist together in a single <code>LayoutState</code>.</p>
 <h3 id="heading-persistence">Persistence</h3>
-<p>By default the plugin stores each user&#39;s layout in Iridium&#39;s gorilla session (under a key namespaced by the page slug, separate from the auth cookie so clearing one doesn&#39;t nuke the other). Zero config required.</p>
+<p>By default the plugin stores each user&#39;s layout in Iridium&#39;s gorilla session
+(under a key namespaced by the page slug, separate from the auth cookie so
+clearing one doesn&#39;t nuke the other). Zero config required.</p>
 <p>To swap in your own storage, provide both hooks:</p>
-<pre><code class="language-go">type LoadHook func(r *http.Request) (LayoutState, error)
-type SaveHook func(r *http.Request, state LayoutState) error
-</code></pre>
+<pre><code class="hljs language-go"><span class="hljs-keyword">type</span> LoadHook <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(r *http.Request)</span></span> (LayoutState, <span class="hljs-type">error</span>)
+<span class="hljs-keyword">type</span> SaveHook <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(r *http.Request, state LayoutState)</span></span> <span class="hljs-type">error</span></code></pre>
 <p><code>LayoutState</code> is JSON-serialisable; just persist it as a blob keyed by user.</p>
 <blockquote>
-<p><strong>Note:</strong> Working changes (add / remove / resize / reorder) are saved as a session draft so they survive page reloads. <strong>Done</strong> updates the committed session snapshot and calls <code>SaveHook</code>; <strong>Reset</strong> replaces the draft with that snapshot without calling the durable hook.</p>
+<p><strong>Note:</strong> Working changes (add / remove / resize / reorder) are saved as a
+session draft so they survive page reloads. <strong>Done</strong> updates the committed
+session snapshot and calls <code>SaveHook</code>; <strong>Reset</strong> replaces the draft with that
+snapshot without calling the durable hook.</p>
 </blockquote>
 <h2 id="heading-how-drag-to-reorder-works">How drag-to-reorder works</h2>
-<p>The plugin uses the Alpine Sort plugin that Iridium&#39;s core JS bundle already ships with — no extra JS dependency. After a drop:</p>
+<p>The plugin uses the Alpine Sort plugin that Iridium&#39;s core JS bundle already
+ships with — no extra JS dependency. After a drop:</p>
 <ol>
 <li>Alpine reorders the <code>&lt;div data-lm-block&gt;</code> elements in the DOM.</li>
-<li>The layout manager catches SortableJS&#39;s completed <code>sort</code> event and reads the new order from the grid&#39;s <code>data-id</code> attributes.</li>
+<li>The layout manager catches SortableJS&#39;s completed <code>sort</code> event and reads
+the new order from the grid&#39;s <code>data-id</code> attributes.</li>
 <li>It POSTs <code>{&quot;order&quot;: [...]}</code> to the page&#39;s <code>/lm/reorder</code> endpoint.</li>
-<li>The server reorders the saved state and returns the freshly-rendered grid; htmx swaps it back in.</li>
+<li>The server reorders the saved state and returns the freshly-rendered
+grid; htmx swaps it back in.</li>
 </ol>
-<p>The server&#39;s order is the source of truth, so the morph-swap also corrects any DOM drift if a concurrent request lands.</p>
+<p>The server&#39;s order is the source of truth, so the morph-swap also corrects
+any DOM drift if a concurrent request lands.</p>
 <h2 id="heading-license">License</h2>
 <p>MIT</p>

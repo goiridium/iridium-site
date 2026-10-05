@@ -1,110 +1,187 @@
 <h1 id="heading-iridium-logger">Iridium Logger</h1>
-<p><code>iridium-logger</code> is a presentational form component for viewing and following server log files inside an Iridium form. It uses Iridium&#39;s form resolution, field wrapper, route middleware, and embedded asset registry.</p>
-<p>The browser bundle wraps <a href="https://tanstack.com/virtual/latest">TanStack Virtual</a> for row virtualization and <a href="https://github.com/kubetail-org/fancy-ansi">Fancy ANSI</a> for safe ANSI rendering. It does not introduce React, an iframe, a separate application, or a CDN dependency.</p>
+<p>Iridium Logger is an Iridium form field for displaying live server logs inside an Iridium application. It reads configured files on the server, streams new lines to the browser over Server-Sent Events (SSE), and provides a virtualized viewer for filtering and investigating output without loading the entire file into the page.</p>
+<p>The plugin is designed for operational dashboards, administration panels, worker monitors, and other authenticated Iridium pages. It is presentational: the viewer does not dehydrate log content into the form model and does not modify the source files.</p>
+<p>This plugin was developed by gpt5.6 sol with human oversight.</p>
 <h2 id="heading-features">Features</h2>
 <ul>
-<li>Live file tailing over Server-Sent Events</li>
-<li>Rotation and copy-truncate support</li>
-<li>Virtualized rows with bounded browser memory</li>
-<li>Logfmt-aware timestamps, levels, and messages</li>
-<li>Level toggles, text filtering, pause buffering, and tail-follow mode</li>
-<li>Safe ANSI colour rendering</li>
-<li>Iridium labels, descriptions, column spans, themes, and page middleware</li>
-<li>Server-owned source IDs; browser requests cannot provide filesystem paths</li>
+<li>Live log streaming with automatic reconnection.</li>
+<li>Initial tail loading, with a configurable number of recent lines.</li>
+<li>File rotation and copy-truncate detection.</li>
+<li>Partial-line buffering while a line is still being written.</li>
+<li>Maximum line-size protection and UTF-8 sanitization.</li>
+<li>Virtualized rendering through <a href="https://tanstack.com/virtual/latest" target="_blank" rel="noopener noreferrer">TanStack Virtual</a>, keeping browser work bounded for large streams.</li>
+<li>Logfmt-style parsing for <code>time</code>, <code>timestamp</code>, <code>level</code>, <code>msg</code>, and <code>message</code> fields.</li>
+<li>Readable rendering for structured and unstructured lines.</li>
+<li>ANSI colour rendering through <a href="https://github.com/kubetail-org/fancy-ansi" target="_blank" rel="noopener noreferrer">Fancy ANSI</a>, with an option to display plain text instead.</li>
+<li>Text search and configurable log-level toggles.</li>
+<li>Pause and resume controls. New lines continue buffering while the viewer is paused.</li>
+<li>Tail-follow mode, manual scrolling, and a button to return to the newest output.</li>
+<li>Download control for the complete log file currently selected by the viewer.</li>
+<li>Browser-only clearing of displayed entries. Clearing never deletes or truncates a log file.</li>
+<li>Live line-rate and entry-count indicators.</li>
+<li>Configurable viewer height, initial line count, retained browser entries, and visible levels.</li>
+<li>Dynamic file selection from a server-owned directory without exposing filesystem paths to the browser.</li>
+<li>Embedded JavaScript and CSS assets with HTMX swap cleanup and reinitialization support.</li>
+<li>Iridium field labels, descriptions, visibility, responsive column spans, themes, and page middleware.</li>
 </ul>
-<h2 id="heading-install">Install</h2>
-<pre><code class="language-sh">go get github.com/asosick/iridium-logger
-</code></pre>
-<p>The plugin embeds its compiled JavaScript and CSS. Consuming applications do not run npm. npm is only required when changing the plugin&#39;s frontend source.</p>
-<h2 id="heading-add-it-to-an-iridium-form">Add it to an Iridium form</h2>
-<p>Create one handler during application setup, then place the field in a form schema:</p>
-<pre><code class="language-go">stream, err := iridiumlogs.NewHandler(iridiumlogs.Config{
-    Sources: []iridiumlogs.Source{
-        {ID: &quot;application&quot;, Path: &quot;/var/log/my-app/application.log&quot;},
-        {ID: &quot;worker&quot;, Path: &quot;/var/log/my-app/worker.log&quot;},
-    },
+<p>The browser bundle is framework-light. It does not require React, an iframe, a separate application, or a CDN dependency.</p>
+<h2 id="heading-installation">Installation</h2>
+<pre><code class="hljs language-sh">go get github.com/asosick/iridium-logger</code></pre>
+<p>The compiled JavaScript and CSS are embedded in the Go package. Applications using the plugin do not need to run npm. npm is only required when developing the plugin&#39;s frontend assets.</p>
+<h2 id="heading-basic-usage">Basic usage</h2>
+<p>Create a handler with server-owned log sources, add the field to an Iridium form, and register the stream route on the page&#39;s scoped mux:</p>
+<pre><code class="hljs language-go">stream, err := iridiumlogs.NewHandler(iridiumlogs.Config{
+	AllowDownloads: <span class="hljs-literal">true</span>,
+	Sources: []iridiumlogs.Source{
+		{ID: <span class="hljs-string">&quot;application&quot;</span>, Path: <span class="hljs-string">&quot;/var/log/my-app/application.log&quot;</span>},
+		{ID: <span class="hljs-string">&quot;worker&quot;</span>, Path: <span class="hljs-string">&quot;/var/log/my-app/worker.log&quot;</span>},
+	},
 })
-if err != nil {
-    return nil, err
+<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>, err
 }
 
-definition := form.NewForm[LogPage](nil).
-    HideFooter().
-    Schema(
-        iridiumlogs.New[LogPage](&quot;ApplicationLogs&quot;, &quot;/admin/system/logs/stream&quot;).
-            Source(&quot;application&quot;).
-            Label(&quot;Application logs&quot;).
-            Description(&quot;Live output from the application process.&quot;).
-            Levels(&quot;DEBUG&quot;, &quot;INFO&quot;, &quot;WARN&quot;, &quot;ERROR&quot;).
-            InitialLines(250).
-            MaxEntries(5000).
-            Height(&quot;40rem&quot;),
-    )
+definition := form.NewForm[LogPage](<span class="hljs-literal">nil</span>).
+	HideFooter().
+	Schema(
+		iridiumlogs.New[LogPage](<span class="hljs-string">&quot;ApplicationLogs&quot;</span>, <span class="hljs-string">&quot;/admin/system/logs/stream&quot;</span>).
+			Source(<span class="hljs-string">&quot;application&quot;</span>).
+			Label(<span class="hljs-string">&quot;Application logs&quot;</span>).
+			Description(<span class="hljs-string">&quot;Live output from the application process.&quot;</span>).
+			Levels(<span class="hljs-string">&quot;DEBUG&quot;</span>, <span class="hljs-string">&quot;INFO&quot;</span>, <span class="hljs-string">&quot;WARN&quot;</span>, <span class="hljs-string">&quot;ERROR&quot;</span>).
+			Download().
+			InitialLines(<span class="hljs-number">250</span>).
+			MaxEntries(<span class="hljs-number">5000</span>).
+			Height(<span class="hljs-string">&quot;40rem&quot;</span>),
+	)
 
-page := panel.NewPanelFormPage[LogPage](&quot;Logs&quot;, &quot;/system/logs&quot;, definition).
-    CustomRoutes(func(mux wrapper.IMux) {
-        stream.RegisterRoute(mux, &quot;/stream&quot;)
-    })
-</code></pre>
-<p>In this example the panel is mounted at <code>/admin</code>, the page is <code>/system/logs</code>, and its custom route is <code>/stream</code>. Therefore the field&#39;s browser-visible endpoint is <code>/admin/system/logs/stream</code>.</p>
-<p><code>CustomRoutes</code> is important: Iridium applies the page and panel middleware to the stream. Logs commonly contain private operational data, so the route should never be mounted outside authenticated authorization middleware.</p>
-<h2 id="heading-generated-application-helpers">Generated application helpers</h2>
-<p>An application can expose the plugin through the same generated-style helper used by its other Iridium fields:</p>
-<pre><code class="language-go">func FormLogs(name, endpoint string) *iridiumlogs.FormLogViewer[models.User] {
-    return iridiumlogs.New[models.User](name, endpoint)
-}
-</code></pre>
-<p>The resulting field can be used alongside ordinary inputs, cards, tabs, grids, and other form components.</p>
+page := panel.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quot;</span>, <span class="hljs-string">&quot;/system/logs&quot;</span>, definition).
+	CustomRoutes(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(mux wrapper.IMux)</span></span> {
+		stream.RegisterRoute(mux, <span class="hljs-string">&quot;/stream&quot;</span>)
+	})</code></pre>
+<p>The route passed to <code>New</code> is the browser-visible stream endpoint. In this example, the panel prefix, page path, and custom route produce <code>/admin/system/logs/stream</code>.</p>
+<p>Register the route through the page or panel mux so Iridium&#39;s authentication and authorization middleware protects the stream. Log files often contain credentials, request data, and other private operational information; the handler should not be mounted on an unprotected public route.</p>
+<h2 id="heading-server-configuration">Server configuration</h2>
+<h3 id="heading-fixed-sources">Fixed sources</h3>
+<p><code>Source</code> maps a stable browser-visible ID to one server-side file:</p>
+<pre><code class="hljs language-go">iridiumlogs.Source{
+	ID:   <span class="hljs-string">&quot;application&quot;</span>,
+	Path: <span class="hljs-string">&quot;/var/log/my-app/application.log&quot;</span>,
+}</code></pre>
+<p>The browser sends the source ID, never a filesystem path. Source IDs may contain letters, numbers, <code>.</code>, <code>_</code>, and <code>-</code>, and must begin with a letter or number.</p>
+<h3 id="heading-directory-sources">Directory sources</h3>
+<p><code>DirectorySource</code> allows a form value to select a file from a configured directory:</p>
+<pre><code class="hljs language-go">stream, err := iridiumlogs.NewHandler(iridiumlogs.Config{
+	Directories: []iridiumlogs.DirectorySource{
+		{ID: <span class="hljs-string">&quot;logs&quot;</span>, Path: <span class="hljs-string">&quot;./storage/logs&quot;</span>},
+	},
+})</code></pre>
+<p>Use <code>Directory</code> and <code>SourceFn</code> on the field to resolve the selected filename from the current form request:</p>
+<pre><code class="hljs language-go">iridiumlogs.New[Model](<span class="hljs-string">&quot;RuntimeLogs&quot;</span>, <span class="hljs-string">&quot;/admin/logs/stream&quot;</span>).
+	Directory(<span class="hljs-string">&quot;logs&quot;</span>).
+	SourceFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxForm.Field[Model])</span></span> <span class="hljs-type">string</span> {
+		filename, _ := Get[<span class="hljs-type">string</span>](ctx, <span class="hljs-string">&quot;File&quot;</span>)
+		<span class="hljs-keyword">return</span> filename
+	})</code></pre>
+<p>Directory selection is intentionally narrow. Only regular direct children are accepted. Nested paths, <code>..</code>, missing files, directories, and symbolic links are rejected.</p>
+<h3 id="heading-handler-limits">Handler limits</h3>
+<p><code>Config</code> supports the following operational limits:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th align="right">Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PollInterval</code></td>
+<td align="right"><code>250ms</code></td>
+<td>How often an open file is checked for new data.</td>
+</tr>
+<tr>
+<td><code>Heartbeat</code></td>
+<td align="right"><code>15s</code></td>
+<td>SSE keepalive interval.</td>
+</tr>
+<tr>
+<td><code>MaxInitialLines</code></td>
+<td align="right"><code>2,000</code></td>
+<td>Maximum lines a connection may request initially.</td>
+</tr>
+<tr>
+<td><code>MaxLineBytes</code></td>
+<td align="right"><code>256 KiB</code></td>
+<td>Maximum bytes retained from one line. Longer lines are marked as truncated.</td>
+</tr>
+<tr>
+<td><code>MaxConnections</code></td>
+<td align="right"><code>50</code></td>
+<td>Maximum simultaneous live streams for one handler.</td>
+</tr>
+<tr>
+<td><code>AllowDownloads</code></td>
+<td align="right"><code>false</code></td>
+<td>Enables complete log-file downloads through the handler. The field must also opt in with <code>Download()</code>.</td>
+</tr>
+</tbody></table>
+<p>Missing files are tolerated. This allows an application to start before a log file has been created; the viewer will continue polling and can begin displaying output when the file appears.</p>
 <h2 id="heading-field-api">Field API</h2>
-<pre><code class="language-go">iridiumlogs.New[Model](name, endpoint)
-    .Source(&quot;application&quot;)
-    .Label(&quot;Application logs&quot;)
-    .Description(&quot;Current process output&quot;)
-    .Height(&quot;32rem&quot;)
-    .Levels(&quot;TRACE&quot;, &quot;DEBUG&quot;, &quot;INFO&quot;, &quot;WARN&quot;, &quot;ERROR&quot;)
-    .InitialLines(250)
-    .MaxEntries(5000)
-    .ColumnSpan(2)
-</code></pre>
-<p>Optional behaviour:</p>
+<pre><code class="hljs language-go">iridiumlogs.New[Model](<span class="hljs-string">&quot;ApplicationLogs&quot;</span>, <span class="hljs-string">&quot;/admin/logs/stream&quot;</span>).
+	Source(<span class="hljs-string">&quot;application&quot;</span>).
+	Label(<span class="hljs-string">&quot;Application logs&quot;</span>).
+	Description(<span class="hljs-string">&quot;Current process output&quot;</span>).
+	Height(<span class="hljs-string">&quot;32rem&quot;</span>).
+	Levels(<span class="hljs-string">&quot;TRACE&quot;</span>, <span class="hljs-string">&quot;DEBUG&quot;</span>, <span class="hljs-string">&quot;INFO&quot;</span>, <span class="hljs-string">&quot;WARN&quot;</span>, <span class="hljs-string">&quot;ERROR&quot;</span>, <span class="hljs-string">&quot;FATAL&quot;</span>).
+	InitialLines(<span class="hljs-number">250</span>).
+	MaxEntries(<span class="hljs-number">5000</span>).
+	ColumnSpan(<span class="hljs-number">2</span>)</code></pre>
+<p>Configuration methods:</p>
 <ul>
-<li><code>SourceFn</code> and <code>EndpointFn</code> resolve values from <code>*ctxForm.Field[T]</code>.</li>
-<li><code>WithoutSearch</code> removes the text filter.</li>
-<li><code>WithoutFollow</code> starts with automatic tail-following disabled.</li>
-<li><code>WithoutANSI</code> strips ANSI sequences and renders plain text.</li>
-<li><code>HiddenFn</code> controls visibility through the normal form context.</li>
+<li><code>Source(id)</code> selects a fixed source configured on the handler.</li>
+<li><code>SourceFn(fn)</code> resolves the source ID from <code>*ctxForm.Field[T]</code>.</li>
+<li><code>Directory(id)</code> selects a configured directory source.</li>
+<li><code>Endpoint(url)</code> and <code>EndpointFn(fn)</code> set or resolve the stream endpoint.</li>
+<li><code>Height(cssSize)</code> sets the viewer&#39;s CSS block size.</li>
+<li><code>Levels(levels...)</code> defines the available level toggles. Values are normalized to uppercase.</li>
+<li><code>LevelsFn(fn)</code> resolves the available level toggles as <code>[]string</code> from the current form request. Return <code>nil</code> or an empty slice to hide all level toggles.</li>
+<li><code>InitialLines(count)</code> controls the initial tail size.</li>
+<li><code>MaxEntries(count)</code> bounds the number of entries retained in browser memory. Values are constrained to 100–50,000.</li>
+<li><code>WithoutSearch()</code> removes the text filter.</li>
+<li><code>WithoutClear()</code> removes the browser-only clear control.</li>
+<li><code>WithoutFollow()</code> starts without automatic tail-following.</li>
+<li><code>Download()</code> displays the control for downloading the complete selected log file. The handler must also set <code>AllowDownloads: true</code>.</li>
+<li><code>WithoutANSI()</code> strips ANSI sequences and renders plain text.</li>
+<li><code>Label(label)</code>, <code>Description(description)</code>, <code>ColumnSpan(columns)</code>, and <code>HiddenFn(fn)</code> use the normal Iridium field behaviour.</li>
 </ul>
-<p>The field is presentational and non-dehydrated. It does not submit log content or change the form&#39;s model.</p>
-<p>For a live select of files within one server-owned directory, configure a directory source and resolve the filename from form state:</p>
-<pre><code class="language-go">stream, err := iridiumlogs.NewHandler(iridiumlogs.Config{
-    Directories: []iridiumlogs.DirectorySource{{ID: &quot;logs&quot;, Path: &quot;./storage/logs&quot;}},
-})
-
-iridiumlogs.New[Model](&quot;RuntimeLogs&quot;, &quot;/admin/logs/stream&quot;).
-    Directory(&quot;logs&quot;).
-    SourceFn(func(ctx *ctxForm.Field[Model]) string {
-        filename, _ := Get[string](ctx, &quot;File&quot;)
-        return filename
-    })
-</code></pre>
-<p>Directory sources accept regular direct children only. Traversal, nested paths, missing files, directories, and symbolic links are rejected.</p>
-<h2 id="heading-stream-limits">Stream limits</h2>
-<p>Defaults:</p>
+<p>The viewer does not render a submitted input and never writes log entries to the form model.</p>
+<h2 id="heading-run-the-demo">Run the demo</h2>
+<p>The repository includes a small showcase application in <code>demo/</code>. It creates a temporary log file, appends sample output, and serves the viewer at <code>http://localhost:8899/demo/logs</code>:</p>
+<pre><code class="hljs language-sh">go run ./demo</code></pre>
+<p>The demo is intended for local evaluation and screenshots. Its authentication middleware is deliberately permissive and must not be used as an application security example.</p>
+<h2 id="heading-log-rendering">Log rendering</h2>
+<p>Each incoming line is retained as raw text and as a plain-text version with ANSI sequences removed. Lines containing key/value fields are inspected for common logging fields:</p>
+<pre><code class="hljs language-text">time=2026-07-24T15:04:05Z level=INFO msg=&quot;worker started&quot;</code></pre>
+<p>Recognized timestamps and levels are shown in dedicated columns, and the message is rendered separately. <code>WARNING</code> is normalized to <code>WARN</code>. Lines that do not match this structure remain readable as full-width unstructured output. Custom JSON, syslog, or other formats are displayed safely as text unless their fields happen to match the supported key/value pattern.</p>
+<h2 id="heading-stream-and-download-behaviour">Stream and download behaviour</h2>
+<p>The handler exposes a <code>GET</code> SSE endpoint. It sends:</p>
 <ul>
-<li>2,000 maximum initial lines</li>
-<li>256 KiB maximum line size</li>
-<li>50 simultaneous streams per handler</li>
-<li>250 ms file polling interval</li>
-<li>15 second SSE heartbeat</li>
-<li>5,000 entries retained by each browser field</li>
+<li><code>line</code> events containing new log lines.</li>
+<li><code>ready</code> after the initial connection has been established.</li>
+<li><code>rotation</code> when the file is replaced or truncated.</li>
+<li><code>problem</code> when the source is temporarily unavailable.</li>
+<li>SSE comment heartbeats at the configured interval.</li>
 </ul>
-<p>These are configurable through <code>Config</code> and the field builder. Missing files are tolerated, allowing the application to start before a log file is created.</p>
-<p>Reverse proxies must pass SSE responses without buffering. The handler sets <code>X-Accel-Buffering: no</code>, although proxy-specific configuration may still be required.</p>
+<p>When <code>AllowDownloads</code> is enabled, the same authenticated endpoint accepts <code>download=1</code> and returns the complete selected log file as a text attachment. The field must also opt in with <code>Download()</code>. The browser uses the selected source ID and, for directory sources, the selected direct-child filename; filesystem paths are never sent by the viewer.</p>
+<p>The handler rejects unsupported methods, unknown source selections, and connections over <code>MaxConnections</code>. It also disables common proxy buffering with <code>X-Accel-Buffering: no</code>; reverse proxies may require additional SSE configuration.</p>
+<h2 id="heading-htmx-and-embedded-assets">HTMX and embedded assets</h2>
+<p>The plugin registers its embedded assets when <code>New</code> is called. Its frontend initializes on page load and after HTMX swaps, and tears down EventSource connections, timers, event listeners, and virtualization state before swapped content is removed. This prevents stale streams when an Iridium form or page is replaced through HTMX or Alpine Morph.</p>
 <h2 id="heading-frontend-development">Frontend development</h2>
-<p>After changing <code>frontend/log-viewer.js</code> or <code>frontend/log-viewer.css</code>:</p>
-<pre><code class="language-sh">npm install
+<p>After changing <code>frontend/log-viewer.js</code> or <code>frontend/log-viewer.css</code>, rebuild the embedded assets and generated templ code:</p>
+<pre><code class="hljs language-sh">npm install
 npm run build
 templ generate
-go test ./...
-</code></pre>
-<p>Commit the regenerated files in <code>dist</code>; they are embedded into the Go binary.</p>
+go <span class="hljs-built_in">test</span> ./...</code></pre>
+<p>The generated files in <code>dist</code> and <code>log_viewer_templ.go</code> are part of the package and must be committed with source changes.</p>
+<h2 id="heading-license">License</h2>
+<p>See <a href="https://github.com/asosick/iridium-logger/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">LICENSE.md</a>.</p>

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "iridium",
+    "name": "Iridium",
+    "bio": "The open source organization developing the Iridium project.",
+    "website": "https://goiridium.dev",
+    "github": "goiridium",
+    "avatar": "/generated/avatars/iridium.png"
+  },
+  {
+    "id": "august",
+    "name": "August Sosick",
+    "bio": "Full-stack developer located in Toronto 🇨🇦",
+    "website": "https://sosick.ca",
+    "github": "asosick",
+    "twitter": "asosick_",
+    "avatar": "/generated/avatars/august.png"
+  }
+]

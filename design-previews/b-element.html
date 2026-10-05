@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Iridium — Direction B: Element</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f3f1ec;
+    --paper-2: #e9e6df;
+    --card: #fbfaf7;
+    --ink: #16181d;
+    --ink-2: #555a64;
+    --ink-3: #8b8f98;
+    --rule: #d6d2c8;
+    --iris: #3b3bd6;      /* iridium → "iris": the accent */
+    --iris-soft: #e4e4fb;
+    --go: #00a8c8;
+    --serif: "Instrument Serif", Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #121317; --paper-2: #1a1c21; --card: #17191e; --ink: #ecebe6; --ink-2: #a3a6ad; --ink-3: #6c707a; --rule: #2a2d34; --iris: #8b8bff; --iris-soft: #23234a;
+    }
+  }
+  :root[data-theme="dark"] { --paper: #121317; --paper-2: #1a1c21; --card: #17191e; --ink: #ecebe6; --ink-2: #a3a6ad; --ink-3: #6c707a; --rule: #2a2d34; --iris: #8b8bff; --iris-soft: #23234a; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .tile-sm { width: 34px; height: 34px; border: 1.5px solid var(--ink); display: grid; place-items: center; font-family: var(--serif); font-size: 19px; position: relative; }
+  .tile-sm::before { content: "77"; position: absolute; top: 1px; left: 3px; font-family: var(--mono); font-size: 7px; }
+  .nav-r { display: flex; gap: 26px; font-size: 14px; color: var(--ink-2); align-items: center; }
+  .nav-r a:hover { color: var(--ink); }
+  .pill { border: 1px solid var(--ink); color: var(--ink) !important; padding: 7px 14px; border-radius: 99px; }
+  .theme { cursor: pointer; background: none; border: 1px solid var(--rule); color: var(--ink-2); padding: 6px 10px; border-radius: 99px; font: inherit; font-size: 12px; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; padding: 72px 0 80px; align-items: center; border-bottom: 1px solid var(--rule); }
+  .kicker { font-family: var(--mono); font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 26px; }
+  .kicker span { color: var(--iris); }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(52px, 7.4vw, 104px); line-height: .92; letter-spacing: -.02em; }
+  h1 em { color: var(--iris); }
+  .lede { margin-top: 28px; font-size: 19px; line-height: 1.55; color: var(--ink-2); max-width: 540px; }
+  .ctas { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+  .btn { padding: 14px 22px; border-radius: 99px; font-weight: 500; font-size: 15px; border: 1px solid var(--ink); transition: .2s; }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn.solid:hover { background: var(--iris); border-color: var(--iris); }
+  .btn:not(.solid):hover { background: var(--card); }
+
+  /* big element tile */
+  .element { aspect-ratio: 1; max-width: 420px; width: 100%; justify-self: end; border: 2px solid var(--ink); background: var(--card); position: relative; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+  .element .num { font-family: var(--mono); font-size: 18px; display: flex; justify-content: space-between; }
+  .element .sym { font-family: var(--serif); font-size: clamp(120px, 15vw, 190px); line-height: .8; }
+  .element .name { font-size: 20px; font-weight: 500; }
+  .element .props { font-family: var(--mono); font-size: 12px; color: var(--ink-2); line-height: 1.8; margin-top: 8px; }
+  .element .props b { color: var(--iris); font-weight: 500; }
+  .orbit { position: absolute; inset: 0; pointer-events: none; }
+  .orbit circle { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .orbit .e { fill: var(--iris); stroke: none; }
+
+  /* section scaffolding */
+  section { padding: 100px 0; border-bottom: 1px solid var(--rule); }
+  .s-head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-bottom: 56px; align-items: end; }
+  .s-label { font-family: var(--mono); font-size: 12px; color: var(--iris); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 4.8vw, 64px); line-height: 1; letter-spacing: -.01em; }
+  h2 em { color: var(--iris); }
+  .s-head p { color: var(--ink-2); font-size: 17px; line-height: 1.6; }
+
+  /* HTMX round trip diagram */
+  .trip { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: stretch; gap: 0; }
+  .box { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .box-h { font-family: var(--mono); font-size: 12px; color: var(--ink-3); padding: 10px 14px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; }
+  .box-b { padding: 20px; flex: 1; }
+  .wire { position: relative; }
+  .wire svg { width: 100%; height: 100%; overflow: visible; }
+  .wire .path { stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 4 5; fill: none; }
+  .packet { position: absolute; left: 0; font-family: var(--mono); font-size: 10.5px; padding: 3px 7px; border-radius: 6px; white-space: nowrap; opacity: 0; transform: translateX(-50%); }
+  .packet.req { top: 34%; background: var(--iris); color: #fff; }
+  .packet.res { top: 58%; background: var(--ink); color: var(--paper); }
+
+  .f-label { font-size: 12px; color: var(--ink-2); margin-bottom: 6px; font-weight: 500; }
+  .f-in { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 16px; background: var(--paper); }
+  .sw-row { display: flex; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 16px; cursor: pointer; user-select: none; }
+  .sw { width: 38px; height: 22px; border-radius: 99px; background: var(--rule); position: relative; transition: .25s; }
+  .sw::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: .25s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .sw.on { background: var(--iris); } .sw.on::after { left: 19px; }
+  .swap { transition: box-shadow .5s, background .5s; border-radius: 8px; }
+  .swap.flash { box-shadow: 0 0 0 3px var(--iris-soft); background: var(--iris-soft); }
+  .time { color: var(--iris); }
+  .gocode { font-family: var(--mono); font-size: 12.5px; line-height: 1.8; white-space: pre; color: var(--ink-2); overflow-x: auto; }
+  .gocode .k { color: var(--iris); } .gocode .s { color: var(--go); } .gocode .hl { background: var(--iris-soft); color: var(--ink); border-radius: 3px; padding: 0 2px; transition: background .3s; }
+  .trip-note { margin-top: 18px; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+  /* properties table */
+  .props-t { width: 100%; border-collapse: collapse; }
+  .props-t tr { border-top: 1px solid var(--rule); }
+  .props-t tr:last-child { border-bottom: 1px solid var(--rule); }
+  .props-t td { padding: 26px 0; vertical-align: top; }
+  .props-t .pn { font-family: var(--mono); font-size: 12px; color: var(--ink-3); width: 90px; padding-top: 10px; }
+  .props-t .pk { font-family: var(--serif); font-size: 32px; width: 38%; line-height: 1.1; padding-right: 24px; }
+  .props-t .pv { color: var(--ink-2); line-height: 1.65; font-size: 16px; }
+  .props-t code { font-family: var(--mono); font-size: 13px; background: var(--paper-2); padding: 1px 6px; border-radius: 4px; color: var(--ink); }
+
+  /* compile → binary */
+  .compress { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .stage { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; min-height: 280px; position: relative; overflow: hidden; }
+  .chip { position: absolute; font-family: var(--mono); font-size: 11.5px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-2); transition: all 1s cubic-bezier(.65,0,.2,1); }
+  .chip.js { border-style: dashed; text-decoration: line-through; color: var(--ink-3); }
+  .bin { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(.5); opacity: 0; transition: .6s cubic-bezier(.2,.8,.2,1); text-align: center; }
+  .bin.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  .bin .t { width: 120px; height: 120px; border: 2px solid var(--ink); display: grid; place-items: center; font-family: var(--serif); font-size: 44px; background: var(--paper); margin: 0 auto 10px; position: relative; }
+  .bin .t::before { content: "1"; position: absolute; top: 4px; left: 7px; font-family: var(--mono); font-size: 11px; }
+  .bin small { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  .stage-cap { position: absolute; bottom: 14px; left: 18px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+  .for { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .for > div { border-top: 2px solid var(--ink); padding-top: 18px; }
+  .for h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; margin-bottom: 10px; }
+  .for p { color: var(--ink-2); line-height: 1.6; }
+
+  footer { padding: 40px 0; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+  @media (max-width: 860px) {
+    .hero, .s-head, .compress, .for { grid-template-columns: 1fr; }
+    .element { justify-self: start; max-width: 300px; }
+    .trip { grid-template-columns: 1fr; }
+    .wire { height: 90px; }
+    .wire svg { display: none; }
+    .packet { left: 50% !important; }
+    .nav-r a:not(.pill) { display: none; }
+    .props-t .pk { width: auto; display: block; font-size: 26px; padding-bottom: 8px; }
+    .props-t .pn { display: none; }
+    .props-t td { display: block; padding: 6px 0; }
+    .props-t tr { display: block; padding: 18px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><span class="tile-sm">Ir</span>Iridium</a>
+    <div class="nav-r"><a href="#">Docs</a><a href="#">Demo</a><a href="#">Plugins</a><a href="#">GitHub</a>
+      <button class="theme" id="theme">◐ theme</button>
+      <a class="pill" href="#">Get started</a></div>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <div class="kicker"><span>●</span> Admin UI framework for Go · HTMX · MIT licensed</div>
+      <h1>The back-office,<br>written in <em>Go</em>.</h1>
+      <p class="lede">Iridium turns typed Go structs into fast, reactive admin panels. Forms, tables, filters and dashboards — server-rendered, with no frontend build and nothing to deploy but a single binary.</p>
+      <div class="ctas"><a class="btn solid" href="#">Read the docs</a><a class="btn" href="#">Try the live demo</a></div>
+    </div>
+    <div class="element" id="el">
+      <svg class="orbit" viewBox="0 0 420 420" aria-hidden="true">
+        <circle cx="300" cy="140" r="70" /><circle cx="300" cy="140" r="110" />
+        <circle class="e" r="4"><animateMotion dur="7s" repeatCount="indefinite" path="M370,140 a70,70 0 1,1 -140,0 a70,70 0 1,1 140,0" /></circle>
+        <circle class="e" r="4"><animateMotion dur="12s" repeatCount="indefinite" path="M190,140 a110,110 0 1,0 220,0 a110,110 0 1,0 -220,0" /></circle>
+      </svg>
+      <div class="num"><span>77</span><span style="color:var(--ink-3)">alpha</span></div>
+      <div>
+        <div class="sym">Ir</div>
+        <div class="name">Iridium</div>
+        <div class="props">density <b>dense</b> · build <b>go</b><br>runtime js <b>0 lines</b> · artifacts <b>1</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="s-head">
+      <div><div class="s-label">How it feels</div><h2>Reactive UI. <em>Zero</em> JavaScript written.</h2></div>
+      <p>Mark a field <code style="font-family:var(--mono);font-size:14px">.Live()</code> and Iridium wires it up over HTMX. The browser sends the form, your Go code decides what changes, and only that fragment is swapped back in. Click the switch.</p>
+    </div>
+    <div class="trip">
+      <div class="box">
+        <div class="box-h"><span>browser</span><span>/admin/appointments/new</span></div>
+        <div class="box-b">
+          <div class="f-label">Title</div><div class="f-in">Annual check-up</div>
+          <div class="sw-row" id="swRow"><div class="sw" id="sw"></div>Appointment has a time</div>
+          <div class="f-label">Start date</div>
+          <div class="f-in swap" id="swap">Oct 12, 2026<span class="time" id="time"></span></div>
+        </div>
+      </div>
+      <div class="wire">
+        <svg viewBox="0 0 120 300" preserveAspectRatio="none"><path class="path" d="M0,110 L120,110" /><path class="path" d="M120,180 L0,180" /></svg>
+        <div class="packet req" id="pReq">POST · hx</div>
+        <div class="packet res" id="pRes">&lt;div&gt; 1.2kb</div>
+      </div>
+      <div class="box">
+        <div class="box-h"><span>server · appointment_form.go</span><span id="ms">—</span></div>
+        <div class="box-b"><div class="gocode"><span class="k">FormSwitch</span>(<span class="s">"HasTime"</span>).<span class="hl" id="hlLive">Live()</span>,
+<span class="k">FormTime</span>(<span class="s">"StartDate"</span>).
+  <span id="hlFn">HasTimeFn</span>(<span class="k">func</span>(c *Field[Appt]) <span class="k">bool</span> {
+    v, _ := Get[<span class="k">bool</span>](c, <span class="s">"HasTime"</span>)
+    <span class="k">return</span> v
+  }),</div></div>
+      </div>
+    </div>
+    <div class="trip-note" id="note">click the switch ↑ — or watch it loop</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="s-head">
+      <div><div class="s-label">Properties</div><h2>What makes it <em>dense</em>.</h2></div>
+      <p>Iridium is for Go developers and small teams who need serious internal tools — and would rather not stand up, staff and maintain a second frontend stack to get them.</p>
+    </div>
+    <table class="props-t">
+      <tr><td class="pn">01</td><td class="pk">Typed end to end</td><td class="pv">Forms and tables are generic over your structs. Rename a field and <code>go build</code> tells you — not a user.</td></tr>
+      <tr><td class="pn">02</td><td class="pk">Server-driven reactivity</td><td class="pv">HTMX + Alpine under the hood. Conditional fields, live search and filters, all decided in Go.</td></tr>
+      <tr><td class="pn">03</td><td class="pk">Ships as one file</td><td class="pv">Templates and assets are embedded at compile time. No Node, no bundler, no CDN in your deploy.</td></tr>
+      <tr><td class="pn">04</td><td class="pk">Bring your own data</td><td class="pv">GORM, sqlc, an HTTP API or a slice in memory — Iridium only owns the UI layer.</td></tr>
+      <tr><td class="pn">05</td><td class="pk">Yours to reshape</td><td class="pv">Any shadcn theme, overridable components and layouts, and a plugin registry for the rest.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="s-head">
+      <div><div class="s-label">Deploy</div><h2>Everything, <em>compressed</em> into one.</h2></div>
+      <p>No asset pipeline, no node_modules, no separate frontend host. <code style="font-family:var(--mono);font-size:14px">go build</code> and copy the result to a server.</p>
+    </div>
+    <div class="compress">
+      <div class="stage" id="stage"><div class="bin" id="bin"><div class="t">Ir</div><small>./admin · 18 MB · linux/amd64</small></div><div class="stage-cap" id="cap">your project</div></div>
+      <div class="stage" style="padding:28px;font-family:var(--mono);font-size:13px;line-height:2;color:var(--ink-2)">
+        <div><span style="color:var(--iris)">$</span> go build -o admin .</div>
+        <div><span style="color:var(--iris)">$</span> scp admin prod:/srv/</div>
+        <div><span style="color:var(--iris)">$</span> ssh prod /srv/admin</div>
+        <div style="color:var(--ink)">listening on :8080</div>
+        <div style="margin-top:18px;color:var(--ink-3)"># what you didn't need:<br># npm install · vite build · a CDN · a second repo</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="border-bottom:0">
+  <div class="wrap">
+    <div class="s-label">Who it's for</div>
+    <div class="for" style="margin-top:20px">
+      <div><h3>Go backend teams</h3><p>Ship back-office screens in the language you already review, test and deploy.</p></div>
+      <div><h3>Solo founders</h3><p>Ops tooling for your product in an afternoon, not a frontend sprint.</p></div>
+      <div><h3>Platform engineers</h3><p>Internal tools that are boring to run: one binary, no build server.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><footer><span>Iridium · MIT</span><span>goiridium.dev</span></footer></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('theme').onclick = () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+};
+
+// HTMX round trip
+let on = false, busy = false, userTouched = false;
+function fly(el, from, to, ms) {
+  return el.animate([{ left: from, opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .85 }, { left: to, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.6,0,.3,1)' }).finished;
+}
+async function toggle() {
+  if (busy) return; busy = true;
+  on = !on; $('#sw').classList.toggle('on', on);
+  $('#note').textContent = 'hx-post → server re-evaluates HasTimeFn → swaps one fragment';
+  $('#hlLive').style.background = 'var(--iris)'; $('#hlLive').style.color = '#fff';
+  await fly($('#pReq'), '0%', '100%', 650);
+  $('#hlFn').classList.add('hl'); const ms = 6 + (Math.random() * 10 | 0); $('#ms').textContent = ms + 'ms';
+  await sleep(220);
+  await fly($('#pRes'), '100%', '0%', 650);
+  $('#time').textContent = on ? ' · 09:30' : '';
+  $('#swap').classList.add('flash'); setTimeout(() => $('#swap').classList.remove('flash'), 600);
+  $('#hlFn').classList.remove('hl'); $('#hlLive').style.background = ''; $('#hlLive').style.color = '';
+  busy = false;
+}
+$('#swRow').onclick = () => { userTouched = true; toggle(); };
+(async () => { await sleep(1500); while (!userTouched) { await toggle(); await sleep(2200); } })();
+
+// compression
+const FILES = ['main.go','panel.go','users_table.go','appointment_form.go','layout.templ','table.templ','form.templ','tailwind.css','htmx.js','alpine.js','go.mod','icons/'];
+const NOPE = ['node_modules/','vite.config.ts','package.json'];
+const stage = $('#stage');
+const chips = [...FILES.map(f => [f, false]), ...NOPE.map(f => [f, true])].map(([f, js], i) => {
+  const c = document.createElement('div'); c.className = 'chip' + (js ? ' js' : ''); c.textContent = f; stage.appendChild(c);
+  return { c, js, i };
+});
+function spread() {
+  chips.forEach(({ c, i }) => { c.style.left = (6 + (i % 3) * 31) + '%'; c.style.top = (8 + ((i / 3) | 0) * 15) + '%'; c.style.opacity = 1; c.style.transform = 'none'; });
+  $('#bin').classList.remove('show'); $('#cap').textContent = 'your project';
+}
+async function compress() {
+  for (;;) {
+    spread(); await sleep(2000);
+    chips.filter(x => x.js).forEach(({ c }) => { c.style.opacity = 0; c.style.transform = 'translateY(-20px)'; });
+    $('#cap').textContent = 'not needed'; await sleep(900);
+    $('#cap').textContent = 'go build';
+    chips.filter(x => !x.js).forEach(({ c }, j) => setTimeout(() => { c.style.left = '44%'; c.style.top = '44%'; c.style.opacity = 0; c.style.transform = 'scale(.4)'; }, j * 60));
+    await sleep(1300); $('#bin').classList.add('show'); $('#cap').textContent = 'one binary';
+    await sleep(3200);
+  }
+}
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); compress(); } }, { threshold: .4 }).observe(stage);
+spread();
+</script>
+</body>
+</html>

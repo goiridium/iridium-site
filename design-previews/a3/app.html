@@ -1,0 +1,220 @@
+<!doctype html>
+<!--
+  Mock Iridium panel used by the landing page's live demo.
+  Styling is Iridium's own compiled CSS (vendor/ir-theme.css + vendor/iridium.css,
+  v0.1.0-alpha.3+, commit a227f6a) and the markup mirrors the framework's templ
+  output (class names, data attributes, Lucide icons). Only the .mock-* rules below
+  are ours: the fake cursor, entry animations, and Go's plain-text 404.
+  The parent page drives every state change; nothing here talks to a server.
+-->
+<html lang="en" class="dark" data-iridium-animation-mode="full">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Iridium panel</title>
+<link rel="stylesheet" href="vendor/ir-theme.css" />
+<link rel="stylesheet" href="vendor/iridium.css" />
+<style id="mock-theme"></style>
+<style>
+  html, body { height: 100%; }
+  [data-mock-off] { display: none !important; }
+  .mock-404 { position: fixed; inset: 0; z-index: 5; padding: 8px 10px; background: var(--background); color: var(--foreground); font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+  .mock-in { animation: mock-in .42s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes mock-in { from { opacity: 0; transform: translateY(-4px); } }
+  .mock-flash { animation: mock-flash .9s ease-out; }
+  @keyframes mock-flash { 0% { background-color: color-mix(in oklab, var(--primary) 16%, transparent); } }
+  /* focus ring as Iridium's :focus-visible draws it (programmatic focus doesn't always trigger it) */
+  .ir-input[data-mock-focus], .ir-select-trigger[data-mock-focus] { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+  .mock-cursor { position: fixed; left: 0; top: 0; z-index: 1000; width: 18px; height: 18px; pointer-events: none; opacity: 0; transition: transform .6s cubic-bezier(.45, 0, .2, 1), opacity .3s; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
+  .mock-cursor.show { opacity: 1; }
+  .mock-cursor svg { display: block; margin: -2px 0 0 -3px; }
+  .mock-cursor::after { content: ""; position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--primary); opacity: 0; }
+  .mock-cursor.click::after { animation: mock-click .45s ease-out; }
+  @keyframes mock-click { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.7); } }
+  .ir-select-popover.mock-pop { position: fixed; z-index: 60; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="page-loaded">
+
+<div class="mock-404" id="go404">404 page not found</div>
+
+<div data-app id="app" data-nav-style='"left"' hidden>
+  <aside id="sidebar" class="z-55" data-sidebar data-side="left" data-sidebar-state="full">
+    <nav aria-label="Sidebar navigation">
+      <header class="ir-nav-top-header" data-sidebar-header>
+        <a href="#" class="ir-nav-top-link" aria-current="page">
+          <div class="ir-nav-top-icon-box"><i data-icon="Anvil"></i></div>
+          <div class="ir-nav-top-content"><span class="ir-nav-top-title">Iridium</span><span class="ir-nav-top-desc">v0.1.0</span></div>
+        </a>
+      </header>
+      <section data-sidebar-section id="leftSection">
+        <div role="group" class="text-sm"><ul data-sidebar-list id="leftList"></ul></div>
+      </section>
+      <section data-sidebar-section id="topSection" data-mock-off><ul data-topbar-list id="topList"></ul></section>
+      <div data-sidebar-footer id="topFooter" data-mock-off>
+        <footer>
+          <div><button class="ir-btn-ghost p-2" type="button" aria-label="Theme"><span class="ir-theme-switcher-icons"><span class="mock-sun"><i data-icon="Sun"></i></span><span class="mock-moon"><i data-icon="Moon"></i></span></span></button></div>
+        </footer>
+      </div>
+    </nav>
+  </aside>
+
+  <main data-main>
+    <header class="ir-nav-header" id="navHeader">
+      <div class="ir-nav-header-actions">
+        <div class="ir-nav-header-left"><div class="mr-auto size-7 -ml-1.5"><button class="ir-btn-ghost" type="button" aria-label="Sidebar"><i data-icon="PanelLeft"></i></button></div></div>
+        <div class="ir-nav-header-centre"></div>
+        <div class="ir-nav-header-right">
+          <div><button class="ir-btn-ghost p-2" type="button" aria-label="Theme"><span class="ir-theme-switcher-icons"><span class="mock-sun"><i data-icon="Sun"></i></span><span class="mock-moon"><i data-icon="Moon"></i></span></span></button></div>
+          <div class="hidden md:flex"><button class="ir-btn-ghost p-2" type="button" aria-label="Navigation layout"><i data-icon="PanelsLeftBottom"></i></button></div>
+        </div>
+      </div>
+    </header>
+
+    <div id="content" data-content>
+      <!-- empty panel: mounted, no items yet -->
+      <div id="vHome"></div>
+
+      <!-- Users: TablePage("", GetUsersTable()) -->
+      <div id="vUsers" data-mock-off>
+        <div class="ir-panel-page max-w-8xl" data-vertical-padding="">
+          <header class="ir-panel-page-header" data-has-heading="true">
+            <div class="ir-panel-page-header-content"><h1 class="ir-panel-page-title">Users</h1></div>
+            <div class="ir-panel-page-actions"></div>
+          </header>
+          <section class="ir-panel-page-section">
+            <div class="ir-panel-page-content">
+              <div class="ir-table-pinned-filters" id="pinned" data-mock-off>
+                <div class="ir-field-wrapper">
+                  <div class="ir-field-label-row"><label class="ir-field-label" for="filter-Role"><span class="ir-field-label-inner">Role</span></label></div>
+                  <div class="ir-input-wrapper"><input type="text" name="Role" id="filter-Role" class="ir-input" autocomplete="off" /></div>
+                </div>
+              </div>
+              <div class="ir-table-container">
+                <div class="ir-table-topbar">
+                  <div class="ir-table-topbar-filters">
+                    <div class="ir-filter-popover"><button type="button" class="ir-filter-popover-trigger" aria-label="Columns"><i data-icon="Columns3"></i></button></div>
+                  </div>
+                  <div class="ir-table-topbar-actions">
+                    <div class="ir-table-header-actions-slot"></div>
+                    <div class="ir-field-wrapper" id="searchWrap" data-mock-off><div class="ir-field-wrapper-inline">
+                      <div class="ir-input-wrapper">
+                        <div class="ir-input-icon" data-icon-left><i data-icon="Search"></i></div>
+                        <input type="text" name="Search" id="Search" placeholder="Search" data-icon-left data-icon-right class="ir-input" autocomplete="off" />
+                        <button type="button" class="ir-input-clear" data-icon-right data-input-clear id="searchClear" style="display:none"><i data-icon="X"></i></button>
+                      </div>
+                    </div></div>
+                  </div>
+                </div>
+                <table class="ir-table">
+                  <thead class="ir-table-header"><tr id="headRow"><th class="ir-table-spacer-cell"></th></tr></thead>
+                  <tbody id="tbody"></tbody>
+                </table>
+                <div class="ir-table-footer">
+                  <div class="ir-table-footer-info"><span id="total">Total: 5 records</span></div>
+                  <div class="ir-table-footer-center"></div>
+                  <div class="ir-table-footer-right"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Appointments: CreatePage(GetAppointmentForm()) -->
+      <div id="vCreate" data-mock-off>
+        <div class="ir-panel-page max-w-8xl" data-vertical-padding="">
+          <header class="ir-panel-page-header" data-has-heading="true">
+            <div class="ir-panel-page-header-content"><h1 class="ir-panel-page-title">Create Appointment</h1></div>
+            <div class="ir-panel-page-actions"></div>
+          </header>
+          <section class="ir-panel-page-section">
+            <div class="ir-panel-page-content">
+              <form class="ir-form grid-cols-1" id="apptForm" onsubmit="return false">
+                <div class="col-span-1" data-grid-item data-f="title" data-mock-off>
+                  <div class="ir-field-wrapper">
+                    <div class="ir-field-label-row"><label class="ir-field-label" id="Title-label" for="Title"><span class="ir-field-label-inner">Title<span class="ir-required-icon" aria-label="Required"><i data-icon="Asterisk" data-size="12"></i></span></span></label></div>
+                    <div class="ir-input-wrapper"><input type="text" name="Title" id="Title" class="ir-input" autocomplete="off" maxlength="100" required /></div>
+                  </div>
+                  <div class="ir-validation-message" id="titleError" data-mock-off><p id="Title-error" class="ir-validation-message-primary">This field is required</p></div>
+                </div>
+                <div class="col-span-1" data-grid-item data-f="switch" data-mock-off>
+                  <div class="ir-field-wrapper">
+                    <div class="ir-field-label-row"><label class="ir-field-label" id="HasTime-label" for="HasTime"><span class="ir-field-label-inner">Has time</span></label></div>
+                    <input type="checkbox" class="ir-input" id="HasTime" name="HasTime" value="true" role="switch" />
+                    <input type="hidden" name="HasTime" value="false" />
+                  </div>
+                </div>
+                <div class="col-span-1" data-grid-item data-f="starts" data-mock-off>
+                  <div class="ir-field-wrapper">
+                    <div class="ir-field-label-row"><label class="ir-field-label" id="StartsAt-label" for="StartsAt"><span class="ir-field-label-inner">Starts at</span></label></div>
+                    <div class="ir-input-wrapper">
+                      <div class="ir-input-icon" data-icon-left><i data-icon="Calendar"></i></div>
+                      <input id="StartsAt" type="text" data-name="StartsAt" placeholder="Select date..." data-icon-left class="ir-input" autocomplete="off" />
+                    </div>
+                  </div>
+                </div>
+                <div class="col-span-1" data-grid-item data-f="type" data-mock-off>
+                  <div class="ir-field-wrapper">
+                    <div class="ir-field-label-row"><label class="ir-field-label" id="Type-label"><span class="ir-field-label-inner">Type</span></label></div>
+                    <div id="Type-container" class="ir-select">
+                      <input hidden id="Type" name="Type" value="" />
+                      <div class="ir-select-trigger single" id="Type-trigger" role="combobox" aria-labelledby="Type-label" tabindex="0" aria-haspopup="listbox">
+                        <div data-select-content><span data-select-placeholder id="typePlaceholder">Make a selection</span><span data-select-value id="typeValue" data-mock-off></span></div>
+                        <div data-select-actions><i data-icon="ChevronDown"></i></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div data-form-footer class="col-span-1" data-f="footer" data-mock-off>
+                  <div data-form-footer-actions>
+                    <div data-form-footer-action-group></div>
+                    <div data-form-footer-action-group>
+                      <button type="submit" class="ir-btn-primary" id="submitBtn">Submit<i data-icon="LoaderCircle" data-class="ir-form-submit-indicator"></i></button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- searchable select popover (Iridium teleports this to <body>) -->
+<div data-popover data-scrollable role="dialog" class="ir-select-popover border-sidebar-border mock-pop" id="typePopover" data-mock-off>
+  <header><i data-icon="Search"></i><label class="sr-only" for="Type-search">Search</label><input type="text" id="Type-search" placeholder="Search..." role="combobox" autocomplete="off" /></header>
+  <div role="listbox" id="Type-listbox" data-no-results="No results found">
+    <div role="option" aria-selected="false" class="cursor-pointer" data-v="Check-up"><span class="truncate">Check-up</span><span class="flex shrink-0 items-center justify-center"></span></div>
+    <div role="option" aria-selected="false" class="cursor-pointer" data-v="Follow-up"><span class="truncate">Follow-up</span><span class="flex shrink-0 items-center justify-center"></span></div>
+  </div>
+</div>
+
+<div class="mock-cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 2l13 7.5-5.6 1.4L8 16.5z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
+
+<script src="vendor/lucide-icons.js"></script>
+<script>
+  // Render Lucide icons exactly as iridium-icons does (16px, stroke 2, no class by default).
+  window.irIcon = function (name, size, cls) {
+    const s = size || 16;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' + (cls ? ' class="' + cls + '"' : '') + '>' + (window.IR_ICONS[name] || '') + '</svg>';
+  };
+  document.querySelectorAll('i[data-icon]').forEach(function (i) {
+    i.outerHTML = window.irIcon(i.dataset.icon, +i.dataset.size || 16, i.dataset.class);
+  });
+  // Iridium shows the Sun in dark mode and the Moon in light mode (Alpine x-show).
+  function syncThemeIcons() {
+    const dark = document.documentElement.classList.contains('dark');
+    document.querySelectorAll('.mock-sun').forEach(function (e) { e.style.display = dark ? '' : 'none'; });
+    document.querySelectorAll('.mock-moon').forEach(function (e) { e.style.display = dark ? 'none' : ''; });
+  }
+  new MutationObserver(syncThemeIcons).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  syncThemeIcons();
+  window.mockReady = true;
+  if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'iridium-mock-ready' }, '*');
+</script>
+</body>
+</html>
