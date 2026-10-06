@@ -12,7 +12,7 @@
 
   /* ---------------- tiny Go highlighter ---------------- */
   const KW = new Set(['func', 'return', 'if', 'else', 'bool', 'string', 'error', 'map', 'var', 'nil', 'true', 'false', 'range', 'for', 'type']);
-  const TY = new Set(['ServeMux', 'Panel', 'Field', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes']);
+  const TY = new Set(['ServeMux', 'Panel', 'Field', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order']);
   function hl(src) {
     const re = /("[^"]*")|(\/\/.*$)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_"]+)/g;
     let out = '', m;
@@ -44,6 +44,15 @@
     if (REDUCED) { fn(true); return; }
     const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); fn(false); } }, { threshold: .3 });
     io.observe(el);
+  }
+
+  // The mocks' primary colour follows the site accent, applied the way an Iridium theme would be.
+  const MOCK_THEME = { light: ['oklch(0.55 0.21 264)', 'oklch(0.985 0 0)', 'oklch(0.62 0.18 264)'], dark: ['oklch(0.63 0.19 262)', 'oklch(0.985 0 0)', 'oklch(0.63 0.19 262)'] };
+  function paintMock(D) {
+    if (!D) return;
+    D.documentElement.classList.toggle('dark', html.dataset.theme !== 'light');
+    const v = ([p, f, r]) => `--primary:${p};--primary-foreground:${f};--ring:${r};--sidebar-primary:${p};--sidebar-primary-foreground:${f};--sidebar-ring:${r};`;
+    D.getElementById('mock-theme').textContent = `:root{${v(MOCK_THEME.light)}}.dark{${v(MOCK_THEME.dark)}}`;
   }
 
   /* =====================================================================
@@ -117,8 +126,6 @@
       { label: 'Role', val: u => W.irIcon(u.role === 'admin' ? 'UserLock' : 'User') },
     ];
     const NAV = { users: ['Users', 'Users', '/admin/users'], appts: ['Appointments', 'Calendar', '/admin/appointments'], settings: ['Settings', 'Settings', '/admin/settings'] };
-    // The mock's primary colour follows the site accent, applied the way an Iridium theme would be.
-    const MOCK_THEME = { light: ['oklch(0.55 0.21 264)', 'oklch(0.985 0 0)', 'oklch(0.62 0.18 264)'], dark: ['oklch(0.63 0.19 262)', 'oklch(0.985 0 0)', 'oklch(0.63 0.19 262)'] };
 
     function attach() {
       if (D) return true;
@@ -148,12 +155,7 @@
     addEventListener('resize', fit);
     fit();
 
-    function syncMock() {
-      if (!D) return;
-      D.documentElement.classList.toggle('dark', html.dataset.theme !== 'light');
-      const v = ([p, f, r]) => `--primary:${p};--primary-foreground:${f};--ring:${r};--sidebar-primary:${p};--sidebar-primary-foreground:${f};--sidebar-ring:${r};`;
-      D.getElementById('mock-theme').textContent = `:root{${v(MOCK_THEME.light)}}.dark{${v(MOCK_THEME.dark)}}`;
-    }
+    function syncMock() { paintMock(D); }
 
     function mk(id, instant) {
       const wait = ms => new Promise((res, rej) => {
@@ -695,7 +697,214 @@
     });
   })();
 
-  // 04: files → one binary → a server
+  // 04: live tables, one UpdateByFEID call and every open copy refreshes over SSE
+  const Live = (() => {
+    const demo = $('#liveDemo'); if (!demo) return { sync() {} };
+    const codeEl = $('#liveCode'), lines = $('#liveLines');
+    const CODE = [
+      ['func GetOrdersTable() *OrderTable {'],
+      ['    return Table(gormdriver.Get[Order]()).'],
+      ['        FEID("orders").'],
+      ['        Live().', 'live'],
+      ['        Columns('],
+      ['            TextColumn("Customer"),'],
+      ['            BadgeColumn("Status"),'],
+      ['            TextColumn("Total"),'],
+      ['        )'],
+      ['}'],
+      [''],
+      ["// a webhook, a job, another user's save"],
+      ['func markPaid(order *Order) {'],
+      ['    db.Model(order).Update("Status", "paid")'],
+      ['    sse.GlobalBroker.UpdateByFEID("orders")', 'push'],
+      ['}'],
+    ];
+    codeEl.innerHTML = CODE.map(([l, k]) => `<span class="ln"${k ? ` data-k="${k}"` : ''}>${hl(l) || ' '}</span>`).join('');
+    const hot = (k, on) => { const el = $(`[data-k="${k}"]`, codeEl); if (el) el.classList.toggle('won', on); };
+
+    // Iridium's wire format for UpdateByFEID, and the refresh each listening table sends
+    const FRAME = 'data: {"type":"sync-orders","payload":null}';
+    const GET = 'GET /admin/orders/table/row?…&live_refresh=true';
+    const TIP = {
+      paused: 'Live updates paused. Click to resume.',
+      waiting: 'Live updates paused; an update is waiting. Click to resume.',
+    };
+    const START = [
+      { id: 1042, name: 'Ada Lovelace', status: 'pending', total: '$240.00' },
+      { id: 1041, name: 'Grace Hopper', status: 'paid', total: '$1,180.00' },
+      { id: 1040, name: 'Alan Turing', status: 'shipped', total: '$96.50' },
+    ];
+    let rows = [], changed = null;
+
+    const viewers = $$('.browser', demo).map(b => ({ who: b.dataset.who, frame: $('iframe', b), body: $('.browser-body', b), mark: $('.mark', b), st: $('[data-st]', b), D: null, scale: 1, paused: false }));
+    const attach = v => new Promise(res => {
+      const tryIt = () => {
+        try { if (v.frame.contentWindow && v.frame.contentWindow.mockReady) { v.D = v.frame.contentDocument; paintMock(v.D); fit(v); res(); return true; } } catch (e) { /* not ready */ }
+        return false;
+      };
+      if (tryIt()) return;
+      v.frame.addEventListener('load', tryIt);
+      addEventListener('message', e => { if (e.source === v.frame.contentWindow && e.data && e.data.type === 'iridium-mock-ready') tryIt(); });
+    });
+    const ready = Promise.all(viewers.map(attach));
+
+    function fit(v) {
+      if (!v.D) return;
+      const W = v.body.clientWidth - 10;
+      if (W <= 0) return;
+      const vw = Math.max(440, W), s = W / vw;
+      v.frame.style.width = vw + 'px';
+      const h = Math.ceil(v.D.querySelector('.mock-page').getBoundingClientRect().height);
+      Object.assign(v.frame.style, { height: h + 'px', transform: s === 1 ? 'none' : `scale(${s})` });
+      v.body.style.height = Math.round(h * s) + 'px';
+      v.scale = s;
+    }
+    addEventListener('resize', () => viewers.forEach(fit));
+
+    const rowHtml = r => `<tr class="ir-table-row" key="${r.id}" data-row-id="${r.id}" tabindex="-1"><td data-col-key="Customer"><span class="ir-table-cell-content">${esc(r.name)}</span></td><td data-col-key="Status"><span class="ir-badge-primary">${esc(r.status)} </span></td><td data-col-key="Total"><span class="ir-table-cell-content">${esc(r.total)}</span></td><td class="ir-table-spacer-cell"></td></tr>`;
+    // Like Iridium's morph: rows that didn't change stay put, the rest are patched or inserted
+    function render(v) {
+      const body = v.D.getElementById('table-body-orders');
+      rows.forEach((r, i) => {
+        let tr = body.querySelector(`[data-row-id="${r.id}"]`);
+        if (!tr) {
+          body.insertAdjacentHTML('beforeend', rowHtml(r));
+          tr = body.lastElementChild;
+        } else {
+          const badge = tr.querySelector('[data-col-key="Status"] span');
+          if (badge.textContent.trim() !== r.status) badge.textContent = r.status + ' ';
+        }
+        if (body.children[i] !== tr) body.insertBefore(tr, body.children[i]);
+      });
+      Array.from(body.children).slice(rows.length).forEach(tr => tr.remove());
+      v.D.getElementById('total').textContent = `Total: ${rows.length} records`;
+      fit(v);
+    }
+    // our marker beside the frame, pointing at the row that changed (Iridium itself only pulses the dot)
+    function mark(v, id) {
+      const tr = v.D.querySelector(`[data-row-id="${id}"]`); if (!tr) return;
+      const r = tr.getBoundingClientRect();
+      Object.assign(v.mark.style, { top: r.top * v.scale + 'px', height: r.height * v.scale + 'px' });
+      v.mark.classList.remove('on'); void v.mark.offsetWidth; v.mark.classList.add('on');
+      clearTimeout(v.markT); v.markT = setTimeout(() => v.mark.classList.remove('on'), 1800);
+    }
+    function dot(v, { enabled, pending, pulse } = {}) {
+      const b = v.D.getElementById('liveDot');
+      if (enabled !== undefined) {
+        b.dataset.liveEnabled = String(enabled);
+        b.setAttribute('aria-pressed', String(enabled));
+        b.setAttribute('aria-label', enabled ? 'Pause live table updates' : 'Resume live table updates');
+      }
+      if (pending !== undefined) b.dataset.livePending = String(pending);
+      if (pulse) { b.dataset.livePulse = 'false'; void b.offsetWidth; b.dataset.livePulse = 'true'; setTimeout(() => { b.dataset.livePulse = 'false'; }, 900); }
+    }
+    function tip(v, text) {
+      const t = v.D.getElementById('liveTip');
+      t.hidden = !text;
+      if (text) t.firstElementChild.textContent = text;
+    }
+    function state(v, text) { v.st.textContent = text; v.st.classList.toggle('paused', text !== 'live'); }
+    function log(kind, k, html) {
+      lines.insertAdjacentHTML('beforeend', `<li class="${kind}"><span class="k">${esc(k)}</span><span class="v">${html}</span></li>`);
+      while (lines.children.length > 11) lines.firstElementChild.remove();
+    }
+    async function cursorTo(v, el) {
+      const cur = v.D.getElementById('cursor'), r = el.getBoundingClientRect();
+      cur.classList.add('show');
+      cur.style.transform = `translate(${(r.left + r.width / 2).toFixed(1)}px, ${(r.top + r.height * .6).toFixed(1)}px)`;
+      await sleep(700);
+      cur.classList.remove('click'); void cur.offsetWidth; cur.classList.add('click');
+      await sleep(220);
+    }
+    function cursorAway(v) {
+      const cur = v.D.getElementById('cursor');
+      cur.classList.remove('show');
+      cur.style.transform = `translate(${v.D.documentElement.clientWidth * .55}px, ${v.D.documentElement.clientHeight * .9}px)`;
+    }
+
+    function refresh(v) {
+      log('get', v.who, `${esc(GET)} <b>200</b>`);
+      render(v);
+      dot(v, { pulse: true });
+      if (changed) mark(v, changed);
+    }
+    // what happens server side: change the data, then one UpdateByFEID
+    async function broadcast(source, what, mutate) {
+      log('ev', source, esc(what));
+      await sleep(420);
+      mutate();
+      hot('push', true);
+      log('go', 'go', esc('sse.GlobalBroker.UpdateByFEID("orders")'));
+      await sleep(320);
+      viewers.forEach(v => log('sse', '→ ' + v.who, esc(FRAME)));
+      await sleep(260);
+      for (const v of viewers) {
+        if (v.paused) {
+          dot(v, { pending: true });
+          state(v, 'paused · update waiting');
+          tip(v, TIP.waiting);
+          log('note', v.who, 'paused, so the update waits');
+        } else {
+          refresh(v);
+        }
+        await sleep(140);
+      }
+      await sleep(500);
+      hot('push', false);
+    }
+    const setStatus = (id, status) => { rows = rows.map(r => (r.id === id ? { ...r, status } : r)); changed = id; };
+    const addRow = r => { rows = [r, ...rows]; changed = r.id; };
+
+    function reset() {
+      rows = START.map(r => ({ ...r })); changed = null;
+      lines.innerHTML = '';
+      log('idle', 'maya', 'listening for sync-orders');
+      log('idle', 'sam', 'listening for sync-orders');
+      viewers.forEach(v => { v.paused = false; render(v); dot(v, { enabled: true, pending: false }); tip(v, null); state(v, 'live'); cursorAway(v); });
+    }
+    function finalState() {
+      rows = [{ id: 1043, name: 'Linus Torvalds', status: 'pending', total: '$310.00' }, ...START.map(r => ({ ...r }))];
+      setStatus(1042, 'paid'); setStatus(1041, 'shipped'); changed = null;
+      lines.innerHTML = '';
+      log('ev', 'webhook', 'stripe · payment.succeeded · order 1042');
+      log('go', 'go', esc('sse.GlobalBroker.UpdateByFEID("orders")'));
+      viewers.forEach(v => log('sse', '→ ' + v.who, esc(FRAME)));
+      viewers.forEach(v => { log('get', v.who, `${esc(GET)} <b>200</b>`); render(v); });
+    }
+
+    onVisible(demo, async still => {
+      await ready;
+      if (still) { finalState(); return; }
+      const sam = viewers[1];
+      for (;;) {
+        reset();
+        await sleep(1600);
+        await broadcast('webhook', 'stripe · payment.succeeded · order 1042', () => setStatus(1042, 'paid'));
+        await sleep(1700);
+        await broadcast('job', 'orders.import · new order 1043', () => addRow({ id: 1043, name: 'Linus Torvalds', status: 'pending', total: '$310.00' }));
+        await sleep(1900);
+        // sam pauses live updates from the dot
+        await cursorTo(sam, sam.D.getElementById('liveDot'));
+        sam.paused = true; dot(sam, { enabled: false }); tip(sam, TIP.paused); state(sam, 'paused');
+        log('note', 'sam', 'paused live updates');
+        await sleep(1300);
+        await broadcast('maya', 'marks order 1041 shipped', () => setStatus(1041, 'shipped'));
+        await sleep(2300);
+        // and resumes: the waiting update comes in
+        await cursorTo(sam, sam.D.getElementById('liveDot'));
+        sam.paused = false; tip(sam, null); dot(sam, { enabled: true, pending: false }); state(sam, 'live');
+        log('note', 'sam', 'resumed');
+        await sleep(260);
+        refresh(sam);
+        await sleep(500);
+        cursorAway(sam);
+        await sleep(3600);
+      }
+    });
+    return { sync() { viewers.forEach(v => paintMock(v.D)); } };
+  })();
+
+  // 05: files → one binary → a server
   (() => {
     const stage = $('#stage'); if (!stage) return;
     const lines = $$('#term > div'), bin = $('#bin'), led = $('#led'), port = $('#port'), slots = $$('.srv-slot');
@@ -755,6 +964,6 @@
     });
   })();
 
-  document.addEventListener('iridium:theme', () => Forge.syncMock());
+  document.addEventListener('iridium:theme', () => { Forge.syncMock(); Live.sync(); });
   Forge.start();
 })();

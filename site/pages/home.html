@@ -199,9 +199,31 @@
 </section>
 
 <!-- ============ 04 SHIP ============ -->
+<section class="section" id="live" aria-labelledby="live-h">
+  <div class="wrap">
+    <div class="sec-h reveal"><div class="sec-n">04 / Live</div><div><h2 class="h2" id="live-h">Tables that keep themselves current. <span class="mute">One call, from anywhere in your Go.</span></h2><p class="sec-lede">Mark a table <code>Live()</code> and every open copy listens on the panel's event stream. When your code calls <code>UpdateByFEID</code>, from a webhook, a background job or another user's save, each copy fetches its rows again with its own search and filters, and morphs them in place. Column widths hold, scroll and selection survive, and a burst of events becomes one request every 400&nbsp;ms. Anyone can pause it from the dot in the toolbar.</p></div></div>
+    <div class="live reveal">
+      <div class="live-side">
+        <div class="code-card"><div class="cc-h"><span>orders.go</span><span>go</span></div><div class="cc-src live-code" id="liveCode"></div></div>
+        <div class="live-log" id="liveLog" aria-hidden="true"><div class="live-log-h"><span>server-sent events</span><span id="liveClients">2 tables listening</span></div><ol id="liveLines"></ol></div>
+      </div>
+      <div class="live-demo" id="liveDemo" aria-hidden="true">
+        <div class="browser" data-who="maya">
+          <div class="browser-h"><span class="who">maya</span><span class="url">/admin/orders</span><span class="st" data-st>live</span></div>
+          <div class="browser-body"><i class="mark"></i><iframe src="/demo/live" title="Maya's orders table" tabindex="-1" loading="lazy"></iframe></div>
+        </div>
+        <div class="browser" data-who="sam">
+          <div class="browser-h"><span class="who">sam</span><span class="url">/admin/orders</span><span class="st" data-st>live</span></div>
+          <div class="browser-body"><i class="mark"></i><iframe src="/demo/live" title="Sam's orders table" tabindex="-1" loading="lazy"></iframe></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="ship" aria-labelledby="ship-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">04 / Ship</div><h2 class="h2" id="ship-h">From source tree to <span class="hot">one file</span> on a server.</h2></div>
+    <div class="sec-h reveal"><div class="sec-n">05 / Ship</div><h2 class="h2" id="ship-h">From source tree to <span class="hot">one file</span> on a server.</h2></div>
     <div class="ship reveal" id="shipDemo">
       <div class="term" id="term">
         <div><span class="p">$</span> go build -o admin ./cmd/admin</div>
@@ -228,7 +250,7 @@
 <!-- ============ 05 IN THE BOX ============ -->
 <section class="section" id="box" aria-labelledby="box-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">05 / In the box</div><h2 class="h2" id="box-h">The boring parts, <span class="mute">already done.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">06 / In the box</div><h2 class="h2" id="box-h">The boring parts, <span class="mute">already done.</span></h2></div>
     <div class="box reveal">
       <div><div class="bi">validation</div><h3>~40 server-side rules</h3><p>Validated once in Go; errors come back as a 422 and morph into the form.</p></div>
       <div><div class="bi">actions</div><h3>Header, row and bulk actions</h3><p>With confirmations, modal forms and keyboard shortcuts.</p></div>
@@ -245,7 +267,7 @@
 <!-- ============ 06 WHO ============ -->
 <section class="section" id="who" aria-labelledby="who-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">06 / Who it's for</div><h2 class="h2" id="who-h">If you've ever said <span class="mute">“we just need a quick admin…”</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">07 / Who it's for</div><h2 class="h2" id="who-h">If you've ever said <span class="mute">“we just need a quick admin…”</span></h2></div>
     <div class="audience reveal">
       <div class="aud"><div class="q">// backend teams</div><p>You're fluent in Go, <b>not React</b>. You want back-office screens without hiring for a second stack.</p></div>
       <div class="aud"><div class="q">// solo builders</div><p>You're shipping a product and need ops tooling <b>this afternoon</b>, not after a sprint of frontend plumbing.</p></div>
@@ -257,7 +279,7 @@
 <!-- ============ 07 SPONSORS ============ -->
 <section class="section" id="sponsors" aria-labelledby="sponsors-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">07 / Sponsors</div><div><h2 class="h2" id="sponsors-h">Free and MIT licensed. <span class="mute">Sponsors keep it that way.</span></h2><p class="sec-lede">Sponsorships fund development and keep Iridium independent. Your name or logo goes in one of these spots.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">08 / Sponsors</div><div><h2 class="h2" id="sponsors-h">Free and MIT licensed. <span class="mute">Sponsors keep it that way.</span></h2><p class="sec-lede">Sponsorships fund development and keep Iridium independent. Your name or logo goes in one of these spots.</p></div></div>
     <div class="reveal">
       <div class="tier">
         <div class="tier-h"><span>Company sponsors</span><a href="https://github.com/sponsors/asosick">Become a sponsor →</a></div>
@@ -290,7 +312,7 @@
 <!-- ============ FAQ ============ -->
 <section class="section" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">08 / FAQ</div><h2 class="h2" id="faq-h">Questions, <span class="mute">answered.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">09 / FAQ</div><h2 class="h2" id="faq-h">Questions, <span class="mute">answered.</span></h2></div>
     <div class="faq reveal">
       <details>
         <summary>Is Iridium free?</summary>
