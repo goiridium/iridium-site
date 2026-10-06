@@ -335,6 +335,33 @@ html[data-theme="light"] .irk-switch::after { background: var(--bg-2); }
 .ag-row .rv { color: var(--warn); }
 .ag-row .dn { color: var(--ok); }
 
+/* ---- try it: a real Iridium app in a service worker ---- */
+.try { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: stretch; }
+.try-browser { display: flex; flex-direction: column; min-width: 0; }
+.try-browser .st.idle { color: var(--ink-3); }
+.try-browser .st.idle::before { background: var(--ink-3); }
+.try-browser .st.busy { color: var(--warn); }
+.try-browser .st.busy::before { background: var(--warn); animation: blink 1s steps(2) infinite; }
+.try-browser .st.err { color: var(--err); }
+.try-browser .st.err::before { background: var(--err); }
+.try-stage { position: relative; flex: 1; min-height: 480px; background: var(--bg); }
+.try-stage iframe { display: block; width: 100%; height: 560px; border: 0; background: var(--bg); }
+.try-poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: repeating-linear-gradient(0deg, transparent 0 31px, var(--line) 31px 32px), var(--bg); }
+.try-poster p { max-width: 380px; color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
+.try-poster .try-err { color: var(--err); font-family: var(--mono); font-size: 12px; }
+.try-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.try-hints { border: 1px solid var(--line-2); background: var(--bg-2); padding: 16px 18px; }
+.try-hints-h { margin-bottom: 10px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.try-hints ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.try-hints li { position: relative; padding-left: 16px; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+.try-hints li::before { content: "→"; position: absolute; left: 0; color: var(--acc-text); }
+.try-hints b { color: var(--ink); font-weight: 500; }
+.try-log { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.live-log.try-log ol { flex: 1; height: auto; min-height: 180px; }
+.live-log.try-log li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.try-log .ms { color: var(--ink-3); }
+.try-code { margin-top: 24px; }
+
 /* live tables */
 .live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
 .live-side, .live-demo { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -629,7 +656,8 @@ html[data-theme="light"] .irk-switch::after { background: var(--bg-2); }
   .editor { flex: none; min-height: 0; height: 360px; }
 }
 @media (max-width: 1000px) {
-  .ship, .swap, .hx, .live, .ag { grid-template-columns: minmax(0, 1fr); }
+  .ship, .swap, .hx, .live, .ag, .try { grid-template-columns: minmax(0, 1fr); }
+  .try-log ol { max-height: 220px; }
   .term { border-right: 0; border-bottom: 1px solid var(--line); min-height: 0; }
   .more, .box { grid-template-columns: repeat(2, 1fr); }
   .more > div:nth-child(2n) { border-right: 0; }

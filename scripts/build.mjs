@@ -377,6 +377,9 @@ ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/sandbox/rt/iridium.*
+  Cache-Control: public, max-age=31536000, immutable
 `);
 
   if (!quiet) console.log(`✓ built ${3 + plugins.length} pages in ${Date.now() - started}ms → dist/`);

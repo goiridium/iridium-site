@@ -170,10 +170,45 @@
   </div>
 </section>
 
-<!-- ============ 03 SWAP (bootstrap) ============ -->
+<!-- ============ 03 TRY IT (real Iridium, compiled to WebAssembly) ============ -->
+<section class="section" id="try" aria-labelledby="try-h">
+  <div class="wrap">
+    <div class="sec-h reveal"><div class="sec-n">03 / Try it</div><div><h2 class="h2" id="try-h">This one isn't a mock. <span class="mute">It's Iridium, running in your browser.</span></h2><p class="sec-lede">A shipments table with 2,400 rows, infinite scroll, bulk actions, modal forms, a right-click menu and cells you can edit in place. It's a real Iridium app compiled to WebAssembly and served from a service worker, so every click makes the request it would make to your Go server, and nothing leaves this page.</p></div></div>
+    <div class="try reveal">
+      <div class="browser try-browser">
+        <div class="browser-h"><span class="who">shipments</span><span class="url">service worker · /sandbox/shipments</span><span class="st" id="tryState">not started</span></div>
+        <div class="try-stage" id="tryStage">
+          <div class="try-poster" id="tryPoster">
+            <button class="btn primary" type="button" id="tryStart">Start the live table</button>
+            <p>Downloads Iridium compiled to WebAssembly (<span id="trySize">7.4 MB</span>) and runs it in a service worker. No data goes to a server.</p>
+            <p class="try-err" id="tryErr" hidden></p>
+          </div>
+          <iframe id="tryFrame" title="Live Iridium shipments table" hidden></iframe>
+        </div>
+      </div>
+      <div class="try-side">
+        <div class="try-hints">
+          <div class="try-hints-h">Things to try</div>
+          <ul>
+            <li>Scroll to the bottom and more rows load</li>
+            <li>Tick a few rows, or drag across them, then <b>Hold</b> or <b>Change carrier</b></li>
+            <li>Right-click a row for its menu</li>
+            <li>Double-click a row to edit it in a modal</li>
+            <li>Change a carrier straight from its cell</li>
+            <li>Filter by carrier tab, status or priority</li>
+          </ul>
+        </div>
+        <div class="live-log try-log" aria-live="off"><div class="live-log-h"><span>requests Iridium made</span><span id="tryCount">0</span></div><ol id="tryLines"></ol></div>
+      </div>
+    </div>
+    <div class="code-card try-code reveal"><div class="cc-h"><span>shipments/table.go</span><span>abridged</span></div><div class="cc-src" id="tryCode"></div></div>
+  </div>
+</section>
+
+<!-- ============ 04 SWAP (bootstrap) ============ -->
 <section class="section" id="swap" aria-labelledby="swap-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">03 / Swap anything</div><div><h2 class="h2" id="swap-h">Don't like a component? <span class="mute">Replace it everywhere from your bootstrap.</span></h2><p class="sec-lede">Every Iridium view resolves through a registry in its bootstrap. Register your own <code>templ.Component</code> under the same key and it renders everywhere that component appears. The last registration wins, so you never fork the framework.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">04 / Swap anything</div><div><h2 class="h2" id="swap-h">Don't like a component? <span class="mute">Replace it everywhere from your bootstrap.</span></h2><p class="sec-lede">Every Iridium view resolves through a registry in its bootstrap. Register your own <code>templ.Component</code> under the same key and it renders everywhere that component appears. The last registration wins, so you never fork the framework.</p></div></div>
     <div class="swap reveal" id="swapDemo">
       <div>
         <div class="code-card"><div class="cc-h"><span>main.go</span><span>before Serve()</span></div><div class="cc-src" id="swapCode"></div></div>
@@ -208,7 +243,7 @@
 <!-- ============ 03 HTMX ============ -->
 <section class="section" id="htmx" aria-labelledby="htmx-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">04 / Speaks htmx</div><div><h2 class="h2" id="htmx-h">It's htmx underneath. <span class="mute">Every attribute is yours to change.</span></h2><p class="sec-lede">Iridium renders plain <code>hx-*</code> attributes, and fields, columns, rows, filters, actions and pages all take your own. When keys collide, yours win: here a live field switches from a 500&nbsp;ms debounce to firing on blur.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">05 / Speaks htmx</div><div><h2 class="h2" id="htmx-h">It's htmx underneath. <span class="mute">Every attribute is yours to change.</span></h2><p class="sec-lede">Iridium renders plain <code>hx-*</code> attributes, and fields, columns, rows, filters, actions and pages all take your own. When keys collide, yours win: here a live field switches from a 500&nbsp;ms debounce to firing on blur.</p></div></div>
     <div class="hx reveal">
       <div>
         <div class="code-card"><div class="cc-h"><span>appointment_form.go</span><span>go</span></div><div class="cc-src" id="hxCode"></div></div>
@@ -244,7 +279,7 @@
 <!-- ============ 04 SHIP ============ -->
 <section class="section" id="live" aria-labelledby="live-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">05 / Live</div><div><h2 class="h2" id="live-h">Tables that keep themselves current. <span class="mute">One call, from anywhere in your Go.</span></h2><p class="sec-lede">Mark a table <code>Live()</code> and every open copy listens on the panel's event stream. When your code calls <code>UpdateByFEID</code>, from a webhook, a background job or another user's save, each copy fetches its rows again with its own search and filters, and morphs them in place. Column widths hold, scroll and selection survive, and a burst of events becomes one request every 400&nbsp;ms. Anyone can pause it from the dot in the toolbar.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">06 / Live</div><div><h2 class="h2" id="live-h">Tables that keep themselves current. <span class="mute">One call, from anywhere in your Go.</span></h2><p class="sec-lede">Mark a table <code>Live()</code> and every open copy listens on the panel's event stream. When your code calls <code>UpdateByFEID</code>, from a webhook, a background job or another user's save, each copy fetches its rows again with its own search and filters, and morphs them in place. Column widths hold, scroll and selection survive, and a burst of events becomes one request every 400&nbsp;ms. Anyone can pause it from the dot in the toolbar.</p></div></div>
     <div class="live reveal">
       <div class="live-side">
         <div class="code-card"><div class="cc-h"><span>orders.go</span><span>go</span></div><div class="cc-src live-code" id="liveCode"></div></div>
@@ -266,7 +301,7 @@
 
 <section class="section" id="ship" aria-labelledby="ship-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">06 / Ship</div><h2 class="h2" id="ship-h">From source tree to <span class="hot">one file</span> on a server.</h2></div>
+    <div class="sec-h reveal"><div class="sec-n">07 / Ship</div><h2 class="h2" id="ship-h">From source tree to <span class="hot">one file</span> on a server.</h2></div>
     <div class="ship reveal" id="shipDemo">
       <div class="term" id="term">
         <div><span class="p">$</span> go build -o admin ./cmd/admin</div>
@@ -293,7 +328,7 @@
 <!-- ============ 05 IN THE BOX ============ -->
 <section class="section" id="box" aria-labelledby="box-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">07 / In the box</div><h2 class="h2" id="box-h">The boring parts, <span class="mute">already done.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">08 / In the box</div><h2 class="h2" id="box-h">The boring parts, <span class="mute">already done.</span></h2></div>
     <div class="box reveal">
       <div><div class="bi">validation</div><h3>~40 server-side rules</h3><p>Validated once in Go; errors come back as a 422 and morph into the form.</p></div>
       <div><div class="bi">actions</div><h3>Header, row and bulk actions</h3><p>With confirmations, modal forms and keyboard shortcuts.</p></div>
@@ -310,7 +345,7 @@
 <!-- ============ 06 WHO ============ -->
 <section class="section" id="who" aria-labelledby="who-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">08 / Who it's for</div><h2 class="h2" id="who-h">If you've ever said <span class="mute">“we just need a quick admin…”</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">09 / Who it's for</div><h2 class="h2" id="who-h">If you've ever said <span class="mute">“we just need a quick admin…”</span></h2></div>
     <div class="audience reveal">
       <div class="aud"><div class="q">// backend teams</div><p>You're fluent in Go, <b>not React</b>. You want back-office screens without hiring for a second stack.</p></div>
       <div class="aud"><div class="q">// solo builders</div><p>You're shipping a product and need ops tooling <b>this afternoon</b>, not after a sprint of frontend plumbing.</p></div>
@@ -322,7 +357,7 @@
 <!-- ============ 07 SPONSORS ============ -->
 <section class="section" id="sponsors" aria-labelledby="sponsors-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">09 / Sponsors</div><div><h2 class="h2" id="sponsors-h">Free and MIT licensed. <span class="mute">Sponsors keep it that way.</span></h2><p class="sec-lede">Sponsorships fund development and keep Iridium independent. Your name or logo goes in one of these spots.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">10 / Sponsors</div><div><h2 class="h2" id="sponsors-h">Free and MIT licensed. <span class="mute">Sponsors keep it that way.</span></h2><p class="sec-lede">Sponsorships fund development and keep Iridium independent. Your name or logo goes in one of these spots.</p></div></div>
     <div class="reveal">
       <div class="tier">
         <div class="tier-h"><span>Company sponsors</span><a href="https://github.com/sponsors/asosick">Become a sponsor →</a></div>
@@ -355,7 +390,7 @@
 <!-- ============ FAQ ============ -->
 <section class="section" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">10 / FAQ</div><h2 class="h2" id="faq-h">Questions, <span class="mute">answered.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">11 / FAQ</div><h2 class="h2" id="faq-h">Questions, <span class="mute">answered.</span></h2></div>
     <div class="faq reveal">
       <details>
         <summary>Is Iridium free?</summary>

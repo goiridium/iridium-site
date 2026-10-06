@@ -12,7 +12,7 @@
 
   /* ---------------- tiny Go highlighter ---------------- */
   const KW = new Set(['func', 'return', 'if', 'else', 'bool', 'string', 'error', 'map', 'var', 'nil', 'true', 'false', 'range', 'for', 'type']);
-  const TY = new Set(['ServeMux', 'Panel', 'Field', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order']);
+  const TY = new Set(['ServeMux', 'Panel', 'Field', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order', 'ShipmentTable', 'Shipment', 'TableBulkAction', 'TableRowAction']);
   function hl(src) {
     const re = /("[^"]*")|(\/\/.*$)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_"]+)/g;
     let out = '', m;
@@ -637,6 +637,127 @@
     });
   })();
 
+  // 03: try it. A real Iridium app (sandbox/), compiled to WebAssembly and run by
+  // a service worker (public/sandbox/sw.js) that answers /sandbox/* requests.
+  const Try = (() => {
+    const frame = $('#tryFrame'); if (!frame) return { sync() {} };
+    const start = $('#tryStart'), poster = $('#tryPoster'), state = $('#tryState'), err = $('#tryErr');
+    const lines = $('#tryLines'), count = $('#tryCount');
+    const CODE = [
+      'func GetShipmentsTable() *ShipmentTable {',
+      '    return Table(getDriver()).',
+      '        Live().',
+      '        InfiniteScroll().',
+      '        ClickToSelect().',
+      '        DragSelectRows().',
+      '        RightClickContextMenu().',
+      '        DoubleClickModalForm(GetShipmentForm()).',
+      '        Columns(',
+      '            TextColumn("Ref").Searchable().ClickToCopy(),',
+      '            TextColumn("Customer").Searchable().Sortable(),',
+      '            SelectColumn("Carrier").Options(carrierOptions()).',
+      '                UpdateUsing(changeCarrier),',
+      '            BadgeColumn("Status").CustomColorFn(statusColor),',
+      '            // … Route, Priority, Pkgs, Weight, ETA',
+      '        ).',
+      '        Filters(',
+      '            TabFilter("Carrier").Tabs(carrierOptions()).Multiple(),',
+      '            SelectFilter("Status").Options(statusOptions()).Multiple(),',
+      '            SwitchFilter("Urgent").Label("High priority only"),',
+      '        ).',
+      '        BulkActions(',
+      '            BulkAction("Hold").Shortcut("CMD+H").RequiresConfirmation().',
+      '                Callback(func(ctx *TableBulkAction[Shipment]) error {',
+      '                    return setStatus(ctx, ctx.Models, OnHold, "held")',
+      '                }),',
+      '            BulkAction("Reassign").Label("Change carrier").',
+      '                ModalForm(GetReassignForm()),',
+      '            BulkAction("Delete").Destructive().RequiresConfirmation(),',
+      '        )',
+      '}',
+    ];
+    $('#tryCode').innerHTML = CODE.map(l => `<span class="ln">${hl(l)}</span>`).join('');
+
+    const setState = (text, cls) => { state.textContent = text; state.className = 'st ' + (cls || ''); };
+    setState('not started', 'idle');
+    fetch('/sandbox/rt/manifest.json').then(r => r.json()).then(m => { if (m.size) $('#trySize').textContent = (m.size / 1048576).toFixed(1) + ' MB'; }).catch(() => {});
+
+    let n = 0, worker = null, timer = null;
+    function log(r) {
+      const path = r.path.replace(/^\/sandbox/, '').replace(/([?&])(_iridium_state|feid)=[^&]*/g, '$1$2=…');
+      const li = document.createElement('li');
+      li.className = r.stream ? 'sse' : r.method === 'GET' ? 'get' : 'ev';
+      li.innerHTML = `<span class="k">${r.method}</span><span class="v" title="${esc(path)}">${esc(path)}</span><span class="ms">${r.stream ? 'stream' : r.status + ' · ' + r.ms + 'ms'}</span>`;
+      lines.append(li);
+      while (lines.children.length > 40) lines.firstChild.remove();
+      count.textContent = ++n;
+    }
+    // Iridium keeps its light/dark choice in localStorage "theme"; follow the site's.
+    const theme = () => (html.dataset.theme === 'light' ? 'light' : 'dark');
+    function sync() {
+      try { localStorage.setItem('theme', theme()); } catch (e) { /* private mode */ }
+      try {
+        const dm = frame.contentWindow?.Alpine?.store('darkMode');
+        if (dm && dm.on !== (theme() === 'dark')) dm.toggle();
+      } catch (e) { /* not loaded yet */ }
+    }
+    // Size the frame to the panel page, so the table sits at the height Iridium gives it.
+    let ro = null;
+    function fit() {
+      const D = frame.contentDocument, content = D && D.getElementById('content');
+      if (!content) return;
+      const apply = () => { frame.style.height = Math.max(480, Math.ceil(content.getBoundingClientRect().bottom) + 4) + 'px'; };
+      ro?.disconnect();
+      ro = new ResizeObserver(apply);
+      ro.observe(content.firstElementChild || content);
+      apply();
+    }
+    function activated(w) {
+      return new Promise(res => {
+        if (w.state === 'activated') return res(w);
+        w.addEventListener('statechange', () => { if (w.state === 'activated') res(w); });
+      });
+    }
+    async function boot() {
+      if (!('serviceWorker' in navigator)) throw new Error('This browser has no service workers, which the demo needs.');
+      navigator.serviceWorker.addEventListener('message', e => { if (e.data?.type === 'iridium-request') log(e.data); });
+      navigator.serviceWorker.startMessages();
+      const reg = await navigator.serviceWorker.register('/sandbox/sw.js', { scope: '/sandbox/' });
+      const pending = reg.installing ?? reg.waiting;
+      worker = pending ? await activated(pending) : reg.active;
+      await new Promise((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error('Iridium took too long to start.')), 90000);
+        const on = e => {
+          if (e.data?.type !== 'iridium-ready' && e.data?.type !== 'iridium-error') return;
+          clearTimeout(t);
+          navigator.serviceWorker.removeEventListener('message', on);
+          e.data.type === 'iridium-error' ? reject(new Error(e.data.message)) : resolve();
+        };
+        navigator.serviceWorker.addEventListener('message', on);
+        worker.postMessage('boot');
+      });
+      // the browser stops an idle worker after ~30s, which would restart Iridium
+      timer = setInterval(() => { if (document.visibilityState === 'visible') worker?.postMessage('ping'); }, 20000);
+    }
+    start.addEventListener('click', async () => {
+      start.disabled = true; err.hidden = true;
+      start.textContent = 'Starting Iridium…'; setState('downloading', 'busy');
+      try {
+        await boot();
+        sync();
+        setState('loading page', 'busy');
+        frame.addEventListener('load', () => { sync(); fit(); setState('running in your browser'); }, { once: true });
+        frame.src = '/sandbox/shipments';
+        frame.hidden = false; poster.hidden = true;
+      } catch (e) {
+        clearInterval(timer);
+        start.disabled = false; start.textContent = 'Try again';
+        err.textContent = e.message; err.hidden = false; setState('failed', 'err');
+      }
+    });
+    return { sync };
+  })();
+
   // 03: htmx attributes, default debounce vs blur
   (() => {
     const hxCode = $('#hxCode'); if (!hxCode) return;
@@ -964,6 +1085,6 @@
     });
   })();
 
-  document.addEventListener('iridium:theme', () => { Forge.syncMock(); Live.sync(); });
+  document.addEventListener('iridium:theme', () => { Forge.syncMock(); Live.sync(); Try.sync(); });
   Forge.start();
 })();
