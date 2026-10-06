@@ -161,7 +161,7 @@ function footer() {
       <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discord}">Discord</a><a href="${SITE.sponsor}">Sponsor</a></div>
     </div>
   </div>
-  <div class="wrap foot-base"><span>© ${new Date().getUTCFullYear()} <a href="https://sosick.ca">August Sosick</a> · Iridium is MIT licensed</span><span>goiridium.dev</span></div>
+  <div class="wrap foot-base"><span>© ${new Date().getUTCFullYear()} <a href="https://sosick.ca">August Sosick</a> · Iridium is MIT licensed</span><span>Built in Toronto <span role="img" aria-label="Canada">🇨🇦</span> · goiridium.dev</span></div>
 </footer>`;
 }
 
