@@ -361,6 +361,16 @@ html[data-theme="light"] .irk-switch::after { background: var(--bg-2); }
 .live-log.try-log li { grid-template-columns: 40px minmax(0, 1fr) auto; }
 .try-log .ms { color: var(--ink-3); }
 .try-code { margin-top: 24px; }
+.try-code summary { cursor: pointer; list-style: none; height: 44px; transition: color .2s; }
+.try-code summary::-webkit-details-marker { display: none; }
+.try-code:not([open]) summary { border-bottom: 0; }
+.try-code summary:hover, .try-code summary:focus-visible { color: var(--ed-ink); }
+.try-code-tag { margin-left: 8px; color: var(--ed-gutter); }
+.try-code-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--ed-acc); }
+.try-code-toggle::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.try-code[open] .try-code-toggle::after { transform: translateY(2px) rotate(-135deg); }
+.try-code .hide, .try-code[open] .show { display: none; }
+.try-code[open] .hide { display: inline; }
 
 /* live tables */
 .live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
