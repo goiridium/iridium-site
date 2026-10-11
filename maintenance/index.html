@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Iridium — Down for maintenance</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root { --bg: #0b0c0e; --line: #24272d; --ink: #eceef1; --ink-2: #a3a8b1; --acc: #3466ff; }
+    @media (prefers-color-scheme: light) {
+      :root { --bg: #f4f4f1; --line: #dfdfd8; --ink: #121316; --ink-2: #4f535b; --acc: #2f5ef0; }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center; padding: 16px;
+      background: var(--bg); color: var(--ink);
+      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 440px; text-align: center; }
+    .mark { width: 56px; height: 56px; margin: 0 auto 24px; }
+    h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: -.01em; }
+    p { margin: 0; color: var(--ink-2); }
+    .bar { width: 40px; height: 3px; margin: 24px auto 0; border-radius: 2px; background: var(--acc); }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><clipPath id="r"><rect width="64" height="64" rx="12"/></clipPath></defs>
+      <g clip-path="url(#r)"><rect width="64" height="64" fill="#121418"/><rect y="54" width="64" height="10" fill="#3466ff"/></g>
+      <rect x="1" y="1" width="62" height="62" rx="11" fill="none" stroke="#343841" stroke-width="2"/>
+      <text x="32" y="40" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="28" font-weight="700" fill="#eceef1">Ir</text>
+    </svg>
+    <h1>Down for maintenance</h1>
+    <p>Iridium is being worked on and will be back soon.</p>
+    <div class="bar"></div>
+  </main>
+</body>
+</html>
