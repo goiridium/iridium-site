@@ -27,6 +27,12 @@ func newHandler() http.Handler {
 	// form rendered before a restart must still verify after it.
 	cfg.AppKey = "aXJpZGl1bS1zaXRlLXNhbmRib3gtbm90LWEtc2VjcmV0"
 	cfg.AppEncryptionKey = "aXJpZGl1bS1zaXRlLXNhbmRib3gtbm90LXNlY3JldCE="
+	// Production settings (AppEnv unset) make every cookie Secure, but these
+	// cookies never reach the browser: the bridge keeps them in a Go cookie
+	// jar, which withholds Secure cookies from http:// URLs such as the local
+	// dev server's. Secure buys nothing there, so leave it off.
+	insecure := false
+	cfg.CookieSecure = &insecure
 
 	// The site's cobalt accent, added the way an app adds its own theme.
 	asset.Register(asset.CSSURL("site-theme", "/sandbox/rt/theme.css"))
