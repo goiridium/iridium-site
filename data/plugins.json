@@ -20,5 +20,17 @@
     "supportedVersions": [1],
     "previewImage": "iridium-logger.png",
     "previewImageDark": "iridium-logger-dark.png"
+  },
+  {
+    "id": "iridium-widget-gallery",
+    "name": "Iridium Widget Gallery",
+    "authorId": "iridium",
+    "description": "Ready-made dashboard widgets: KPI tiles, meters, gauges, status boards, heatmaps, activity feeds and more.",
+    "githubRepo": "goiridium/iridium-widget-gallery",
+    "tags": ["widgets", "dashboard", "dark-mode"],
+    "createdAt": "2026-11-05",
+    "supportedVersions": [1],
+    "previewImage": "widget-gallery-overview-light.png",
+    "previewImageDark": "widget-gallery-overview-dark.png"
   }
 ]

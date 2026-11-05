@@ -54,7 +54,9 @@ async function fetchReadme(repo: string, branches: string[]): Promise<{ text: st
     for (const branch of branches) {
         for (const name of ['README.md', 'readme.md', 'Readme.md']) {
             try {
-                const response = await fetchWithRetry(`https://raw.githubusercontent.com/${repo}/${branch}/${name}`);
+                // the token also lets us read READMEs of private repos
+                const headers: Record<string, string> = GITHUB_TOKEN ? { 'Authorization': `Bearer ${GITHUB_TOKEN}` } : {};
+                const response = await fetchWithRetry(`https://raw.githubusercontent.com/${repo}/${branch}/${name}`, { headers });
                 if (response.ok) return { text: await response.text(), branch };
             } catch {
                 // try the next candidate

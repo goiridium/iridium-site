@@ -18,7 +18,7 @@
     "previewImageDark": null,
     "stars": 1,
     "license": "MIT",
-    "pushedAt": "2026-09-11T18:40:22Z",
+    "pushedAt": "2026-10-16T17:54:47Z",
     "readmeUrl": "/generated/plugins/readmes/august-iridium-layout-manager.html"
   },
   {
@@ -39,7 +39,29 @@
     "previewImageDark": "/generated/plugins/previews/iridium-logger-dark.png",
     "stars": 0,
     "license": "MIT",
-    "pushedAt": "2026-09-10T17:30:27Z",
+    "pushedAt": "2026-10-28T14:33:41Z",
     "readmeUrl": "/generated/plugins/readmes/august-iridium-logger.html"
+  },
+  {
+    "id": "iridium-widget-gallery",
+    "name": "Iridium Widget Gallery",
+    "authorId": "iridium",
+    "description": "Ready-made dashboard widgets: KPI tiles, meters, gauges, status boards, heatmaps, activity feeds and more.",
+    "githubRepo": "goiridium/iridium-widget-gallery",
+    "tags": [
+      "widgets",
+      "dashboard",
+      "dark-mode"
+    ],
+    "createdAt": "2026-11-05",
+    "supportedVersions": [
+      1
+    ],
+    "previewImage": "/generated/plugins/previews/widget-gallery-overview-light.png",
+    "previewImageDark": "/generated/plugins/previews/widget-gallery-overview-dark.png",
+    "stars": 0,
+    "license": "MIT",
+    "pushedAt": "2026-11-05T17:58:41Z",
+    "readmeUrl": "/generated/plugins/readmes/iridium-iridium-widget-gallery.html"
   }
 ]
