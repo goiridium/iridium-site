@@ -47,7 +47,7 @@
   }
 
   // The mocks' primary colour follows the site accent, applied the way an Iridium theme would be.
-  const MOCK_THEME = { light: ['oklch(0.55 0.21 264)', 'oklch(0.985 0 0)', 'oklch(0.62 0.18 264)'], dark: ['oklch(0.63 0.19 262)', 'oklch(0.985 0 0)', 'oklch(0.63 0.19 262)'] };
+  const MOCK_THEME = { light: ['oklch(0.54 0.1 222)', 'oklch(0.985 0 0)', 'oklch(0.62 0.1 222)'], dark: ['oklch(0.69 0.13 222)', 'oklch(0.2 0.03 222)', 'oklch(0.69 0.13 222)'] };
   function paintMock(D) {
     if (!D) return;
     D.documentElement.classList.toggle('dark', html.dataset.theme !== 'light');

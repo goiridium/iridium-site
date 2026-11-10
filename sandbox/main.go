@@ -34,7 +34,7 @@ func newHandler() http.Handler {
 	insecure := false
 	cfg.CookieSecure = &insecure
 
-	// The site's cobalt accent, added the way an app adds its own theme.
+	// The site's accent, added the way an app adds its own theme.
 	asset.Register(asset.CSSURL("site-theme", "/sandbox/rt/theme.css"))
 
 	mux := http.NewServeMux()

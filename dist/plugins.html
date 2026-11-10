@@ -6,7 +6,7 @@
 <title>Plugins — Iridium</title>
 <meta name="description" content="Community plugins for Iridium, the Go admin panel framework: fields, pages, widgets and drivers you can go get.">
 <link rel="canonical" href="https://goiridium.dev/plugins">
-<meta name="theme-color" content="#0b0c0e">
+<meta name="theme-color" content="#eceef1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -22,11 +22,11 @@
 <meta name="twitter:title" content="Plugins — Iridium">
 <meta name="twitter:description" content="Community plugins for Iridium, the Go admin panel framework: fields, pages, widgets and drivers you can go get.">
 <meta name="twitter:image" content="https://goiridium.dev/og-image.png">
-<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('ir-theme')}catch(e){}d.setAttribute('data-theme',t==='light'?'light':'dark');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('js')})();</script>
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('ir-theme')}catch(e){}d.setAttribute('data-theme',t==='dark'?'dark':'light');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('js')})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Inter+Tight:wght@400;500;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="/assets/site.f2d9e49e1e.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
+<link rel="stylesheet" href="/assets/site.b66fa60284.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +34,7 @@
   <div class="wrap">
     <nav class="site" aria-label="Main">
       <a class="logo" href="/" aria-label="Iridium home"><span class="logo-mark" aria-hidden="true">Ir</span><span>Iridium</span></a>
-      <div class="nav-links"><a href="https://docs.goiridium.dev">Docs</a><a href="https://demo.goiridium.dev/admin/login">Demo</a><a href="/plugins" aria-current="page">Plugins</a><a href="/#sponsors">Sponsors</a><a href="https://github.com/goiridium/iridium">GitHub</a></div>
+      <div class="nav-links"><a href="https://docs.goiridium.dev">Docs</a><a href="https://demo.goiridium.dev/admin/login">Demo</a><a href="/plugins" aria-current="page">Plugins</a><a href="/#sponsors">Sponsors</a><a href="https://github.com/iridiumgo/iridium">GitHub</a></div>
       <div class="nav-r">
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light and dark theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ic"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
         <a class="nav-cta" href="https://docs.goiridium.dev">Get started</a>
@@ -42,13 +42,13 @@
       </div>
     </nav>
   </div>
-  <div class="mobile-menu" id="mobile-menu"><a href="https://docs.goiridium.dev">Docs</a><a href="https://demo.goiridium.dev/admin/login">Demo</a><a href="/plugins" aria-current="page">Plugins</a><a href="/#sponsors">Sponsors</a><a href="https://github.com/goiridium/iridium">GitHub</a><a class="btn primary" href="https://docs.goiridium.dev">Get started →</a></div>
+  <div class="mobile-menu" id="mobile-menu"><a href="https://docs.goiridium.dev">Docs</a><a href="https://demo.goiridium.dev/admin/login">Demo</a><a href="/plugins" aria-current="page">Plugins</a><a href="/#sponsors">Sponsors</a><a href="https://github.com/iridiumgo/iridium">GitHub</a><a class="btn primary" href="https://docs.goiridium.dev">Get started →</a></div>
 </header>
 <main id="main">
 <header class="page-hero">
   <div class="grid-bg"></div>
   <div class="wrap">
-    <div class="eyebrow"><span class="dot"></span>Plugin directory <span class="sep">/</span> 2 plugins</div>
+    <div class="eyebrow"><span class="dot"></span>Plugin directory <span class="sep">/</span> 3 plugins</div>
     <h1 class="page-title">Plugins</h1>
     <p class="lede">Fields, pages, widgets and drivers built for Iridium. Plugins are plain Go modules: <b>go get one and drop it into your panel.</b></p>
     <div class="ctas"><a class="btn primary" href="https://docs.goiridium.dev/v1/plugins/">Write a plugin →</a><a class="btn" href="https://discord.gg/WpCQ3EVRwg">Share yours on Discord</a></div>
@@ -59,8 +59,8 @@
     <label class="p-search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ic"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">Search plugins</span><input id="q" type="search" placeholder="Search plugins  ( / )" autocomplete="off" spellcheck="false"></label>
     <label><span class="sr-only">Iridium version</span><select class="p-select" id="ver"><option value="all">All versions</option><option value="1">Iridium v1</option></select></label>
   </div>
-  <div class="tagbar" data-enhance hidden><span class="lbl">Tags</span><button type="button" class="tag-btn" data-tag="dark-mode" aria-pressed="false">dark-mode<span class="n">2</span></button><button type="button" class="tag-btn" data-tag="component" aria-pressed="false">component<span class="n">1</span></button><button type="button" class="tag-btn" data-tag="dashboard" aria-pressed="false">dashboard<span class="n">1</span></button><button type="button" class="tag-btn" data-tag="widgets" aria-pressed="false">widgets<span class="n">1</span></button><button type="button" class="clear-btn" id="clear" hidden>clear filters</button></div>
-  <p class="result-n" id="result-n" aria-live="polite">2 plugins</p>
+  <div class="tagbar" data-enhance hidden><span class="lbl">Tags</span><button type="button" class="tag-btn" data-tag="dark-mode" aria-pressed="false">dark-mode<span class="n">3</span></button><button type="button" class="tag-btn" data-tag="dashboard" aria-pressed="false">dashboard<span class="n">2</span></button><button type="button" class="tag-btn" data-tag="widgets" aria-pressed="false">widgets<span class="n">2</span></button><button type="button" class="tag-btn" data-tag="component" aria-pressed="false">component<span class="n">1</span></button><button type="button" class="clear-btn" id="clear" hidden>clear filters</button></div>
+  <p class="result-n" id="result-n" aria-live="polite">3 plugins</p>
   <div class="pgrid" id="pgrid">
 <article class="pcard" data-search="iridium layout manager allow users to customize their dashboard layouts. august sosick august widgets dashboard dark-mode" data-tags="widgets,dashboard,dark-mode" data-versions="1">
   <div class="pv"><div class="pv-fallback" aria-hidden="true"><div class="tile"><span class="z">01</span><span class="sym">La</span><span class="nm">iridium-layout-manager</span></div></div></div>
@@ -69,7 +69,7 @@
     <div class="by"><img src="/generated/avatars/august.png" alt="" width="20" height="20" loading="lazy">August Sosick</div>
     <p class="d">Allow users to customize their dashboard layouts.</p>
     <div class="chips-sm"><span class="chip-sm">widgets</span><span class="chip-sm">dashboard</span><span class="chip-sm">dark-mode</span></div>
-    <div class="pmeta"><span class="v">Iridium v1</span><span>★ 1</span><span>MIT</span><span>updated Sep 11, 2026</span></div>
+    <div class="pmeta"><span class="v">Iridium v1</span><span>★ 1</span><span>MIT</span><span>updated Oct 16, 2026</span></div>
   </div>
 </article>
 <article class="pcard" data-search="iridium logger custom logging component with better visuals and live streaming august sosick august component dark-mode" data-tags="component,dark-mode" data-versions="1">
@@ -79,7 +79,17 @@
     <div class="by"><img src="/generated/avatars/august.png" alt="" width="20" height="20" loading="lazy">August Sosick</div>
     <p class="d">Custom logging component with better visuals and live streaming</p>
     <div class="chips-sm"><span class="chip-sm">component</span><span class="chip-sm">dark-mode</span></div>
-    <div class="pmeta"><span class="v">Iridium v1</span><span>★ 0</span><span>MIT</span><span>updated Sep 10, 2026</span></div>
+    <div class="pmeta"><span class="v">Iridium v1</span><span>★ 0</span><span>MIT</span><span>updated Oct 28, 2026</span></div>
+  </div>
+</article>
+<article class="pcard" data-search="iridium widget gallery ready-made dashboard widgets: kpi tiles, meters, gauges, status boards, heatmaps, activity feeds and more. iridium iridium widgets dashboard dark-mode" data-tags="widgets,dashboard,dark-mode" data-versions="1">
+  <div class="pv"><img class="only-light" src="/generated/plugins/previews/widget-gallery-overview-light.png" alt="" loading="lazy"><img class="only-dark" src="/generated/plugins/previews/widget-gallery-overview-dark.png" alt="" loading="lazy"></div>
+  <div class="pb">
+    <h2><a href="/plugins/iridium/iridium-widget-gallery">Iridium Widget Gallery</a></h2>
+    <div class="by"><img src="/generated/avatars/iridium.png" alt="" width="20" height="20" loading="lazy">Iridium</div>
+    <p class="d">Ready-made dashboard widgets: KPI tiles, meters, gauges, status boards, heatmaps, activity feeds and more.</p>
+    <div class="chips-sm"><span class="chip-sm">widgets</span><span class="chip-sm">dashboard</span><span class="chip-sm">dark-mode</span></div>
+    <div class="pmeta"><span class="v">Iridium v1</span><span>★ 0</span><span>MIT</span><span>updated Nov 5, 2026</span></div>
   </div>
 </article>
   </div>
@@ -99,12 +109,12 @@
     </div>
     <div class="foot-cols">
       <div><h2>Product</h2><a href="https://docs.goiridium.dev">Docs</a><a href="https://demo.goiridium.dev/admin/login">Live demo</a><a href="/plugins">Plugins</a></div>
-      <div><h2>Community</h2><a href="https://github.com/goiridium/iridium">GitHub</a><a href="https://discord.gg/WpCQ3EVRwg">Discord</a><a href="https://github.com/sponsors/asosick">Sponsor</a></div>
+      <div><h2>Community</h2><a href="https://github.com/iridiumgo/iridium">GitHub</a><a href="https://discord.gg/WpCQ3EVRwg">Discord</a><a href="https://github.com/sponsors/asosick">Sponsor</a></div>
     </div>
   </div>
   <div class="wrap foot-base"><span>© 2026 <a href="https://sosick.ca">August Sosick</a> · Iridium is MIT licensed</span><span>Built in Toronto <span role="img" aria-label="Canada">🇨🇦</span> · goiridium.dev</span></div>
 </footer>
-<script src="/assets/site.653c7addc9.js" defer></script>
+<script src="/assets/site.7949a72062.js" defer></script>
 <script src="/assets/plugins.c374c20ec9.js" defer></script>
 </body>
 </html>
