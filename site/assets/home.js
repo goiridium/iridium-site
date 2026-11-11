@@ -1085,6 +1085,76 @@
     });
   })();
 
+  /* =====================================================================
+     IDEAS — the "What you can build" cards turn over to show another idea.
+     The six in the HTML join the deck once flipped away, so no idea shows twice at once.
+     ===================================================================== */
+  (() => {
+    const grid = $('#ideas');
+    if (!grid) return;
+    const MORE = [
+      ['ops', 'Runbooks as forms', 'Each step of an on-call procedure becomes an action with typed inputs, permission checks and a log of who ran it.'],
+      ['ml', 'Dataset labelling', 'Review, tag and correct model outputs in a live table. A lighter Label Studio you deploy as one binary.'],
+      ['debug', 'A debug panel inside your program', 'Mount a panel in a game server or long-running worker and browse its live state while it runs.'],
+      ['appliances', 'Setup pages for devices', 'Routers, NAS boxes, 3D printers and radio gear. Cross-compile for ARM and ship the UI inside the firmware.'],
+      ['retail', 'Kiosks and point of sale', 'A touchscreen till or check-in kiosk on a cheap mini PC, running offline from a local SQLite file.'],
+      ['schema', 'Point it at a database', 'Read a Postgres or SQLite schema and generate the resources. Typed Go builders keep the output easy to review.'],
+      ['self-hosting', 'A back office inside Caddy', 'Build a panel into Caddy with <code>xcaddy</code>, and your web server ships with its own admin.'],
+      ['private', 'An admin only your tailnet can see', 'Join your Tailscale network with <code>tsnet</code> and the panel never touches the public internet.'],
+      ['multiplayer', 'Shared live boards', 'Form state lives on the server, so a whole team can watch one incident board change as people edit it.'],
+      ['portable', 'An internal tool in one file', 'Hand someone a WebAssembly build that opens in their browser. No hosting and nothing to install.'],
+      ['games', 'Game server admin', 'Kick players, edit inventories and watch live stats for a game server written in Go.'],
+      ['homelab', 'A homelab control room', 'Containers, backups and DNS records in one panel, served from the box under your desk.'],
+      ['science', 'Lab instrument control', 'Stream readings over SSE and set run parameters with validated forms from any laptop in the lab.'],
+      ['kubernetes', 'A UI for your operator', 'Your operator is already Go. Give its custom resources tables, forms and actions in the same binary.'],
+      ['support', 'A support desk for your app', 'Look up users, refund orders and resend emails, with every action gated by policy and logged.'],
+      ['iot', 'A device fleet dashboard', 'Devices check in, a live table shows who is online, and a bulk action pushes config to a hundred at once.'],
+      ['finance', 'Reconciliation screens', 'Match bank lines to invoices with inline edits and bulk actions, on data that never leaves your server.'],
+      ['publishing', 'A CMS for a static site', 'Edit content in Iridium, then let a Go build step publish it as plain HTML.'],
+      ['education', 'Classroom tools', 'Grades and attendance in a laptop app a teacher can run without an IT department.'],
+      ['config', 'Feature flags and settings', 'Toggle flags and edit limits, with every open copy updated over SSE the moment someone saves.'],
+    ].map(([k, h, p]) => ({ k, h, p }));
+
+    const cards = $$('.idea', grid).map(el => {
+      const front = $('.face', el), back = $('.face.back', el);
+      return { el, front, back, idea: { k: $('.bi', front).textContent, h: $('h3', front).textContent, p: $('p', front).innerHTML }, at: 0 };
+    });
+    const deck = MORE.slice();
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+
+    // Fill the face that's turned away, then turn the card. Idea text is the static copy above.
+    function flip(card) {
+      const next = deck.shift();
+      deck.push(card.idea);
+      card.idea = next;
+      const turned = card.el.classList.contains('flipped');
+      const hidden = turned ? card.front : card.back, shown = turned ? card.back : card.front;
+      hidden.innerHTML = `<div class="bi">${esc(next.k)}</div><h3>${esc(next.h)}</h3><p>${next.p}</p>`;
+      hidden.removeAttribute('aria-hidden');
+      shown.setAttribute('aria-hidden', 'true');
+      card.el.classList.toggle('flipped', !turned);
+      card.at = Date.now();
+    }
+
+    cards.forEach(card => $('.idea-flip', card.el).addEventListener('click', () => flip(card)));
+    if (REDUCED) return; // nothing turns by itself; a click still swaps the idea
+
+    let inView = false, paused = false, last = null;
+    new IntersectionObserver(es => { inView = es[0].isIntersecting; }, { threshold: .25 }).observe(grid);
+    grid.addEventListener('mouseenter', () => { paused = true; });
+    grid.addEventListener('mouseleave', () => { paused = false; });
+    grid.addEventListener('focusin', () => { paused = true; });
+    grid.addEventListener('focusout', () => { paused = false; });
+    setInterval(() => {
+      if (!inView || paused || document.hidden) return;
+      const now = Date.now();
+      const pick = cards.filter(c => c !== last && now - c.at > 5000);
+      if (!pick.length) return;
+      last = pick[Math.floor(Math.random() * pick.length)];
+      flip(last);
+    }, 2600);
+  })();
+
   document.addEventListener('iridium:theme', () => { Forge.syncMock(); Live.sync(); Try.sync(); });
   Forge.start();
 })();

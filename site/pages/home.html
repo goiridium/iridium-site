@@ -363,39 +363,33 @@
 <section class="section" id="build" aria-labelledby="build-h">
   <div class="wrap">
     <div class="sec-h reveal"><div class="sec-n">09 / What you can build</div><div><h2 class="h2" id="build-h">More than admin panels. <span class="mute">Go has never had a UI for these.</span></h2><p class="sec-lede">With one binary, no JavaScript build and server-rendered pages, Iridium fits places a React app doesn't.</p></div></div>
-    <div class="ideas reveal">
-      <div class="idea">
-        <div class="bi">cli</div>
-        <h3>A GUI for your CLI</h3>
-        <p>Turn a command's flags or config struct into forms. <code>mytool --ui</code> opens a local panel from the same binary.</p>
-      </div>
-      <div class="idea">
-        <div class="bi">local-first</div>
-        <h3>Open a SQLite file in your browser</h3>
-        <p>Browse and edit it with tables and forms, all in WebAssembly. Nothing leaves your machine.</p>
-      </div>
-      <div class="idea">
-        <div class="bi">ai agents</div>
-        <h3>An approval queue for agents</h3>
-        <p>Risky tool calls like refunds, deploys or emails arrive as live rows over SSE. Approve or reject each one, with an audit trail.</p>
-      </div>
-      <div class="idea">
-        <div class="bi">hardware</div>
-        <h3>Control screens for machines</h3>
-        <p>Live readings and setpoint forms on a Raspberry Pi next to the machine. One ARM binary with nothing else to install.</p>
-      </div>
-      <div class="idea">
-        <div class="bi">drivers</div>
-        <h3>An admin for anything with a driver</h3>
-        <p>Kubernetes resources, S3 buckets, Stripe objects or a folder of YAML. Implement <code>IDriver[T]</code> and you have tables and forms.</p>
-      </div>
-      <div class="idea">
-        <div class="bi">offline</div>
-        <h3>Field data collection</h3>
-        <p>Inspections, surveys and site audits on a phone or tablet. They keep working without a signal and sync later.</p>
-      </div>
+    <div class="ideas reveal" id="ideas">
+      <article class="idea">
+        <div class="idea-in"><div class="face"><div class="bi">cli</div><h3>A GUI for your CLI</h3><p>Turn a command's flags or config struct into forms. <code>mytool --ui</code> opens a local panel from the same binary.</p></div><div class="face back" aria-hidden="true"></div></div>
+        <button class="idea-flip" type="button" aria-label="Show another idea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
+      </article>
+      <article class="idea">
+        <div class="idea-in"><div class="face"><div class="bi">local-first</div><h3>Open a SQLite file in your browser</h3><p>Browse and edit it with tables and forms, all in WebAssembly. Nothing leaves your machine.</p></div><div class="face back" aria-hidden="true"></div></div>
+        <button class="idea-flip" type="button" aria-label="Show another idea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
+      </article>
+      <article class="idea">
+        <div class="idea-in"><div class="face"><div class="bi">ai agents</div><h3>An approval queue for agents</h3><p>Risky tool calls like refunds, deploys or emails arrive as live rows over SSE. Approve or reject each one, with an audit trail.</p></div><div class="face back" aria-hidden="true"></div></div>
+        <button class="idea-flip" type="button" aria-label="Show another idea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
+      </article>
+      <article class="idea">
+        <div class="idea-in"><div class="face"><div class="bi">hardware</div><h3>Control screens for machines</h3><p>Live readings and setpoint forms on a Raspberry Pi next to the machine. One ARM binary with nothing else to install.</p></div><div class="face back" aria-hidden="true"></div></div>
+        <button class="idea-flip" type="button" aria-label="Show another idea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
+      </article>
+      <article class="idea">
+        <div class="idea-in"><div class="face"><div class="bi">drivers</div><h3>An admin for anything with a driver</h3><p>Kubernetes resources, S3 buckets, Stripe objects or a folder of YAML. Implement <code>IDriver[T]</code> and you have tables and forms.</p></div><div class="face back" aria-hidden="true"></div></div>
+        <button class="idea-flip" type="button" aria-label="Show another idea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
+      </article>
+      <article class="idea">
+        <div class="idea-in"><div class="face"><div class="bi">offline</div><h3>Field data collection</h3><p>Inspections, surveys and site audits on a phone or tablet. They keep working without a signal and sync later.</p></div><div class="face back" aria-hidden="true"></div></div>
+        <button class="idea-flip" type="button" aria-label="Show another idea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
+      </article>
     </div>
-    <p class="ideas-foot reveal">Building one of these? <a href="/plugins">Share it as a plugin →</a></p>
+    <p class="ideas-foot reveal">Click a card to flip it, or wait and they turn over by themselves. Building one of these? <a href="/plugins">Share it as a plugin →</a></p>
   </div>
 </section>
 

@@ -455,7 +455,21 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
 .targets, .ideas { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--raise); }
 .targets { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .ideas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tg, .idea { background: var(--bg-2); padding: 22px; }
+.tg { background: var(--bg-2); padding: 22px; }
+/* idea cards: two faces stacked in one grid cell, so the card is as tall as the taller face; home.js fills the hidden face and turns the card */
+.idea { position: relative; background: var(--bg-2); perspective: 1100px; }
+.idea-in { display: grid; height: 100%; transform-style: preserve-3d; transition: transform .75s var(--ease); }
+.idea.flipped .idea-in { transform: rotateY(180deg); }
+.idea .face { grid-area: 1 / 1; padding: 22px 46px 22px 22px; background: var(--bg-2); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.idea .face.back { transform: rotateY(180deg); }
+.idea-flip { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: flex-end; padding: 18px; background: none; border: 0; color: var(--ink-3); cursor: pointer; border-radius: 0; }
+.idea-flip .ic { transition: transform .5s var(--ease), color .2s; }
+.idea:hover .idea-flip, .idea-flip:focus-visible { color: var(--acc-text); }
+.idea:hover .idea-flip .ic { transform: rotate(90deg); }
+.idea-flip:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .idea-in { transition: none; }
+}
 .tg-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
 .tg-k { font-family: var(--mono); font-size: 12px; color: var(--acc-text); }
 .tg-st { font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line-2); color: var(--ink-3); white-space: nowrap; }
