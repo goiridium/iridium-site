@@ -13,6 +13,6 @@ await fs.mkdir(OUT, { recursive: true });
 await fs.writeFile(path.join(OUT, 'index.html'), page);
 await fs.writeFile(path.join(OUT, '404.html'), page);
 await fs.copyFile(path.join(ROOT, 'public/favicon.svg'), path.join(OUT, 'favicon.svg'));
-await fs.writeFile(path.join(OUT, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-await fs.writeFile(path.join(OUT, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-cache\n');
+await fs.writeFile(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+await fs.writeFile(path.join(OUT, '_headers'), '/*\n  Cache-Control: no-cache\n');
 console.log('Built maintenance page to dist/');
