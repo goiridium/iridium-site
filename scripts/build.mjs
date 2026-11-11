@@ -377,7 +377,7 @@ export async function build({ quiet = false } = {}) {
 ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
 </urlset>
 `);
-  await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /demo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+  await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
   // canonical URLs have no trailing slash
   await write('_redirects', `/plugins/ /plugins 301\n/ideas/ /ideas 301\n/plugins/:author/:id/ /plugins/:author/:id 301\n`);
   await write('_headers', `/*
