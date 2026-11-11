@@ -1,6 +1,7 @@
 // Static site builder for goiridium.dev. No framework: pages are plain HTML assembled here.
 //
 //   site/pages/home.html      home page body
+//   site/pages/ideas.html     /ideas body
 //   site/assets/*             css/js, fingerprinted into dist/assets/
 //   public/*                  copied as-is (sponsor logos, demo panel, scraped plugin images)
 //   data/generated/*.json     plugin + author data written by `npm run fetch`
@@ -128,6 +129,7 @@ function nav(active) {
     { label: 'Docs', href: SITE.docs },
     { label: 'Demo', href: SITE.demo },
     { label: 'Plugins', href: '/plugins', key: 'plugins' },
+    { label: 'Ideas', href: '/ideas', key: 'ideas' },
     { label: 'Sponsors', href: '/#sponsors' },
     { label: 'GitHub', href: SITE.github },
   ];
@@ -157,7 +159,7 @@ function footer() {
       <p>Admin panels, forged in Go.<br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
     </div>
     <div class="foot-cols">
-      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a></div>
+      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a><a href="/ideas">Ideas</a></div>
       <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discord}">Discord</a><a href="${SITE.sponsor}">Sponsor</a></div>
     </div>
   </div>
@@ -351,6 +353,14 @@ export async function build({ quiet = false } = {}) {
     urlPath: '/plugins', active: 'plugins',
   }, directory(plugins), assets, ['plugins.js']));
 
+  const pluginCta = `<a class="btn primary" href="${SITE.pluginGuide}">Write a plugin →</a><a class="btn" href="${SITE.discord}">Share yours on Discord</a>`;
+  const ideasBody = (await fs.readFile(path.join(ROOT, 'site/pages/ideas.html'), 'utf8')).replaceAll('{{plugin-cta}}', pluginCta);
+  await write('ideas.html', layout({
+    title: 'Ideas — Iridium',
+    description: 'Things you could build with Iridium beyond admin panels: CLI GUIs, offline apps, machine control screens, agent approval queues and more, all in Go.',
+    urlPath: '/ideas', active: 'ideas',
+  }, ideasBody, assets));
+
   for (const [i, p] of plugins.entries()) {
     await write(`plugins/${p.authorId}/${p.id}.html`, layout({
       title: `${p.name} — Iridium plugins`,
@@ -361,7 +371,7 @@ export async function build({ quiet = false } = {}) {
 
   await write('404.html', layout({ title: 'Page not found — Iridium', description: SITE.description, urlPath: '/404', noindex: true }, notFound(), assets));
 
-  const urls = ['/', '/plugins', ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
+  const urls = ['/', '/plugins', '/ideas', ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
   await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
@@ -369,7 +379,7 @@ ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
 `);
   await write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /demo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
   // canonical URLs have no trailing slash
-  await write('_redirects', `/plugins/ /plugins 301\n/plugins/:author/:id/ /plugins/:author/:id 301\n`);
+  await write('_redirects', `/plugins/ /plugins 301\n/ideas/ /ideas 301\n/plugins/:author/:id/ /plugins/:author/:id 301\n`);
   await write('_headers', `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -382,8 +392,8 @@ ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
   Cache-Control: public, max-age=31536000, immutable
 `);
 
-  if (!quiet) console.log(`✓ built ${3 + plugins.length} pages in ${Date.now() - started}ms → dist/`);
-  return { pages: 3 + plugins.length };
+  if (!quiet) console.log(`✓ built ${4 + plugins.length} pages in ${Date.now() - started}ms → dist/`);
+  return { pages: 4 + plugins.length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

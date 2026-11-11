@@ -17,6 +17,7 @@ Requires Node 22.6+ (the scraper is TypeScript run with Node's built-in type str
 
 ```
 site/pages/home.html     home page content
+site/pages/ideas.html    /ideas: things to build with Iridium
 site/assets/             site.css, site.js (every page), home.js (demos), plugins.js (directory filters)
 public/                  copied into dist/ as-is
   demo/                  mock Iridium panel used by the hero demo, styled with Iridium's real CSS
