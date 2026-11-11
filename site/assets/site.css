@@ -451,6 +451,25 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
 .box h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 6px; }
 .box p { color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
 
+/* runs anywhere + what you can build: 1px gaps over a line-coloured background draw the cell borders at any column count */
+.targets, .ideas { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--raise); }
+.targets { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ideas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tg, .idea { background: var(--bg-2); padding: 22px; }
+.tg-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.tg-k { font-family: var(--mono); font-size: 12px; color: var(--acc-text); }
+.tg-st { font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line-2); color: var(--ink-3); white-space: nowrap; }
+.tg-st.ok { color: var(--ok); border-color: currentColor; }
+.tg h3, .idea h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 6px; }
+.tg p, .idea p { color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
+.tg p a { color: var(--acc-text); }
+.idea .bi { font-size: 12.5px; font-weight: 600; color: var(--acc-text); margin-bottom: 10px; }
+.ideas-foot { margin-top: 18px; color: var(--ink-2); font-size: 14px; }
+.ideas-foot a { color: var(--acc-text); }
+@media (max-width: 1180px) { .targets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .targets, .ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .targets, .ideas { grid-template-columns: minmax(0, 1fr); } }
+
 .audience { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line-2); }
 .aud { padding: 28px; border-right: 1px solid var(--line); }
 .aud:last-child { border-right: 0; }

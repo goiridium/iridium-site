@@ -325,10 +325,84 @@
   </div>
 </section>
 
+<!-- ============ RUNS ANYWHERE ============ -->
+<section class="section" id="anywhere" aria-labelledby="anywhere-h">
+  <div class="wrap">
+    <div class="sec-h reveal"><div class="sec-n">08 / Runs anywhere</div><div><h2 class="h2" id="anywhere-h">One <code>http.Handler</code>. <span class="mute">Wherever Go runs.</span></h2><p class="sec-lede">An Iridium app is a standard Go handler with its templates, CSS and JS embedded. Anything that can serve HTTP to a web view can run it: a server, a desktop window, a phone, a browser tab or an edge runtime. You write the panel once.</p></div></div>
+    <div class="targets reveal">
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">server</span><span class="tg-st ok">Ready</span></div>
+        <h3>Your server</h3>
+        <p>One binary on Linux, macOS or Windows, or mounted inside a Go service you already run.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">browser</span><span class="tg-st ok">Live on this page</span></div>
+        <h3>The browser</h3>
+        <p>Compiled to WebAssembly and served from a service worker. The <a href="#try">demo above</a> runs that way, with no server behind it.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">desktop</span><span class="tg-st">In progress</span></div>
+        <h3>Desktop apps</h3>
+        <p>A native window through Wails, with the panel inside. You get a desktop app without writing a frontend.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">mobile</span><span class="tg-st">Experimental</span></div>
+        <h3>iOS and Android</h3>
+        <p>Go compiled with gomobile and shown in a native web view. Your back office goes in your pocket and works offline.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">edge</span><span class="tg-st">Experimental</span></div>
+        <h3>Edge runtimes</h3>
+        <p>The same WebAssembly build on edge platforms that run Wasm, close to your users with no server to manage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT YOU CAN BUILD ============ -->
+<section class="section" id="build" aria-labelledby="build-h">
+  <div class="wrap">
+    <div class="sec-h reveal"><div class="sec-n">09 / What you can build</div><div><h2 class="h2" id="build-h">More than admin panels. <span class="mute">Go has never had a UI for these.</span></h2><p class="sec-lede">With one binary, no JavaScript build and server-rendered pages, Iridium fits places a React app doesn't.</p></div></div>
+    <div class="ideas reveal">
+      <div class="idea">
+        <div class="bi">cli</div>
+        <h3>A GUI for your CLI</h3>
+        <p>Turn a command's flags or config struct into forms. <code>mytool --ui</code> opens a local panel from the same binary.</p>
+      </div>
+      <div class="idea">
+        <div class="bi">local-first</div>
+        <h3>Open a SQLite file in your browser</h3>
+        <p>Browse and edit it with tables and forms, all in WebAssembly. Nothing leaves your machine.</p>
+      </div>
+      <div class="idea">
+        <div class="bi">ai agents</div>
+        <h3>An approval queue for agents</h3>
+        <p>Risky tool calls like refunds, deploys or emails arrive as live rows over SSE. Approve or reject each one, with an audit trail.</p>
+      </div>
+      <div class="idea">
+        <div class="bi">hardware</div>
+        <h3>Control screens for machines</h3>
+        <p>Live readings and setpoint forms on a Raspberry Pi next to the machine. One ARM binary with nothing else to install.</p>
+      </div>
+      <div class="idea">
+        <div class="bi">drivers</div>
+        <h3>An admin for anything with a driver</h3>
+        <p>Kubernetes resources, S3 buckets, Stripe objects or a folder of YAML. Implement <code>IDriver[T]</code> and you have tables and forms.</p>
+      </div>
+      <div class="idea">
+        <div class="bi">offline</div>
+        <h3>Field data collection</h3>
+        <p>Inspections, surveys and site audits on a phone or tablet. They keep working without a signal and sync later.</p>
+      </div>
+    </div>
+    <p class="ideas-foot reveal">Building one of these? <a href="/plugins">Share it as a plugin →</a></p>
+  </div>
+</section>
+
 <!-- ============ 05 IN THE BOX ============ -->
 <section class="section" id="box" aria-labelledby="box-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">08 / In the box</div><h2 class="h2" id="box-h">The boring parts, <span class="mute">already done.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">10 / In the box</div><h2 class="h2" id="box-h">The boring parts, <span class="mute">already done.</span></h2></div>
     <div class="box reveal">
       <div><div class="bi">validation</div><h3>~40 server-side rules</h3><p>Validated once in Go; errors come back as a 422 and morph into the form.</p></div>
       <div><div class="bi">actions</div><h3>Header, row and bulk actions</h3><p>With confirmations, modal forms and keyboard shortcuts.</p></div>
@@ -345,7 +419,7 @@
 <!-- ============ 06 WHO ============ -->
 <section class="section" id="who" aria-labelledby="who-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">09 / Who it's for</div><h2 class="h2" id="who-h">If you've ever said <span class="mute">“we just need a quick admin…”</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">11 / Who it's for</div><h2 class="h2" id="who-h">If you've ever said <span class="mute">“we just need a quick admin…”</span></h2></div>
     <div class="audience reveal">
       <div class="aud"><div class="q">// backend teams</div><p>You're fluent in Go, <b>not React</b>. You want back-office screens without hiring for a second stack.</p></div>
       <div class="aud"><div class="q">// solo builders</div><p>You're shipping a product and need ops tooling <b>this afternoon</b>, not after a sprint of frontend plumbing.</p></div>
@@ -357,7 +431,7 @@
 <!-- ============ 07 SPONSORS ============ -->
 <section class="section" id="sponsors" aria-labelledby="sponsors-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">10 / Sponsors</div><div><h2 class="h2" id="sponsors-h">Free and MIT licensed. <span class="mute">Sponsors keep it that way.</span></h2><p class="sec-lede">Sponsorships fund development and keep Iridium independent. Your name or logo goes in one of these spots.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">12 / Sponsors</div><div><h2 class="h2" id="sponsors-h">Free and MIT licensed. <span class="mute">Sponsors keep it that way.</span></h2><p class="sec-lede">Sponsorships fund development and keep Iridium independent. Your name or logo goes in one of these spots.</p></div></div>
     <div class="reveal">
       <div class="tier">
         <div class="tier-h"><span>Company sponsors</span><a href="https://github.com/sponsors/asosick">Become a sponsor →</a></div>
@@ -390,7 +464,7 @@
 <!-- ============ FAQ ============ -->
 <section class="section" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">11 / FAQ</div><h2 class="h2" id="faq-h">Questions, <span class="mute">answered.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">13 / FAQ</div><h2 class="h2" id="faq-h">Questions, <span class="mute">answered.</span></h2></div>
     <div class="faq reveal">
       <details>
         <summary>Is Iridium free?</summary>
