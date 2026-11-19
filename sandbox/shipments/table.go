@@ -7,21 +7,21 @@ import (
 
 	"github.com/iridiumgo/iridium-icons/icon"
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/collections"
-	"github.com/iridiumgo/iridium/core/context"
-	"github.com/iridiumgo/iridium/core/context/ctxDriver"
-	"github.com/iridiumgo/iridium/core/context/ctxTable"
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/driver/slicedriver"
-	"github.com/iridiumgo/iridium/core/notification"
-	"github.com/iridiumgo/iridium/core/table/config"
-	"github.com/iridiumgo/iridium/network/sse"
+	"github.com/goiridium/iridium/core/collections"
+	"github.com/goiridium/iridium/core/context/ctxBase"
+	"github.com/goiridium/iridium/core/context/ctxDriver"
+	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/driver/slicedriver"
+	"github.com/goiridium/iridium/core/notification"
+	"github.com/goiridium/iridium/core/table/config"
+	"github.com/goiridium/iridium/network/sse"
 )
 
 const FEID = "shipments"
 
 func getDriver() driver.IDriver[Shipment] {
-	return slicedriver.NewSliceDriver(&data, &mu).
+	return slicedriver.New(&data, &mu).
 		WithFilter("Carrier", func(s *Shipment, f driver.Filter) bool {
 			return slices.Contains(f.GetAll(), s.Carrier)
 		}).
@@ -45,13 +45,13 @@ func getDriver() driver.IDriver[Shipment] {
 
 func GetShipmentsTable() *ShipmentTable {
 	return Table(getDriver()).
-		FEID(FEID).
+		ID(FEID).
 		Title("Shipments").
 		TitleIcon(icons.Truck).
 		TitleDescription("2,400 rows, in memory").
 		Live().
 		InfiniteScroll().
-		PerPage([]uint{25, 50, 100}).
+		PerPage(25, 50, 100).
 		InfiniteScrollingBottomBar().
 		ClickToSelect().
 		DragSelectRows().
@@ -275,7 +275,7 @@ func statusOptions() []collections.Pair[string, string] {
 	return out
 }
 
-func setStatus(ctx context.CustomContext, rows []Shipment, status, verb string) error {
+func setStatus(ctx ctxBase.CustomContext, rows []Shipment, status, verb string) error {
 	for _, r := range rows {
 		if err := updateByID(r.ID, func(s *Shipment) { s.Status = status }); err != nil {
 			return err
@@ -286,7 +286,7 @@ func setStatus(ctx context.CustomContext, rows []Shipment, status, verb string) 
 	return nil
 }
 
-func remove(ctx context.CustomContext, rows []Shipment) error {
+func remove(ctx ctxBase.CustomContext, rows []Shipment) error {
 	ids := map[string]bool{}
 	for _, r := range rows {
 		ids[r.ID] = true

@@ -39,7 +39,7 @@ fs.writeFileSync(path.join(RT, name), gz);
 // wasm_exec.js has to come from the toolchain that compiled the module
 fs.copyFileSync(path.join(go(['env', 'GOROOT']).trim(), 'lib/wasm/wasm_exec.js'), path.join(RT, 'wasm_exec.js'));
 
-const [irDir, irVersion] = go(['list', '-m', '-f', '{{.Dir}}\n{{.Version}}', 'github.com/iridiumgo/iridium']).trim().split('\n');
+const [irDir, irVersion] = go(['list', '-m', '-f', '{{.Dir}}\n{{.Version}}', 'github.com/goiridium/iridium']).trim().split('\n');
 fs.rmSync(ASSETS, { recursive: true, force: true });
 fs.cpSync(path.join(irDir, 'static/assets'), ASSETS, {
   recursive: true,

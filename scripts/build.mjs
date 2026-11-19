@@ -22,11 +22,11 @@ export const SITE = {
   description: 'Iridium is an htmx-powered admin panel framework for Go. Build typed, reactive back-offices in Go and ship them as a single binary.',
   docs: 'https://docs.goiridium.dev',
   demo: 'https://demo.goiridium.dev/admin/login',
-  github: 'https://github.com/iridiumgo/iridium',
+  github: 'https://github.com/goiridium/iridium',
   discord: 'https://discord.gg/WpCQ3EVRwg',
   sponsor: 'https://github.com/sponsors/asosick',
   pluginGuide: 'https://docs.goiridium.dev/v1/plugins/',
-  install: 'go get github.com/iridiumgo/iridium',
+  install: 'go get github.com/goiridium/iridium',
   email: 'mail@goiridium.dev',
 };
 

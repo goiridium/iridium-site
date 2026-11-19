@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -group=resource -type=Shipment
+//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=Shipment
 package shipments
 
 import (

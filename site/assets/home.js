@@ -71,7 +71,7 @@
 
     const PANEL = [
       ['func AdminPanel(mux *http.ServeMux) *panel.Panel {'],
-      ['    return panel.NewPanel(mux).'],
+      ['    return panel.New(mux).'],
       ['        ID("admin").'],
       ['        Path("admin").', 'mount'],
       ['        PanelItems('],
@@ -85,7 +85,7 @@
     ];
     const TABLE = [
       ['func GetUsersTable() *UserTable {'],
-      ['    return Table(gormdriver.Get[User]()).'],
+      ['    return Table(gormdriver.New[User]()).'],
       ['        Columns('],
       ['            TextColumn("ID").Sortable(),', 'c0'],
       ['            TextColumn("Name").Searchable(),', 'c1'],
@@ -99,12 +99,12 @@
     ];
     const FORM = [
       ['func GetAppointmentForm() *AppointmentForm {'],
-      ['    return Form(gormdriver.Get[Appointment]()).Schema(', 'form'],
+      ['    return Form(gormdriver.New[Appointment]()).Schema(', 'form'],
       ['        FormInput("Title").Required(),', 'title'],
       ['        FormSwitch("HasTime").Label("Has time").Live(),', 'switch'],
       ['        FormTime("StartsAt").Label("Starts at").'],
       ['            VisibleFn(func(ctx FieldContext) bool {'],
-      ['                v, _ := Get[bool](ctx, "HasTime")'],
+      ['                v, _ := ctx.GetAs[bool]("HasTime")'],
       ['                return v'],
       ['            }),'],
       ['        FormSelect("Type").Searchable().', 'type'],
@@ -764,8 +764,8 @@
     const codeEl = $('#liveCode'), lines = $('#liveLines');
     const CODE = [
       ['func GetOrdersTable() *OrderTable {'],
-      ['    return Table(gormdriver.Get[Order]()).'],
-      ['        FEID("orders").'],
+      ['    return Table(gormdriver.New[Order]()).'],
+      ['        ID("orders").'],
       ['        Live().', 'live'],
       ['        Columns('],
       ['            TextColumn("Customer"),'],

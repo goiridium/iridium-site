@@ -8,20 +8,20 @@ import (
 	"net/http"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	iridiumconfig "github.com/iridiumgo/iridium/config"
-	"github.com/iridiumgo/iridium/core/asset"
-	"github.com/iridiumgo/iridium/core/enum"
-	"github.com/iridiumgo/iridium/core/iridium"
-	"github.com/iridiumgo/iridium/core/panel"
-	"github.com/iridiumgo/iridium/network/middleware"
+	iridiumconfig "github.com/goiridium/iridium/config"
+	"github.com/goiridium/iridium/core/asset"
+	"github.com/goiridium/iridium/core/enum"
+	"github.com/goiridium/iridium/core/iridium"
+	"github.com/goiridium/iridium/core/panel"
+	"github.com/goiridium/iridium/network/middleware"
 
 	"github.com/goiridium/iridium-site/sandbox/shipments"
 )
 
 func newHandler() http.Handler {
-	cfg := iridiumconfig.NewIridiumConfig()
+	cfg := iridiumconfig.New()
 	cfg.AppName = "Iridium"
-	cfg.InternalLogLevel = "error"
+	cfg.InternalLogLevel = iridiumconfig.LogLevelError
 	// Everything runs in the visitor's browser, so these keys guard nothing.
 	// They're fixed because the browser restarts idle service workers, and a
 	// form rendered before a restart must still verify after it.
@@ -38,14 +38,14 @@ func newHandler() http.Handler {
 	asset.Register(asset.CSSURL("site-theme", "/sandbox/rt/theme.css"))
 
 	mux := http.NewServeMux()
-	iridium.NewIridiumApp(cfg).
-		RegisterPanels(panel.NewPanel(mux).
+	iridium.NewApp(cfg).
+		RegisterPanels(panel.New(mux).
 			ID("sandbox").
 			Path("sandbox").
 			PanelItems(
 				shipments.PanelTablePage("shipments", shipments.GetShipmentsTable()).
-					NavigationLabel("Shipments").
-					NavigationIcon(icons.Truck).
+					NavLabel("Shipments").
+					NavIcon(icons.Truck).
 					Title("").
 					Description("").
 					NoVerticalPadding().

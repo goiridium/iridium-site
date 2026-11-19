@@ -6,9 +6,9 @@ import (
 	"strings"
 
 	"github.com/iridiumgo/iridium-icons/icon/icons"
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/formstate"
-	"github.com/iridiumgo/iridium/core/notification"
+	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/formstate"
+	"github.com/goiridium/iridium/core/notification"
 )
 
 // baseForm is the schema the edit and create modals share.
@@ -115,7 +115,7 @@ func GetReassignForm() *ShipmentForm {
 				ReadOnly().
 				NoImplicitRules().
 				OptionsFn(func(ctx *ctxForm.Field[Shipment]) []Pair {
-					ids, _ := Get[[]string](ctx, "IDs")
+					ids, _ := ctx.GetAs[[]string]("IDs")
 					return refOptions(ids)
 				}),
 		).

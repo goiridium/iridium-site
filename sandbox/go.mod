@@ -3,7 +3,7 @@ module github.com/goiridium/iridium-site/sandbox
 go 1.27.2
 
 require (
-	github.com/iridiumgo/iridium v0.1.0-alpha.23
+	github.com/goiridium/iridium v0.2.0-alpha.1
 	github.com/iridiumgo/iridium-icons v1.0.9
 )
 
