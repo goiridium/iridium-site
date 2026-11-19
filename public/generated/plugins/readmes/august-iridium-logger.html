@@ -27,7 +27,7 @@
 <p>The browser bundle is framework-light. It does not require React, an iframe, a separate application, or a CDN dependency.</p>
 <h2 id="heading-installation">Installation</h2>
 <pre><code class="hljs language-sh">go get github.com/asosick/iridium-logger</code></pre>
-<p>This version targets Iridium <code>v0.1.0-alpha.4</code> and HTMX 4.</p>
+<p>This version targets Iridium <code>v0.2.0-alpha.1</code> and HTMX 4.</p>
 <p>The compiled JavaScript and CSS are embedded in the Go package. Applications using the plugin do not need to run npm. npm is only required when developing the plugin&#39;s frontend assets.</p>
 <h2 id="heading-basic-usage">Basic usage</h2>
 <p>Create a handler with server-owned log sources, add the field to an Iridium form, and register the stream route on the page&#39;s scoped mux:</p>
@@ -42,7 +42,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>, err
 }
 
-definition := form.NewForm[LogPage](<span class="hljs-literal">nil</span>).
+definition := form.New[LogPage](<span class="hljs-literal">nil</span>).
 	HideFooter().
 	Schema(
 		iridiumlogs.New[LogPage](<span class="hljs-string">&quot;ApplicationLogs&quot;</span>, <span class="hljs-string">&quot;/admin/system/logs/stream&quot;</span>).
@@ -56,7 +56,7 @@ definition := form.NewForm[LogPage](<span class="hljs-literal">nil</span>).
 			Height(<span class="hljs-string">&quot;40rem&quot;</span>),
 	)
 
-page := panel.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quot;</span>, <span class="hljs-string">&quot;/system/logs&quot;</span>, definition).
+page := pages.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quot;</span>, <span class="hljs-string">&quot;/system/logs&quot;</span>, definition).
 	CustomRoutes(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(mux wrapper.IMux)</span></span> {
 		stream.RegisterRoute(mux, <span class="hljs-string">&quot;/stream&quot;</span>)
 	})</code></pre>

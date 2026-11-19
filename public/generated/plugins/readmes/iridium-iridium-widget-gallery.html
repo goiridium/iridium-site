@@ -44,11 +44,11 @@ configuration in your app.</li>
 	<span class="hljs-string">&quot;time&quot;</span>
 
 	gallery <span class="hljs-string">&quot;github.com/goiridium/iridium-widget-gallery&quot;</span>
-	pagepanel <span class="hljs-string">&quot;github.com/iridiumgo/iridium/core/page/panel&quot;</span>
+	<span class="hljs-string">&quot;github.com/goiridium/iridium/core/page/pages&quot;</span>
 )
 
-<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">overviewPage</span><span class="hljs-params">()</span></span> *pagepanel.CustomPanelPage {
-	<span class="hljs-keyword">return</span> pagepanel.NewCustomPanelPage(<span class="hljs-string">&quot;Overview&quot;</span>, <span class="hljs-string">&quot;overview&quot;</span>).
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">overviewPage</span><span class="hljs-params">()</span></span> *pages.CustomPanelPage {
+	<span class="hljs-keyword">return</span> pages.NewCustomPanelPage(<span class="hljs-string">&quot;Overview&quot;</span>, <span class="hljs-string">&quot;overview&quot;</span>).
 		HeaderColumns(<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-type">int</span>{<span class="hljs-string">&quot;xs&quot;</span>: <span class="hljs-number">1</span>, <span class="hljs-string">&quot;md&quot;</span>: <span class="hljs-number">2</span>, <span class="hljs-string">&quot;xl&quot;</span>: <span class="hljs-number">3</span>}).
 		HeaderWidgets(
 			gallery.NewMetrics(<span class="hljs-string">&quot;kpis&quot;</span>).Metrics(
@@ -232,7 +232,7 @@ StatusBoard services, Checklist tasks, Timeline events, BarList rows and Stepper
 <td>leaves the widget as it is, for an action that only needs a toast</td>
 </tr>
 <tr>
-<td>calls <code>ctx.HXRedirect(url)</code> or <code>ctx.Reload()</code></td>
+<td>calls <code>ctx.Redirect(url)</code> or <code>ctx.Reload()</code></td>
 <td>goes to another page, or renders the whole page again</td>
 </tr>
 <tr>
@@ -248,8 +248,8 @@ StatusBoard services, Checklist tasks, Timeline events, BarList rows and Stepper
 <td>shows Iridium&#39;s error toast; the error is logged, never shown to the user</td>
 </tr>
 </tbody></table>
-<p><code>ActionCtx</code> is Iridium&#39;s widget context (the request, the user, the panel path, <code>HXRedirect</code>, <code>Reload</code>,
-<code>AppendHXTrigger</code>) plus <code>Item()</code>, the key of the item that was clicked. The button is Iridium&#39;s own button, so
+<p><code>ActionCtx</code> is Iridium&#39;s widget context (the request, the user, the panel path, <code>Redirect</code>, <code>Reload</code>,
+<code>Trigger</code>) plus <code>Item()</code>, the key of the item that was clicked. The button is Iridium&#39;s own button, so
 <code>Label</code>, <code>Icon</code>, <code>Tooltip</code>, <code>Primary</code>, <code>Destructive</code>, <code>Ghost</code>, <code>Confirm</code> (Iridium&#39;s dialog), <code>Hidden</code>, <code>Disabled</code>
 and their <code>Fn</code> variants behave as they do everywhere else in Iridium.</p>
 <p><strong>What a request is allowed to do:</strong></p>
@@ -258,7 +258,7 @@ and their <code>Fn</code> variants behave as they do everywhere else in Iridium.
 <li><code>Can</code>, <code>Hidden</code> and <code>Disabled</code> are checked again on every request, with <code>ctx.Item()</code> set for an item action.</li>
 <li>A posted item key must belong to one of the items the widget shows that user, so a request cannot name a row the
 user cannot see.</li>
-<li>Requests go through your panel&#39;s <code>CSRFMiddleware</code>, like the rest of Iridium.</li>
+<li>Requests go through your panel&#39;s <code>CSRF</code> middleware, like the rest of Iridium.</li>
 </ul>
 <p>An item&#39;s key is its <code>Key</code> (set with <code>WithKey</code>), falling back to its name, title or label. Give items an ID with
 <code>WithKey</code> when their titles can repeat.</p>

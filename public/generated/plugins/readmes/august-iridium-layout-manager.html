@@ -1,9 +1,11 @@
 <h1 id="heading-iridium-layout-manager">Iridium Layout Manager</h1>
-<p>A standalone plugin for <a href="https://github.com/iridiumgo/iridium" target="_blank" rel="noopener noreferrer">Iridium</a> that
+<p>A standalone plugin for <a href="https://github.com/goiridium/iridium" target="_blank" rel="noopener noreferrer">Iridium</a> that
 lets your end-users arrange their own dashboard pages: pick blocks (Iridium
-widgets or arbitrary <code>templ</code> components) from a dropdown, drop them onto the
-page, drag-to-reorder, resize their column span, and commit the result. Layouts
-persist per-user (cookie/session by default; pluggable for DB-backed storage).</p>
+widgets or arbitrary <code>templ</code> components) from a gallery of live previews,
+drag them onto the page, drag-to-reorder, resize their column span, and
+commit the result. Layouts are kept on the server per user, with hooks to
+store committed layouts in your own database.</p>
+<p><img src="https://raw.githubusercontent.com/asosick/iridium_layout_manager/main/docs/images/gallery.png" alt="Editing a dashboard: the block gallery open along the bottom of the page, with a live preview of every block"></p>
 <p>Ported from the <a href="https://github.com/asosick/filament-layout-manager" target="_blank" rel="noopener noreferrer">FilamentPHP Filament Layout Manager</a>
 plugin to Iridium&#39;s HTMX + Alpine + templ stack.</p>
 <p>Drag-to-reorder is powered by the Alpine Sort plugin that Iridium already bundles.</p>
@@ -15,16 +17,19 @@ The beauty of Go is its duck typing lets you mix and match your custom code into
 <pre><code class="hljs language-go"><span class="hljs-keyword">package</span> main
 
 <span class="hljs-keyword">import</span> (
-    <span class="hljs-string">&quot;github.com/iridiumgo/iridium/core/panel&quot;</span>
-    <span class="hljs-string">&quot;github.com/iridiumgo/iridium/core/widget/stats&quot;</span>
+    <span class="hljs-string">&quot;net/http&quot;</span>
+
+    <span class="hljs-string">&quot;github.com/a-h/templ&quot;</span>
+    <span class="hljs-string">&quot;github.com/goiridium/iridium/core/panel&quot;</span>
+    <span class="hljs-string">&quot;github.com/goiridium/iridium/core/widget/stats&quot;</span>
 
     layoutmgr <span class="hljs-string">&quot;github.com/asosick/iridium_layout_manager&quot;</span>
     <span class="hljs-string">&quot;myapp/dashboard/components&quot;</span> <span class="hljs-comment">// your own templ components</span>
 )
 
 <span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
-    salesStats := stats.NewStatsWidgetResolvable(<span class="hljs-string">&quot;sales-stats&quot;</span>).
-        SetName(<span class="hljs-string">&quot;Sales Today&quot;</span>)
+    salesStats := stats.New(<span class="hljs-string">&quot;sales-stats&quot;</span>).
+        Label(<span class="hljs-string">&quot;Sales Today&quot;</span>)
         <span class="hljs-comment">// ... configure stats ...</span>
 
     dashboard := layoutmgr.NewLayoutManagerPage(<span class="hljs-string">&quot;Dashboard&quot;</span>, <span class="hljs-string">&quot;dashboard&quot;</span>).
@@ -39,16 +44,23 @@ The beauty of Go is its duck typing lets you mix and match your custom code into
         ).
         GridColumns(<span class="hljs-number">3</span>)
 
-    p := panel.NewPanel(<span class="hljs-string">&quot;/admin&quot;</span>).Pages(dashboard)
+    mux := http.NewServeMux()
+    p := panel.New(mux).Path(<span class="hljs-string">&quot;admin&quot;</span>).PanelItems(dashboard)
     <span class="hljs-comment">// ... mount the panel as usual ...</span>
 }</code></pre>
-<p>That&#39;s it. Visit the page, click <strong>🔒 Edit</strong>, pick a block from the dropdown,
-hit <strong>+ Add</strong> — your block appears on the grid. Drag the <code>⠿</code> handle or use the
-left/right buttons to reorder. Resize with the corner handle or the size
+<p>That&#39;s it. Visit the page, click <strong>🔒 Edit</strong>, then <strong>+ Add block</strong>: a gallery
+slides up from the bottom with a live preview of every block. Drag a card onto
+the grid to place its block there, or click it to add it at the end. Drag the
+<code>⠿</code> handle or use the left/right buttons to reorder. Resize with the corner handle or the size
 buttons, and use <code>×</code> to remove. <strong>Done</strong> commits and locks the arrangement;
-<strong>Reset</strong> restores the last committed arrangement.</p>
-<p>Widgets are packed with a masonry-style grid, so a tall widget does not force
-unrelated shorter widgets to leave an empty row beneath them.</p>
+<strong>Reset</strong> returns to the last committed arrangement and keeps editing;
+<strong>Cancel</strong> does the same and locks.</p>
+<p>Edits are a draft until Done: they survive a reload and come back when the
+user edits again, while view mode always shows the committed arrangement.</p>
+<p>Blocks flow in order, left to right and top to bottom, each spanning as many
+small rows as its content needs (masonry), so a tall widget does not force
+unrelated shorter widgets to leave an empty row beneath them, and the order on
+screen is the order stored. Under 32rem of width the grid becomes one column.</p>
 <h2 id="heading-block-kinds">Block kinds</h2>
 <table>
 <thead>
@@ -71,50 +83,180 @@ unrelated shorter widgets to leave an empty row beneath them.</p>
 </tr>
 </tbody></table>
 <p>You can mix them freely in a single <code>Blocks(...)</code> call.</p>
+<h3 id="heading-the-block-gallery">The block gallery</h3>
+<p><strong>+ Add block</strong> opens a sheet at the bottom of the window with a card for
+every block on offer, in one row that scrolls sideways (a mouse wheel scrolls
+it too). The search field filters the cards by name: every word typed must
+appear, Enter adds the first match, Escape clears the search and then closes
+the sheet. Left and Right move between cards, and Enter or a click adds the
+card&#39;s block after the last.</p>
+<p>Each card is a live preview of its block. The server renders the block
+(<code>GET /lm/preview?type=…</code>), laid out as wide as a placed block, and the card
+scales the whole of it down with a CSS transform: a block needs no styles of
+its own to preview, and a chart or a table looks as it will on the page. The
+previews of the first cards start loading as soon as the page is being
+edited, and the rest as they scroll into view; each stays behind a
+placeholder until its block has drawn itself, then fades in. A preview is
+inert: nothing in it takes focus or clicks.</p>
+<p><img src="https://raw.githubusercontent.com/asosick/iridium_layout_manager/main/docs/images/drag.png" alt="Dragging a card onto the grid: the block's slot opens between two blocks, and the sheet steps down to a strip"></p>
+<p>Drag a card onto the grid and the sheet steps down to a strip, the grid opens
+a slot where the block will land (the block itself, faded, at the size it will
+be placed), and the blocks around it slide aside. Release to place it there;
+release over the strip or away from the grid, or press Escape, and nothing is
+added. Near the top or bottom of the page the page scrolls. On a touch screen,
+drag a card upwards to lift it; sideways, the row scrolls.</p>
+<p>A preview renders the block with a front-end ID of its own, so it never
+clashes with a placed copy, and it is a render like any other: a heavy block
+(a camera feed, a slow query) can draw something lighter in the gallery.
+<code>layoutmgr.IsPreview(r)</code> reports a preview render, to a <code>DynamicBlock</code>
+through its request and to an Iridium widget through its context&#39;s:</p>
+<pre><code class="hljs language-go">layoutmgr.DynamicBlock(<span class="hljs-string">&quot;cam:&quot;</span>+cam.ID, cam.Name, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(w http.ResponseWriter, r *http.Request)</span></span> templ.Component {
+    <span class="hljs-keyword">if</span> layoutmgr.IsPreview(r) {
+        <span class="hljs-keyword">return</span> cameraStill(cam) <span class="hljs-comment">// not the live stream</span>
+    }
+    <span class="hljs-keyword">return</span> cameraStream(cam)
+})
+
+chart.New[*ctxWidget.Widget](<span class="hljs-string">&quot;traffic&quot;</span>).
+    ChartDataFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxWidget.Widget)</span></span> <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]any {
+        <span class="hljs-keyword">if</span> layoutmgr.IsPreview(ctx.GetRequest()) {
+            <span class="hljs-keyword">return</span> sampleTraffic <span class="hljs-comment">// no query for the gallery</span>
+        }
+        <span class="hljs-keyword">return</span> queryTraffic(ctx.GetRequest())
+    })</code></pre>
+<h3 id="heading-blocks-that-come-and-go">Blocks that come and go</h3>
+<p>When the blocks on offer change while the app runs (one per camera, channel
+or database record), give the page a <code>BlockSource</code> as well. It is asked on
+every request, and its blocks are offered after the static ones:</p>
+<pre><code class="hljs language-go">layoutmgr.NewLayoutManagerPage(<span class="hljs-string">&quot;Wall&quot;</span>, <span class="hljs-string">&quot;wall&quot;</span>).
+    BlockSource(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(r *http.Request)</span></span> []layoutmgr.BlockSpec {
+        <span class="hljs-keyword">var</span> out []layoutmgr.BlockSpec
+        <span class="hljs-keyword">for</span> _, cam := <span class="hljs-keyword">range</span> cameras.All() {
+            out = <span class="hljs-built_in">append</span>(out, layoutmgr.DynamicBlock(<span class="hljs-string">&quot;cam:&quot;</span>+cam.ID, cam.Name, cameraTile(cam)))
+        }
+        <span class="hljs-keyword">return</span> out
+    })</code></pre>
+<p>Source blocks register no routes, so keep a <code>WidgetBlock</code> whose widget has
+routes in <code>Blocks</code>. A placed block whose key the source stops returning
+renders as a missing block. Each placed instance&#39;s render request carries its
+block ID (<code>ctxkeys.FEIDOverride</code>), so a block can keep settings per instance.</p>
 <h2 id="heading-configuration">Configuration</h2>
 <pre><code class="hljs language-go">layoutmgr.NewLayoutManagerPage(<span class="hljs-string">&quot;Dashboard&quot;</span>, <span class="hljs-string">&quot;dashboard&quot;</span>).
     Blocks(...).
     GridColumns(<span class="hljs-number">3</span>).            <span class="hljs-comment">// 1..N column grid</span>
-    LayoutCount(<span class="hljs-number">3</span>).            <span class="hljs-comment">// number of pages the user can flip between (default 3)</span>
+    LayoutCount(<span class="hljs-number">3</span>).            <span class="hljs-comment">// fix the number of pages (default: users add their own)</span>
+    RenamablePages(<span class="hljs-literal">true</span>).      <span class="hljs-comment">// users can name their pages (default true)</span>
     Heading(<span class="hljs-string">&quot;My Dashboard&quot;</span>).   <span class="hljs-comment">// override the H1</span>
+    CompactVerticalPadding().  <span class="hljs-comment">// Iridium&#x27;s tighter page spacing (or NoVerticalPadding)</span>
+    Settings().                <span class="hljs-comment">// users choose each page&#x27;s columns and spacing</span>
+    MaxColumns(<span class="hljs-number">8</span>).             <span class="hljs-comment">// the most columns they can choose (default 6)</span>
+    AlignToolbarRight().       <span class="hljs-comment">// with no title, the toolbar on the right</span>
     ShowLockButton(<span class="hljs-literal">true</span>).      <span class="hljs-comment">// hide to keep the page permanently editable</span>
     Reorderable(<span class="hljs-literal">true</span>).         <span class="hljs-comment">// enable drag-to-reorder</span>
     Resizable(<span class="hljs-literal">true</span>).           <span class="hljs-comment">// enable resize controls</span>
     SaveHook(myDBSave).        <span class="hljs-comment">// optional — persist to DB when Done is clicked</span>
-    LoadHook(myDBLoad)         <span class="hljs-comment">// optional — seed a new user session from DB</span></code></pre>
+    LoadHook(myDBLoad)         <span class="hljs-comment">// optional — read the committed layout from DB</span></code></pre>
+<p>The toolbar (the page buttons, then Edit, or the edit controls) sits in the
+page header, at the right beside the title. When it wraps onto two rows, both
+keep to the right edge. A page with no title (<code>Title(&quot;&quot;)</code>, and no description)
+gives the toolbar the whole header, at the left as an Iridium page&#39;s actions
+are, or at the right with <code>AlignToolbarRight()</code>.</p>
 <h3 id="heading-multiple-pages">Multiple pages</h3>
-<p>Each user gets <code>LayoutCount</code> separate pages (default 3) to arrange independently.
-Numbered buttons at the top switch between them, and <code>cmd/ctrl + 1..9</code> jump
-straight to a page. In edit mode every page number is shown so you can populate
-empty ones; in view mode only pages that actually contain blocks show their
-number (and the strip hides entirely when only one page is in use). All pages
-persist together in a single <code>LayoutState</code>.</p>
+<p>Each user arranges one or more pages independently. Buttons at the top switch
+between them, and the keys <code>1</code>..<code>9</code> jump straight to a page (not while typing
+in a field, and not with Ctrl/Cmd, which the browser uses to switch tabs). The
+page shown is kept in the address (<code>?layout=N</code>), so a reload stays on it. In
+edit mode every page is shown so you can populate empty ones; in view mode only
+pages that actually contain blocks show (and the strip hides entirely when only
+one page is in use). All pages persist together in a single <code>LayoutState</code>.</p>
+<p>By default users decide how many pages they have: they start with one, and in
+edit mode <strong>+</strong> adds a page after the last and shows it, and the bin removes
+the page shown with its blocks (after asking, if it has any). <code>LayoutCount(n)</code>
+fixes the number of pages instead: every user has <code>n</code>, and there is no <strong>+</strong> or
+bin.</p>
+<p>A page&#39;s button shows its name, or its number when it has none. In edit mode
+the pencil (or a double-click on a page&#39;s button) renames a page: Enter keeps
+the name, Escape keeps the old one, and an empty name shows the number again.
+<code>RenamablePages(false)</code> turns this off. Adding, removing and renaming pages
+are edits like any other: Done commits them, and Reset and Cancel discard them.</p>
+<h3 id="heading-spacing">Spacing</h3>
+<p>The grid sits as far below the header as any Iridium page&#39;s content does.
+<code>VerticalPadding</code>, <code>VerticalPaddingFn</code>, <code>CompactVerticalPadding</code> and
+<code>NoVerticalPadding</code> are Iridium&#39;s page options for the vertical space around
+and within the page. The layout follows them: compact halves the space below
+the header and between blocks (across a row as well as down it, so the grid
+stays even), and none leaves only a hairline between blocks.</p>
+<h3 id="heading-page-settings">Page settings</h3>
+<p><code>Settings()</code> adds a gear to edit mode, after the page buttons&#39; rename, remove
+and add (or, on a page without page buttons, before Add block). It opens a
+dialog in which the user chooses, for the page shown, how many columns it has
+(1 to <code>MaxColumns</code>, 6 by default) and the space between its blocks: Normal,
+Compact, Tight or None. A page starts with <code>GridColumns</code> and the spacing its
+vertical padding gives. Like any other edit, Done keeps the choice and Reset
+or Cancel undoes it.</p>
+<p><img src="https://raw.githubusercontent.com/asosick/iridium_layout_manager/main/docs/images/settings.png" alt="The page settings dialog over a dashboard in edit mode: four columns and compact spacing chosen for the page shown"></p>
+<p>When a page&#39;s number of columns changes, a block as wide as the page stays as
+wide as the page; the others keep their span, up to the new number of columns.
+The choices are kept with each page in the <code>LayoutState</code>
+(<code>{&quot;columns&quot;:4,&quot;spacing&quot;:&quot;compact&quot;,…}</code>, only when they differ from the page&#39;s
+own), so a <code>SaveHook</code> stores them with the rest. Without <code>Settings()</code> they are
+not offered, and stored ones are ignored.</p>
 <h3 id="heading-persistence">Persistence</h3>
-<p>By default the plugin stores each user&#39;s layout in Iridium&#39;s gorilla session
-(under a key namespaced by the page slug, separate from the auth cookie so
-clearing one doesn&#39;t nuke the other). Zero config required.</p>
-<p>To swap in your own storage, provide both hooks:</p>
+<p>The plugin keeps each user&#39;s layouts in the server&#39;s memory, per page: the
+working draft that edits change, and the arrangement Done committed. Signed-in
+users are keyed by their user ID, so their layouts follow them from browser to
+browser; visitors who are not signed in get a key cookie (with Iridium&#39;s cookie
+options). There is no size limit, and one user&#39;s edits apply one after another,
+so edits sent at once all land.</p>
+<p>Memory does not survive a restart, and is not shared between instances. To keep
+committed layouts, provide both hooks:</p>
 <pre><code class="hljs language-go"><span class="hljs-keyword">type</span> LoadHook <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(r *http.Request)</span></span> (LayoutState, <span class="hljs-type">error</span>)
 <span class="hljs-keyword">type</span> SaveHook <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(r *http.Request, state LayoutState)</span></span> <span class="hljs-type">error</span></code></pre>
-<p><code>LayoutState</code> is JSON-serialisable; just persist it as a blob keyed by user.</p>
-<blockquote>
-<p><strong>Note:</strong> Working changes (add / remove / resize / reorder) are saved as a
-session draft so they survive page reloads. <strong>Done</strong> updates the committed
-session snapshot and calls <code>SaveHook</code>; <strong>Reset</strong> replaces the draft with that
-snapshot without calling the durable hook.</p>
-</blockquote>
-<h2 id="heading-how-drag-to-reorder-works">How drag-to-reorder works</h2>
-<p>The plugin uses the Alpine Sort plugin that Iridium&#39;s core JS bundle already
-ships with — no extra JS dependency. After a drop:</p>
-<ol>
-<li>Alpine reorders the <code>&lt;div data-lm-block&gt;</code> elements in the DOM.</li>
-<li>The layout manager catches SortableJS&#39;s completed <code>sort</code> event and reads
-the new order from the grid&#39;s <code>data-id</code> attributes.</li>
-<li>It POSTs <code>{&quot;order&quot;: [...]}</code> to the page&#39;s <code>/lm/reorder</code> endpoint.</li>
-<li>The server reorders the saved state and returns the freshly-rendered
-grid; htmx swaps it back in.</li>
-</ol>
-<p>The server&#39;s order is the source of truth, so the morph-swap also corrects
-any DOM drift if a concurrent request lands.</p>
+<p><code>LayoutState</code> is JSON-serialisable (<code>{&quot;layouts&quot;:[{&quot;name&quot;:&quot;Cameras&quot;,&quot;blocks&quot;:[…]}]}</code>,
+the name only when the page has one, and its settings only when it has some);
+persist it as a blob keyed by user. With both
+hooks, your storage is the committed layout: view mode, Reset and a new draft
+read it through <code>LoadHook</code>, and Done writes it through <code>SaveHook</code> (nothing is
+committed if the hook fails). The plugin copies what <code>LoadHook</code> returns and
+gives <code>SaveHook</code> a copy of its own, so the hooks can keep one <code>LayoutState</code>
+and hand it out as it is: only Done changes it. Only unsaved drafts stay in memory, so with
+several instances use sticky sessions, or accept that an unsaved draft is lost
+when a user moves to another instance.</p>
+<p><code>Layouts</code> and <code>SetLayouts</code> read and replace a user&#39;s layouts from your own
+handlers (an import, an administrator&#39;s reset).</p>
+<h2 id="heading-how-editing-works">How editing works</h2>
+<p>The page is a <code>layout_manager</code> Alpine component and each block a
+<code>layout_manager_block</code> component inside it (<code>static/layout_manager.js</code>).
+Every request goes through one queue on the page, so each edit reaches the
+server after the one before it has landed.</p>
+<p>Edits change the page in place: remove, resize, move and reorder answer 204
+(resize with the stored span in <code>X-Layout-Manager-Cols</code>), and Add answers the
+one new block (placed at <code>at=I</code> when a card was dropped before the block at
+index I, else after the last). The other blocks are never re-rendered, so widgets keep their
+state (a table&#39;s sort and page, a chart) and focus stays where it was. Only
+switching, adding or removing a page, applying the page settings, entering
+edit mode with unsaved changes, and Reset load a whole grid. Renaming a page
+answers the name kept.</p>
+<p>Drag-to-reorder uses the Alpine Sort plugin that Iridium&#39;s core JS bundle
+already ships with. After a drop the page posts the order the grid shows
+(<code>order=id1&amp;order=id2…</code>) to <code>/lm/reorder</code>; a drop made while one is on its way
+is sent after it. If the server refuses a reorder, the page shows an error and
+reloads the stored order.</p>
+<h2 id="heading-development">Development</h2>
+<p><code>go run ./cmd/demo</code> serves a showcase panel at
+<a href="http://127.0.0.1:8088/admin/dashboard" target="_blank" rel="noopener noreferrer">http://127.0.0.1:8088/admin/dashboard</a> (<code>DEMO_PORT</code> picks another port): ten
+blocks to arrange, among them Iridium charts, stats and tables, a static
+note and a dynamic block that uses <code>IsPreview</code>, with the page settings on.
+The screenshots above are of it.</p>
+<p><code>go test ./...</code> runs the integration tests: real Iridium panel routes over
+HTTPS, with CSRF and encrypted session cookies, through the test app in
+<code>internal/e2eapp</code>.</p>
+<p>The browser specs in <code>test/e2e</code> run against the same app in Iridium&#39;s CSP
+mode:</p>
+<pre><code class="hljs language-bash">npm install &amp;&amp; npx playwright install chromium firefox webkit</code></pre>
+<pre><code class="hljs language-bash">npx playwright <span class="hljs-built_in">test</span></code></pre>
+<p>Known defects are kept as expected failures (<code>test.fail()</code>) with their number
+in the title. A fix makes its marker fail, so remove the marker with the fix.
+<code>TESTING_REPORT.md</code> lists them.</p>
 <h2 id="heading-license">License</h2>
 <p>MIT</p>
