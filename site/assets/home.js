@@ -75,15 +75,17 @@
       ['        ID("admin").'],
       ['        Path("admin").', 'mount'],
       ['        PanelItems('],
-      ['            users.NewResource(),', 'users'],
-      ['            appointments.NewResource(),', 'appts'],
-      ['            settings.NewPage(),', 'settings'],
+      ['            users.Page(),', 'users'],
+      ['            appointments.Page(),', 'appts'],
+      ['            settings.Page(),', 'settings'],
       ['        ).'],
-      ['        NavStyle(panel.NavTop).', 'top'],
       ['        PanelMiddleware(middleware.Spa)'],
       ['}'],
     ];
+    // the generator Iridium ships: it writes the typed helpers (Table, TextColumn, …) beside the file
+    const gen = type => [`//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=${type}`, 'gen'];
     const TABLE = [
+      gen('User'),
       ['func GetUsersTable() *UserTable {'],
       ['    return Table(gormdriver.New[User]()).'],
       ['        Columns('],
@@ -93,11 +95,12 @@
       ['            IconColumn("Role").IconFn(roleIcon),', 'c3'],
       ['        ).'],
       ['        Filters('],
-      ['            TextFilter("Role").AboveTable(),', 'filter'],
+      ['            TabFilter("Role").Tabs(roles).Pinned(),', 'filter'],
       ['        )'],
       ['}'],
     ];
     const FORM = [
+      gen('Appointment'),
       ['func GetAppointmentForm() *AppointmentForm {'],
       ['    return Form(gormdriver.New[Appointment]()).Schema(', 'form'],
       ['        FormInput("Title").Required(),', 'title'],
@@ -126,6 +129,7 @@
       { label: 'Role', val: u => W.irIcon(u.role === 'admin' ? 'UserLock' : 'User') },
     ];
     const NAV = { users: ['Users', 'Users', '/admin/users'], appts: ['Appointments', 'Calendar', '/admin/appointments'], settings: ['Settings', 'Settings', '/admin/settings'] };
+    const GEN_OUT = { User: 'users_table_iridium.go', Appointment: 'appointment_form_iridium.go' };
 
     function attach() {
       if (D) return true;
@@ -166,9 +170,19 @@
       return { id, instant, wait };
     }
     const route = r => { $('#route').textContent = r; };
+    const term = $('#edTerm');
+    function termShow(lines) { term.innerHTML = lines; term.hidden = !lines; }
+    async function runGen(type, c) {
+      termShow('<div><span class="p">$</span> go generate ./...</div>');
+      await c.wait(500);
+      termShow(`<div><span class="p">$</span> go generate ./...</div><div class="o">Generated resource aliases for ${type} in ${GEN_OUT[type]}</div>`);
+      await c.wait(700);
+      // stacked layouts have no spare room under the code, so the output steps aside
+      if (matchMedia('(max-width: 1180px)').matches) { await c.wait(900); termShow(''); }
+    }
     const status = h => { $('#status').innerHTML = h; };
     function progress(p) { const b = $('.step.on .bar'); if (b) b.style.width = p * 100 + '%'; $('#prog').style.width = p * 100 + '%'; }
-    const done = () => { status('✓ rendered · <b>0</b> lines of JavaScript written'); progress(1); };
+    const done = () => { status('✓ rendered'); progress(1); };
     function net(method, path, note) {
       const n = $('#net'), bad = /^4/.test(note || '');
       n.innerHTML = `<span class="m${bad ? ' bad' : ''}">${method}</span><span class="p">${esc(path)}</span><span${bad ? ' class="bad"' : ''}>${esc(note || '')}</span>`;
@@ -190,6 +204,8 @@
           for (let k = from; k < src.length; k += step) { ln.innerHTML = upTo(sg, k) + '<span class="caret"></span>'; await c.wait(16); }
         }
         ln.innerHTML = h;
+        if (raw.startsWith('//go:generate')) ln.classList.add('wrap');
+        gutter.lastElementChild.style.height = ln.offsetHeight + 'px';
         progress((i + 1) / lines.length);
         if (act && actions[act]) await actions[act](c);
         await c.wait(110);
@@ -223,49 +239,32 @@
 
     function navLi(key) {
       const [label, icon, url] = NAV[key];
-      return `<li data-sidebar-item data-nav-url="${url}" data-key="${key}"><a data-sidebar-link class="flex items-center" href="#">${W.irIcon(icon)}<span data-sidebar-label>${label}</span></a></li>`;
+      return `<li data-sidebar-item data-nav-url="${url}" data-key="${key}"><span class="ir-navigation-tooltip-wrapper"><a data-sidebar-link class="flex items-center" href="#">${W.irIcon(icon)}<span data-sidebar-label>${label}</span></a></span></li>`;
     }
+    // modern sidebar: a rail ("mini") that opens over the content ("full" + overlay) while the pointer rests on it
     function setSide(mode) {
-      const sb = F('#sidebar'), top = mode === 'top' && !mobile;
-      sb.dataset.side = top ? 'top' : 'left';
-      sb.dataset.sidebarState = top ? 'full' : (mobile ? (mode === 'drawer' ? 'full' : 'hidden') : 'full');
-      F('#leftSection').toggleAttribute('data-mock-off', top);
-      F('#topSection').toggleAttribute('data-mock-off', !top);
-      F('#topFooter').toggleAttribute('data-mock-off', !top);
-      F('#navHeader').toggleAttribute('data-mock-off', top);
+      const sb = F('#sidebar');
+      F('#navHeader').toggleAttribute('data-mock-off', !mobile); // modern: no top bar on desktop
+      if (mobile) { sb.dataset.sidebarState = mode === 'open' ? 'full' : 'hidden'; sb.removeAttribute('data-sidebar-overlay'); return; }
+      sb.dataset.sidebarState = mode === 'open' ? 'full' : 'mini';
+      sb.toggleAttribute('data-sidebar-overlay', mode === 'open');
+      sb.toggleAttribute('data-sidebar-edge', mode === 'open');
     }
     function addNav(key, c) {
       F('#leftList').insertAdjacentHTML('beforeend', navLi(key));
       if (!c.instant) replay(F('#leftList').lastElementChild, 'mock-in');
     }
-    function navLink(key) {
-      const list = F('#sidebar').dataset.side === 'top' ? '#topList' : '#leftList';
-      return F(`${list} li[data-key="${key}"] a`);
-    }
+    const navLink = key => F(`#leftList li[data-key="${key}"] a`);
     function active(key) {
-      FA('li[data-key] > a').forEach(a => {
-        if (a.parentElement.dataset.key === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      FA('li[data-key] a').forEach(a => {
+        if (a.closest('li').dataset.key === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
     }
     function view(id) { ['vHome', 'vUsers', 'vCreate'].forEach(v => F('#' + v).toggleAttribute('data-mock-off', v !== id)); }
-    function flipToTop(c) {
-      const items = FA('#leftList li[data-key]');
-      const first = new Map(items.map(li => [li.dataset.key, li.querySelector('a').getBoundingClientRect()]));
-      F('#topList').innerHTML = '<li data-topbar-sep></li>' + items.map(li => navLi(li.dataset.key)).join('');
-      setSide('top');
-      if (c.instant) return;
-      FA('#topList li[data-key]').forEach((li, i) => {
-        const a = li.querySelector('a'), f = first.get(li.dataset.key), l = a.getBoundingClientRect();
-        a.animate([{ transform: `translate(${f.left - l.left}px, ${f.top - l.top}px)` }, { transform: 'translate(0px, 0px)' }], { duration: 640, delay: i * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-      });
-      F('#content').animate([{ transform: 'translateX(90px)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    }
     function buildShell() {
       F('#go404').hidden = true; F('#app').hidden = false;
-      const keys = ['users', 'appts', 'settings'];
-      F('#leftList').innerHTML = keys.map(navLi).join('');
-      F('#topList').innerHTML = '<li data-topbar-sep></li>' + keys.map(navLi).join('');
-      setSide('top');
+      F('#leftList').innerHTML = ['users', 'appts', 'settings'].map(navLi).join('');
+      setSide('rail');
     }
     function closePopover() { if (D) F('#typePopover').setAttribute('data-mock-off', ''); }
     function openPopover() {
@@ -286,8 +285,9 @@
     function tableReset() {
       F('#headRow').innerHTML = '<th class="ir-table-spacer-cell"></th>';
       F('#tbody').innerHTML = '';
-      F('#pinned').setAttribute('data-mock-off', ''); F('#searchWrap').setAttribute('data-mock-off', '');
-      ['#Search', '#filter-Role'].forEach(s => { F(s).value = ''; F(s).removeAttribute('data-mock-focus'); });
+      F('#roleTabs').setAttribute('data-mock-off', ''); F('#searchWrap').setAttribute('data-mock-off', '');
+      selectTab(null);
+      F('#Search').value = ''; F('#Search').removeAttribute('data-mock-focus');
       F('#searchClear').style.display = 'none';
       F('#total').textContent = 'Total: 5 records';
     }
@@ -296,7 +296,7 @@
       th.className = 'ir-table-header-cell' + (col.sortable ? ' ir-table-header-cell-sortable' : '');
       th.dataset.colKey = col.label;
       th.innerHTML = col.sortable
-        ? `<div class="ir-table-header-cell-inner"><div class="ir-table-header-sort-icon" id="sortID">${col.label}<span id="sortIcon">${W.irIcon('ChevronsUpDown')}</span></div></div><span class="ir-table-col-divider"></span>`
+        ? `<div class="ir-table-header-cell-inner"><div class="ir-table-header-sort-icon" data-sort-col="${col.label}" id="sortID">${col.label} <span class="ir-table-sort-indicator" data-sort="none" aria-hidden="true" id="sortIcon"><span class="ir-table-sort-indicator-both">${W.irIcon('ChevronsUpDown')}</span><span class="ir-table-sort-indicator-arrow">${W.irIcon('ChevronUp')}</span></span></div></div><span class="ir-table-col-divider"></span>`
         : `<div class="ir-table-header-cell-inner"><span>${col.label}</span></div><span class="ir-table-col-divider"></span>`;
       head.insertBefore(th, head.lastElementChild);
       if (!c.instant) replay(th, 'mock-in');
@@ -309,18 +309,27 @@
         if (!c.instant) { td.style.animationDelay = j * 45 + 'ms'; replay(td, 'mock-in'); }
       });
     }
+    // Iridium swaps the rows in (hx-swap outerHTML) with no entry animation
     function filterRows(pred) {
       let n = 0;
+      FA('#tbody .mock-in').forEach(e => e.classList.remove('mock-in'));
       FA('#tbody tr').forEach(tr => { const keep = pred(tr); tr.style.display = keep ? '' : 'none'; n += keep; });
       F('#total').textContent = `Total: ${n} records`; // Iridium's own string: "Total: %s records"
     }
     function sortRows(dir, c) {
-      F('#sortIcon').innerHTML = W.irIcon(dir === 'asc' ? 'ChevronUp' : 'ChevronDown');
+      F('#sortIcon').dataset.sort = dir;
       const body = F('#tbody'), rows = FA('#tbody tr');
       const first = new Map(rows.map(r => [r, r.getBoundingClientRect().top]));
       rows.sort((a, b) => dir === 'asc' ? a.dataset.id - b.dataset.id : b.dataset.id - a.dataset.id).forEach(r => body.appendChild(r));
       if (c.instant) return;
       rows.forEach(r => { const d = first.get(r) - r.getBoundingClientRect().top; if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'translateY(0px)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+    }
+
+    // tab filter: the clicked tab is selected, and the active filter shows above the table
+    function selectTab(key) {
+      FA('#roleTabs [role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.filterKey === key)));
+      F('#activeFilters').toggleAttribute('data-mock-off', !key);
+      if (key) F('#activeRole').textContent = F(`#roleTabs [data-filter-key="${key}"]`).textContent;
     }
 
     /* ----- form helpers ----- */
@@ -338,10 +347,10 @@
 
     const scenes = {
       async panel(c) {
-        cursorHide(); closePopover();
+        cursorHide(); closePopover(); termShow('');
         F('#go404').hidden = false; F('#app').hidden = true;
-        F('#leftList').innerHTML = ''; F('#topList').innerHTML = '';
-        setSide(mobile ? 'drawer' : 'left'); view('vHome');
+        F('#leftList').innerHTML = '';
+        setSide('rail'); view('vHome');
         route('admin'); net('GET', '/admin', '404 page not found');
         status('<i class="spin"></i>editing <b>panel.go</b>');
         await typeAll(PANEL, {
@@ -349,32 +358,37 @@
           users: async c => addNav('users', c),
           appts: async c => addNav('appts', c),
           settings: async c => addNav('settings', c),
-          top: async c => { if (mobile) setSide('left'); else flipToTop(c); await c.wait(500); },
         }, c);
         done();
         if (c.instant) return;
         await c.wait(600);
+        // the rail opens over the content while the pointer rests on it
+        const link = navLink('users');
         if (mobile) {
           const btn = F('#navHeader .ir-nav-header-left button');
-          await cursorTo(btn, c); await click(btn, c); setSide('drawer'); await c.wait(450);
+          await cursorTo(btn, c); await click(btn, c);
+        } else {
+          await cursorTo(link, c, .5);
         }
-        const link = navLink('users');
-        await cursorTo(link, c, .3); await click(link, c); active('users');
+        setSide('open'); await c.wait(700);
+        await cursorTo(navLink('users'), c, .3); await click(navLink('users'), c); active('users');
         net('GET', '/admin/users', '200 · hx-get → #content');
-        if (mobile) setSide('left');
+        await c.wait(250);
+        setSide('rail'); cursorHide();
         await c.wait(300);
       },
 
       async table(c) {
-        cursorHide(); closePopover(); buildShell(); active('users'); route('admin/users'); view('vUsers');
+        cursorHide(); closePopover(); termShow(''); buildShell(); active('users'); route('admin/users'); view('vUsers');
         tableReset(); net('GET', '/admin/users', '200');
         status('<i class="spin"></i>editing <b>users_table.go</b>');
         await typeAll(TABLE, {
+          gen: async c => runGen('User', c),
           c0: async c => addCol(0, c),
           c1: async c => { addCol(1, c); show(F('#searchWrap'), c); },
           c2: async c => addCol(2, c),
           c3: async c => addCol(3, c),
-          filter: async c => show(F('#pinned'), c),
+          filter: async c => show(F('#roleTabs'), c),
         }, c);
         done();
         if (c.instant) return;
@@ -391,14 +405,15 @@
         s.value = ''; clr.style.display = 'none'; s.removeAttribute('data-mock-focus');
         net('GET', '/admin/users/table/data', '200'); filterRows(() => true);
         await c.wait(600);
-        // the Role filter pinned above the table
-        const fr = F('#filter-Role');
-        await cursorTo(fr, c, .3); await click(fr, c); fr.setAttribute('data-mock-focus', '');
-        await typeInto(fr, 'admin', c, 100);
-        await c.wait(300);
+        // the Role tab filter pinned in the toolbar
+        const tab = F('#roleTabs [data-filter-key="admin"]');
+        await cursorTo(tab, c, .5); await click(tab, c);
+        selectTab('admin');
         net('GET', '/admin/users/table/data?filter[Role]=admin', '200'); filterRows(tr => tr.dataset.role === 'admin');
-        await c.wait(1400);
-        fr.value = ''; fr.removeAttribute('data-mock-focus');
+        await c.wait(1600);
+        // clicking the selected tab again clears the filter
+        await click(tab, c);
+        selectTab(null);
         net('GET', '/admin/users/table/data', '200'); filterRows(() => true);
         await c.wait(600);
         // sortable ID column
@@ -413,10 +428,11 @@
       },
 
       async form(c) {
-        cursorHide(); closePopover(); buildShell(); active('appts'); route('admin/appointments/create'); view('vCreate');
-        formReset(); net('GET', '/admin/appointments/create', '200');
+        cursorHide(); closePopover(); termShow(''); buildShell(); active('appts'); route('admin/appointments'); view('vCreate');
+        formReset(); net('GET', '/admin/appointments', '200');
         status('<i class="spin"></i>editing <b>appointment_form.go</b>');
         await typeAll(FORM, {
+          gen: async c => runGen('Appointment', c),
           form: async c => show(field('footer'), c),
           title: async c => show(field('title'), c),
           switch: async c => show(field('switch'), c),
@@ -428,7 +444,7 @@
         // 1. the Live() switch: the server re-renders the form and StartsAt becomes visible
         const sw = F('#HasTime');
         await cursorTo(sw, c, .5, .5); await click(sw, c); sw.checked = true;
-        net('POST', `/admin/appointments/create/form/live?feid=${FEID}`, '200 · outerMorph');
+        net('POST', `/admin/appointments/form/live?feid=${FEID}`, '200 · outerMorph');
         await c.wait(320);
         show(field('starts'), c); flash(field('starts'));
         await c.wait(1200);
@@ -451,7 +467,7 @@
         const btn = F('#submitBtn'), spin = btn.querySelector('svg');
         await cursorTo(btn, c, .4); await click(btn, c); spin.classList.add('htmx-request');
         await c.wait(650); spin.classList.remove('htmx-request');
-        net('POST', `/admin/appointments/create/form/action?feid=${FEID}`, '422 · validation');
+        net('POST', `/admin/appointments/form/action?feid=${FEID}`, '422 · validation');
         F('#Title').setAttribute('aria-invalid', 'true'); F('#titleError').removeAttribute('data-mock-off'); flash(field('title'));
         await c.wait(1300);
         // 4. fill it in
@@ -460,12 +476,12 @@
         await typeInto(ti, 'Annual check-up', c, 55);
         ti.removeAttribute('data-mock-focus');
         await c.wait(300);
-        // 5. submit: 200, then HX-Location reloads the create page
+        // 5. submit: 200, then HX-Location reloads the page
         await cursorTo(btn, c, .4); await click(btn, c); spin.classList.add('htmx-request');
         await c.wait(650); spin.classList.remove('htmx-request');
-        net('POST', `/admin/appointments/create/form/action?feid=${FEID}`, '200 · HX-Location');
+        net('POST', `/admin/appointments/form/action?feid=${FEID}`, '200 · HX-Location');
         await c.wait(400);
-        net('GET', '/admin/appointments/create', '200 · morph #content');
+        net('GET', '/admin/appointments', '200 · morph #content');
         formReset(); ['footer', 'title', 'switch', 'type'].forEach(f => field(f).removeAttribute('data-mock-off'));
         flashContent(); cursorHide();
         await c.wait(1600);
@@ -796,6 +812,7 @@
       { id: 1040, name: 'Alan Turing', status: 'shipped', total: '$96.50' },
     ];
     let rows = [], changed = null;
+    const MAX_ROWS = 4; // START plus the order the job adds
 
     const viewers = $$('.browser', demo).map(b => ({ who: b.dataset.who, frame: $('iframe', b), body: $('.browser-body', b), mark: $('.mark', b), st: $('[data-st]', b), D: null, scale: 1, paused: false }));
     const attach = v => new Promise(res => {
@@ -815,7 +832,9 @@
       if (W <= 0) return;
       const vw = Math.max(440, W), s = W / vw;
       v.frame.style.width = vw + 'px';
-      const h = Math.ceil(v.D.querySelector('.mock-page').getBoundingClientRect().height);
+      // size for the most rows the story ever shows, so the frame never grows or shrinks mid-loop
+      const trs = v.D.querySelectorAll('#table-body-orders tr'), rh = trs.length ? trs[0].getBoundingClientRect().height : 0;
+      const h = Math.ceil(v.D.querySelector('.mock-page').getBoundingClientRect().height + Math.max(0, MAX_ROWS - trs.length) * rh);
       Object.assign(v.frame.style, { height: h + 'px', transform: s === 1 ? 'none' : `scale(${s})` });
       v.body.style.height = Math.round(h * s) + 'px';
       v.scale = s;

@@ -1,0 +1,41 @@
+/* Preview: "Obsidian" — a darker, flatter take on the Platinum dark theme.
+   Loaded on top of site.css; only touches html[data-theme="dark"]. */
+:root[data-theme="dark"] {
+  --bg: #07080a; --bg-2: #0c0e11; --bg-3: #121519;
+  --line: rgba(255, 255, 255, .065); --line-2: rgba(255, 255, 255, .11);
+  --ink: #f3f5f8; --ink-2: #9ba2ad; --ink-3: #6a717c;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, .02), 0 40px 80px -40px rgba(0, 0, 0, .9);
+  --raise: none;
+  --light: rgba(0, 173, 216, .07);
+  --acc: #00add8; --acc-ink: #02141a; --acc-text: #5fd3ef; --hot-1: #e9fbff; --hot-2: #00add8; --glow: rgba(0, 173, 216, .09);
+  --btn: #f3f5f8; --btn-ink: #07080a;
+  --metal: linear-gradient(145deg, #4a505a 0%, #1a1d22 42%, #343941 62%, #0e1013 100%); --metal-ink: #f3f5f8;
+  --ed-bg: #0a0c0f; --ed-line: rgba(255, 255, 255, .06); --ed-line-2: rgba(255, 255, 255, .1);
+  --r-lg: 14px; --r: 10px;
+}
+
+/* the top light becomes a faint teal glow instead of a grey wash */
+html[data-theme="dark"] .grid-bg { background: radial-gradient(ellipse 60% 50% at 30% 0%, var(--light), transparent 70%); }
+html[data-theme="dark"] .topbar { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+
+/* surfaces: hairlines and a whisper of top highlight, no raised bevels */
+html[data-theme="dark"] .datasheet,
+html[data-theme="dark"] .forge,
+html[data-theme="dark"] .registry,
+html[data-theme="dark"] .screen,
+html[data-theme="dark"] .browser,
+html[data-theme="dark"] .live-log,
+html[data-theme="dark"] .ag-cmp,
+html[data-theme="dark"] .try-hints,
+html[data-theme="dark"] .ship,
+html[data-theme="dark"] .sp:not(.sp-typed) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .028), rgba(255, 255, 255, 0) 120px), var(--bg-2);
+}
+html[data-theme="dark"] .btn:not(.primary) { background: transparent; }
+html[data-theme="dark"] .btn.primary { box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 24px -10px rgba(0, 173, 216, .45); }
+html[data-theme="dark"] .install { background: rgba(255, 255, 255, .03); }
+html[data-theme="dark"] .tag { background: rgba(0, 173, 216, .08); border-color: rgba(0, 173, 216, .3); }
+
+/* type: headings a touch brighter, body a touch quieter */
+html[data-theme="dark"] .hero h1 { letter-spacing: -.035em; }
+html[data-theme="dark"] .section { border-top-color: var(--line); }

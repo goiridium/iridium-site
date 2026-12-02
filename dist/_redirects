@@ -1,2 +1,3 @@
 /plugins/ /plugins 301
+/ideas/ /ideas 301
 /plugins/:author/:id/ /plugins/:author/:id 301
