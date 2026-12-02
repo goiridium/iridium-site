@@ -4,7 +4,7 @@
     "name": "Iridium Layout Manager",
     "authorId": "august",
     "description": "Allow users to customize their dashboard layouts.",
-    "githubRepo": "asosick/iridium_layout_manager",
+    "githubRepo": "goiridium/iridium-layout-manager",
     "tags": [
       "widgets",
       "dashboard",
@@ -26,7 +26,7 @@
     "name": "Iridium Logger",
     "authorId": "august",
     "description": "Custom logging component with better visuals and live streaming",
-    "githubRepo": "asosick/iridium-logger",
+    "githubRepo": "goiridium/iridium-logger",
     "tags": [
       "component",
       "dark-mode"
