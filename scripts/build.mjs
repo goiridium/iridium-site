@@ -18,7 +18,7 @@ const OUT = path.join(ROOT, 'dist');
 
 export const SITE = {
   url: 'https://goiridium.dev',
-  title: 'Iridium — Admin panels, forged in Go',
+  title: 'Iridium — Admin panels in plain Go',
   description: 'Iridium is an htmx-powered admin panel framework for Go. Build typed, reactive back-offices in Go and ship them as a single binary.',
   docs: 'https://docs.goiridium.dev',
   demo: 'https://demo.goiridium.dev/admin/login',
@@ -156,7 +156,7 @@ function footer() {
   <div class="wrap foot-in">
     <div class="foot-brand">
       <div class="el-tile" aria-hidden="true"><span class="z">77</span><span class="sym">Ir</span><span class="nm">Iridium</span><span class="cfg">[Xe] 4f¹⁴ 5d⁷ 6s²</span></div>
-      <p>Admin panels, forged in Go.<br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
+      <p>Admin panels in plain Go.<br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
     </div>
     <div class="foot-cols">
       <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a><a href="/ideas">Ideas</a></div>
