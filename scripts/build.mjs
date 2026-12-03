@@ -23,7 +23,7 @@ export const SITE = {
   docs: 'https://docs.goiridium.dev',
   demo: 'https://demo.goiridium.dev/admin/login',
   github: 'https://github.com/goiridium/iridium',
-  discord: 'https://discord.gg/WpCQ3EVRwg',
+  discussions: 'https://github.com/goiridium/iridium/discussions',
   sponsor: 'https://github.com/sponsors/asosick',
   pluginGuide: 'https://docs.goiridium.dev/v1/plugins/',
   install: 'go get github.com/goiridium/iridium',
@@ -160,7 +160,7 @@ function footer() {
     </div>
     <div class="foot-cols">
       <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a><a href="/ideas">Ideas</a></div>
-      <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discord}">Discord</a><a href="${SITE.sponsor}">Sponsor</a></div>
+      <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discussions}">Discussions</a><a href="${SITE.sponsor}">Sponsor</a></div>
     </div>
   </div>
   <div class="wrap foot-base"><span>© ${new Date().getUTCFullYear()} <a href="https://sosick.ca">August Sosick</a> · Iridium is MIT licensed</span><span>Built in Toronto <span role="img" aria-label="Canada">🇨🇦</span> · goiridium.dev</span></div>
@@ -227,7 +227,7 @@ function directory(list) {
     <div class="eyebrow"><span class="dot"></span>Plugin directory <span class="sep">/</span> ${n} plugin${n === 1 ? '' : 's'}</div>
     <h1 class="page-title">Plugins</h1>
     <p class="lede">Fields, pages, widgets and drivers built for Iridium. Plugins are plain Go modules: <b>go get one and drop it into your panel.</b></p>
-    <div class="ctas"><a class="btn primary" href="${SITE.pluginGuide}">Write a plugin →</a><a class="btn" href="${SITE.discord}">Share yours on Discord</a></div>
+    <div class="ctas"><a class="btn primary" href="${SITE.pluginGuide}">Write a plugin →</a><a class="btn" href="${SITE.discussions}">Share yours in Discussions</a></div>
   </div>
 </header>
 <div class="wrap">
@@ -243,8 +243,8 @@ ${list.map(card).join('\n')}
   <div class="empty" id="empty" hidden><h2>No plugins match</h2><p>Try another search or <button type="button" data-clear>clear the filters</button>, or <a href="${SITE.pluginGuide}">write the plugin you're looking for</a>.</p></div>
   <button class="btn more-btn" type="button" id="more" hidden>Show more</button>
   <section class="submit-band" aria-labelledby="submit-h">
-    <div><h2 id="submit-h">Built a plugin?</h2><p>Any Go module that adds fields, pages, widgets or drivers to Iridium can be listed here. Follow the plugin guide, then share the repository on Discord and we'll add it to the directory.</p></div>
-    <div class="ctas"><a class="btn primary" href="${SITE.pluginGuide}">Plugin guide</a><a class="btn" href="${SITE.discord}">Discord</a></div>
+    <div><h2 id="submit-h">Built a plugin?</h2><p>Any Go module that adds fields, pages, widgets or drivers to Iridium can be listed here. Follow the plugin guide, then share the repository in GitHub Discussions and we'll add it to the directory.</p></div>
+    <div class="ctas"><a class="btn primary" href="${SITE.pluginGuide}">Plugin guide</a><a class="btn" href="${SITE.discussions}">Discussions</a></div>
   </section>
 </div>`;
 }
@@ -353,7 +353,7 @@ export async function build({ quiet = false } = {}) {
     urlPath: '/plugins', active: 'plugins',
   }, directory(plugins), assets, ['plugins.js']));
 
-  const pluginCta = `<a class="btn primary" href="${SITE.pluginGuide}">Write a plugin →</a><a class="btn" href="${SITE.discord}">Share yours on Discord</a>`;
+  const pluginCta = `<a class="btn primary" href="${SITE.pluginGuide}">Write a plugin →</a><a class="btn" href="${SITE.discussions}">Share yours in Discussions</a>`;
   const ideasBody = (await fs.readFile(path.join(ROOT, 'site/pages/ideas.html'), 'utf8')).replaceAll('{{plugin-cta}}', pluginCta);
   await write('ideas.html', layout({
     title: 'Ideas — Iridium',
