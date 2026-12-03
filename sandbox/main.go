@@ -22,6 +22,9 @@ func newHandler() http.Handler {
 	cfg := iridiumconfig.New()
 	cfg.AppName = "Iridium"
 	cfg.InternalLogLevel = iridiumconfig.LogLevelError
+	// The app runs in the visitor's browser, so search and live inputs refresh
+	// on every keystroke instead of waiting for the user to pause.
+	cfg.InputDebounceMs = 0
 	// Everything runs in the visitor's browser, so these keys guard nothing.
 	// They're fixed because the browser restarts idle service workers, and a
 	// form rendered before a restart must still verify after it.
