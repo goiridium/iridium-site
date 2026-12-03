@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
-	"github.com/goiridium/iridium/core/context/ctxForm"
+	"github.com/goiridium/iridium/core/context/ctxform"
 	"github.com/goiridium/iridium/core/formstate"
 	"github.com/goiridium/iridium/core/notification"
 )
@@ -61,7 +61,7 @@ func baseForm() *ShipmentForm {
 func GetShipmentForm() *ShipmentForm {
 	return baseForm().
 		SubmitLabel("Save").
-		Action(func(ctx *ctxForm.FormSubmit[Shipment]) error {
+		Action(func(ctx *ctxform.FormSubmit[Shipment]) error {
 			m, err := ctx.Save()
 			if err != nil {
 				return err
@@ -74,7 +74,7 @@ func GetShipmentForm() *ShipmentForm {
 func GetCreateForm() *ShipmentForm {
 	return baseForm().
 		SubmitLabel("Create").
-		Action(func(ctx *ctxForm.FormSubmit[Shipment]) error {
+		Action(func(ctx *ctxform.FormSubmit[Shipment]) error {
 			m, err := ctx.FormModel()
 			if err != nil {
 				return err
@@ -92,7 +92,7 @@ func GetCreateForm() *ShipmentForm {
 // GetReassignForm opens from the bulk action with the selected rows' IDs.
 func GetReassignForm() *ShipmentForm {
 	return Form().
-		MutateStateBeforeFill(func(ctx *ctxForm.FormSubmit[Shipment]) error {
+		MutateStateBeforeFill(func(ctx *ctxform.FormSubmit[Shipment]) error {
 			if err := ctx.Request.ParseForm(); err != nil {
 				return err
 			}
@@ -114,12 +114,12 @@ func GetReassignForm() *ShipmentForm {
 				Multiple().
 				ReadOnly().
 				NoImplicitRules().
-				OptionsFn(func(ctx *ctxForm.Field[Shipment]) []Pair {
+				OptionsFn(func(ctx *ctxform.Field[Shipment]) []Pair {
 					ids, _ := ctx.GetAs[[]string]("IDs")
 					return refOptions(ids)
 				}),
 		).
-		Action(func(ctx *ctxForm.FormSubmit[Shipment]) error {
+		Action(func(ctx *ctxform.FormSubmit[Shipment]) error {
 			v := ctx.FormValues()
 			carrier, ids := v.Get("Carrier"), v["IDs"]
 			for _, id := range ids {

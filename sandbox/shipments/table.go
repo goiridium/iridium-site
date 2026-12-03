@@ -8,9 +8,9 @@ import (
 	"github.com/goiridium/iridium-icons/icon"
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/collections"
-	"github.com/goiridium/iridium/core/context/ctxBase"
-	"github.com/goiridium/iridium/core/context/ctxDriver"
-	"github.com/goiridium/iridium/core/context/ctxTable"
+	"github.com/goiridium/iridium/core/context/ctxbase"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxtable"
 	"github.com/goiridium/iridium/core/driver"
 	"github.com/goiridium/iridium/core/driver/slicedriver"
 	"github.com/goiridium/iridium/core/notification"
@@ -78,7 +78,7 @@ func GetShipmentsTable() *ShipmentTable {
 				RequiresConfirmation().
 				ConfirmationTitle("Reset the demo?").
 				ConfirmationMessage("Puts back the 2,400 generated shipments.").
-				Callback(func(ctx *ctxTable.Table[Shipment]) error {
+				Callback(func(ctx *ctxtable.Table[Shipment]) error {
 					Reset()
 					changed()
 					notification.New("Demo reset").Description("2,400 shipments, as new.").Success().Send(ctx)
@@ -102,14 +102,14 @@ func GetShipmentsTable() *ShipmentTable {
 				Sortable().
 				Resizable().
 				Toggleable().
-				StateFn(func(_ string, ctx *ctxDriver.TableCell[Shipment]) string {
+				StateFn(func(_ string, ctx *ctxdriver.TableCell[Shipment]) string {
 					return ctx.Model.Origin + " → " + ctx.Model.Destination
 				}),
 			SelectColumn("Carrier").
 				Options(carrierOptions()).
 				Sortable().
 				Toggleable().
-				UpdateUsing(func(state string, ctx *ctxTable.InlineEdit[Shipment]) error {
+				UpdateUsing(func(state string, ctx *ctxtable.InlineEdit[Shipment]) error {
 					if err := updateByID(ctx.Model.ID, func(s *Shipment) { s.Carrier = state }); err != nil {
 						return err
 					}
@@ -119,12 +119,12 @@ func GetShipmentsTable() *ShipmentTable {
 			BadgeColumn("Status").
 				Sortable().
 				Toggleable().
-				CustomColorFn(func(ctx *ctxDriver.TableCell[Shipment]) string { return statusColors[ctx.Model.Status] }).
-				StateFn(func(v string, _ *ctxDriver.TableCell[Shipment]) string { return statusLabels[v] }),
+				CustomColorFn(func(ctx *ctxdriver.TableCell[Shipment]) string { return statusColors[ctx.Model.Status] }).
+				StateFn(func(v string, _ *ctxdriver.TableCell[Shipment]) string { return statusLabels[v] }),
 			IconColumn("Priority").
 				Sortable().
 				Toggleable().
-				IconFn(func(ctx *ctxDriver.TableCell[Shipment]) *icon.Icon {
+				IconFn(func(ctx *ctxdriver.TableCell[Shipment]) *icon.Icon {
 					switch ctx.Model.Priority {
 					case "high":
 						return icons.ChevronsUp
@@ -133,7 +133,7 @@ func GetShipmentsTable() *ShipmentTable {
 					}
 					return icons.Minus
 				}).
-				CellTooltipFn(func(ctx *ctxDriver.TableCell[Shipment]) string { return ctx.Model.Priority + " priority" }),
+				CellTooltipFn(func(ctx *ctxdriver.TableCell[Shipment]) string { return ctx.Model.Priority + " priority" }),
 			TextColumn("Packages").
 				Label("Pkgs").
 				Sortable().
@@ -141,16 +141,16 @@ func GetShipmentsTable() *ShipmentTable {
 			TextColumn("Weight").
 				Sortable().
 				Toggleable().
-				StateFn(func(_ string, ctx *ctxDriver.TableCell[Shipment]) string {
+				StateFn(func(_ string, ctx *ctxdriver.TableCell[Shipment]) string {
 					return fmt.Sprintf("%.1f kg", ctx.Model.Weight)
 				}),
 			TextColumn("ETA").
 				Sortable().
 				Toggleable().
-				StateFn(func(_ string, ctx *ctxDriver.TableCell[Shipment]) string {
+				StateFn(func(_ string, ctx *ctxdriver.TableCell[Shipment]) string {
 					return ctx.Model.ETA.Format("Jan 2 · 15:04")
 				}).
-				CellTooltipFn(func(ctx *ctxDriver.TableCell[Shipment]) string {
+				CellTooltipFn(func(ctx *ctxdriver.TableCell[Shipment]) string {
 					return ctx.Model.ETA.Format("Monday, January 2, 2006 at 15:04 MST")
 				}),
 		).
@@ -188,25 +188,25 @@ func GetShipmentsTable() *ShipmentTable {
 					MenuAction("Hold").
 						GroupName("Shipment").
 						Icon(icons.Pause).
-						HiddenFn(func(ctx *ctxTable.TableRowAction[Shipment]) bool {
+						HiddenFn(func(ctx *ctxtable.TableRowAction[Shipment]) bool {
 							return ctx.Model.Status == OnHold || ctx.Model.Status == Delivered
 						}).
-						Callback(func(ctx *ctxTable.TableRowAction[Shipment]) error {
+						Callback(func(ctx *ctxtable.TableRowAction[Shipment]) error {
 							return setStatus(ctx, []Shipment{*ctx.Model}, OnHold, "held")
 						}),
 					MenuAction("Release").
 						GroupName("Shipment").
 						Icon(icons.Play).
-						HiddenFn(func(ctx *ctxTable.TableRowAction[Shipment]) bool { return ctx.Model.Status != OnHold }).
-						Callback(func(ctx *ctxTable.TableRowAction[Shipment]) error {
+						HiddenFn(func(ctx *ctxtable.TableRowAction[Shipment]) bool { return ctx.Model.Status != OnHold }).
+						Callback(func(ctx *ctxtable.TableRowAction[Shipment]) error {
 							return setStatus(ctx, []Shipment{*ctx.Model}, InTransit, "released")
 						}),
 					MenuAction("Delivered").
 						Label("Mark delivered").
 						GroupName("Shipment").
 						Icon(icons.PackageCheck).
-						HiddenFn(func(ctx *ctxTable.TableRowAction[Shipment]) bool { return ctx.Model.Status == Delivered }).
-						Callback(func(ctx *ctxTable.TableRowAction[Shipment]) error {
+						HiddenFn(func(ctx *ctxtable.TableRowAction[Shipment]) bool { return ctx.Model.Status == Delivered }).
+						Callback(func(ctx *ctxtable.TableRowAction[Shipment]) error {
 							return setStatus(ctx, []Shipment{*ctx.Model}, Delivered, "marked delivered")
 						}),
 					MenuAction("Delete").
@@ -215,7 +215,7 @@ func GetShipmentsTable() *ShipmentTable {
 						RequiresConfirmation().
 						ConfirmationTitle("Delete this shipment?").
 						ConfirmationMessage("It goes back when you reset the demo.").
-						Callback(func(ctx *ctxTable.TableRowAction[Shipment]) error {
+						Callback(func(ctx *ctxtable.TableRowAction[Shipment]) error {
 							return remove(ctx, []Shipment{*ctx.Model})
 						}),
 				),
@@ -228,13 +228,13 @@ func GetShipmentsTable() *ShipmentTable {
 				RequiresConfirmation().
 				ConfirmationTitle("Hold these shipments?").
 				ConfirmationMessage("They stay on hold until you release them.").
-				Callback(func(ctx *ctxTable.TableBulkAction[Shipment]) error {
+				Callback(func(ctx *ctxtable.TableBulkAction[Shipment]) error {
 					return setStatus(ctx, ctx.Models, OnHold, "held")
 				}),
 			BulkAction("Release").
 				Icon(icons.Play).
 				Secondary().
-				Callback(func(ctx *ctxTable.TableBulkAction[Shipment]) error {
+				Callback(func(ctx *ctxtable.TableBulkAction[Shipment]) error {
 					return setStatus(ctx, ctx.Models, InTransit, "released")
 				}),
 			BulkAction("Reassign").
@@ -253,7 +253,7 @@ func GetShipmentsTable() *ShipmentTable {
 				RequiresConfirmation().
 				ConfirmationTitle("Delete these shipments?").
 				ConfirmationMessage("They come back when you reset the demo.").
-				Callback(func(ctx *ctxTable.TableBulkAction[Shipment]) error {
+				Callback(func(ctx *ctxtable.TableBulkAction[Shipment]) error {
 					return remove(ctx, ctx.Models)
 				}),
 		)
@@ -275,7 +275,7 @@ func statusOptions() []collections.Pair[string, string] {
 	return out
 }
 
-func setStatus(ctx ctxBase.CustomContext, rows []Shipment, status, verb string) error {
+func setStatus(ctx ctxbase.CustomContext, rows []Shipment, status, verb string) error {
 	for _, r := range rows {
 		if err := updateByID(r.ID, func(s *Shipment) { s.Status = status }); err != nil {
 			return err
@@ -286,7 +286,7 @@ func setStatus(ctx ctxBase.CustomContext, rows []Shipment, status, verb string) 
 	return nil
 }
 
-func remove(ctx ctxBase.CustomContext, rows []Shipment) error {
+func remove(ctx ctxbase.CustomContext, rows []Shipment) error {
 	ids := map[string]bool{}
 	for _, r := range rows {
 		ids[r.ID] = true
