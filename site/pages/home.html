@@ -146,7 +146,7 @@
 
       <article class="spec reveal">
         <div class="id">Ir-03 · agnostic</div>
-        <div><h3>Tables and forms on any data source</h3><p>A table or form reads and writes its records through a driver. Iridium ships drivers for GORM and for plain Go slices. For anything else, such as a REST API or sqlc queries, implement <code>driver.IDriver[T]</code> and the same table or form works on it. <code>DriverFn</code> can choose the driver per request.</p></div>
+        <div><h3>Tables and forms on any data source</h3><p>A table or form reads and writes its records through a driver: one based on GORM, one based on plain Go slices, or your own for any other data source. Forms can also run with no driver at all, loading and acting on their data however you like.</p></div>
         <div class="sp" id="spData" aria-hidden="true">
           <div class="sp-bar"><span>one table, any data source</span><span class="sp-live">live</span></div>
           <div class="sd">
