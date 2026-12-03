@@ -5,7 +5,7 @@ widgets or arbitrary <code>templ</code> components) from a gallery of live previ
 drag them onto the page, drag-to-reorder, resize their column span, and
 commit the result. Layouts are kept on the server per user, with hooks to
 store committed layouts in your own database.</p>
-<p><img src="https://raw.githubusercontent.com/asosick/iridium_layout_manager/main/docs/images/gallery.png" alt="Editing a dashboard: the block gallery open along the bottom of the page, with a live preview of every block"></p>
+<p><img src="https://raw.githubusercontent.com/goiridium/iridium-layout-manager/main/docs/images/gallery.png" alt="Editing a dashboard: the block gallery open along the bottom of the page, with a live preview of every block"></p>
 <p>Ported from the <a href="https://github.com/asosick/filament-layout-manager" target="_blank" rel="noopener noreferrer">FilamentPHP Filament Layout Manager</a>
 plugin to Iridium&#39;s HTMX + Alpine + templ stack.</p>
 <p>Drag-to-reorder is powered by the Alpine Sort plugin that Iridium already bundles.</p>
@@ -42,7 +42,7 @@ The beauty of Go is its duck typing lets you mix and match your custom code into
             ),
             layoutmgr.WidgetBlock(<span class="hljs-string">&quot;salesStats&quot;</span>, <span class="hljs-string">&quot;Sales stats&quot;</span>, salesStats),
         ).
-        GridColumns(<span class="hljs-number">3</span>)
+        GridColumns(<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-type">int</span>{<span class="hljs-string">&quot;xs&quot;</span>: <span class="hljs-number">1</span>, <span class="hljs-string">&quot;md&quot;</span>: <span class="hljs-number">2</span>, <span class="hljs-string">&quot;lg&quot;</span>: <span class="hljs-number">3</span>})
 
     mux := http.NewServeMux()
     p := panel.New(mux).Path(<span class="hljs-string">&quot;admin&quot;</span>).PanelItems(dashboard)
@@ -60,7 +60,8 @@ user edits again, while view mode always shows the committed arrangement.</p>
 <p>Blocks flow in order, left to right and top to bottom, each spanning as many
 small rows as its content needs (masonry), so a tall widget does not force
 unrelated shorter widgets to leave an empty row beneath them, and the order on
-screen is the order stored. Under 32rem of width the grid becomes one column.</p>
+screen is the order stored. The grid&#39;s columns change with the screen&#39;s width
+(see <a href="#heading-columns-per-screen-size" class="hash-link">Columns per screen size</a>).</p>
 <h2 id="heading-block-kinds">Block kinds</h2>
 <table>
 <thead>
@@ -98,7 +99,7 @@ previews of the first cards start loading as soon as the page is being
 edited, and the rest as they scroll into view; each stays behind a
 placeholder until its block has drawn itself, then fades in. A preview is
 inert: nothing in it takes focus or clicks.</p>
-<p><img src="https://raw.githubusercontent.com/asosick/iridium_layout_manager/main/docs/images/drag.png" alt="Dragging a card onto the grid: the block's slot opens between two blocks, and the sheet steps down to a strip"></p>
+<p><img src="https://raw.githubusercontent.com/goiridium/iridium-layout-manager/main/docs/images/drag.png" alt="Dragging a card onto the grid: the block's slot opens between two blocks, and the sheet steps down to a strip"></p>
 <p>Drag a card onto the grid and the sheet steps down to a strip, the grid opens
 a slot where the block will land (the block itself, faded, at the size it will
 be placed), and the blocks around it slide aside. Release to place it there;
@@ -117,8 +118,8 @@ through its request and to an Iridium widget through its context&#39;s:</p>
     <span class="hljs-keyword">return</span> cameraStream(cam)
 })
 
-chart.New[*ctxWidget.Widget](<span class="hljs-string">&quot;traffic&quot;</span>).
-    ChartDataFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxWidget.Widget)</span></span> <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]any {
+chart.New[*ctxwidget.Widget](<span class="hljs-string">&quot;traffic&quot;</span>).
+    ChartDataFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxwidget.Widget)</span></span> <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]any {
         <span class="hljs-keyword">if</span> layoutmgr.IsPreview(ctx.GetRequest()) {
             <span class="hljs-keyword">return</span> sampleTraffic <span class="hljs-comment">// no query for the gallery</span>
         }
@@ -143,7 +144,8 @@ block ID (<code>ctxkeys.FEIDOverride</code>), so a block can keep settings per i
 <h2 id="heading-configuration">Configuration</h2>
 <pre><code class="hljs language-go">layoutmgr.NewLayoutManagerPage(<span class="hljs-string">&quot;Dashboard&quot;</span>, <span class="hljs-string">&quot;dashboard&quot;</span>).
     Blocks(...).
-    GridColumns(<span class="hljs-number">3</span>).            <span class="hljs-comment">// 1..N column grid</span>
+    GridColumns(<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-type">int</span>{<span class="hljs-string">&quot;xs&quot;</span>: <span class="hljs-number">1</span>, <span class="hljs-string">&quot;md&quot;</span>: <span class="hljs-number">2</span>, <span class="hljs-string">&quot;xl&quot;</span>: <span class="hljs-number">4</span>}). <span class="hljs-comment">// columns per breakpoint</span>
+    <span class="hljs-comment">// or GridColumnsFixed(3)  // the same columns at every width, phones included</span>
     LayoutCount(<span class="hljs-number">3</span>).            <span class="hljs-comment">// fix the number of pages (default: users add their own)</span>
     RenamablePages(<span class="hljs-literal">true</span>).      <span class="hljs-comment">// users can name their pages (default true)</span>
     Heading(<span class="hljs-string">&quot;My Dashboard&quot;</span>).   <span class="hljs-comment">// override the H1</span>
@@ -161,6 +163,53 @@ page header, at the right beside the title. When it wraps onto two rows, both
 keep to the right edge. A page with no title (<code>Title(&quot;&quot;)</code>, and no description)
 gives the toolbar the whole header, at the left as an Iridium page&#39;s actions
 are, or at the right with <code>AlignToolbarRight()</code>.</p>
+<h3 id="heading-columns-per-screen-size">Columns per screen size</h3>
+<p><code>GridColumns</code> takes a column count per breakpoint, like Iridium&#39;s own
+<code>SchemaColumns</code> and <code>HeaderColumns</code>, and <code>GridColumnsFixed(n)</code> is the
+shorthand for one count at every width. The keys are Iridium&#39;s breakpoints, at
+its viewport widths:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>xs</code></td>
+<td>any width</td>
+</tr>
+<tr>
+<td><code>sm</code></td>
+<td>640px</td>
+</tr>
+<tr>
+<td><code>md</code></td>
+<td>768px</td>
+</tr>
+<tr>
+<td><code>lg</code></td>
+<td>1024px</td>
+</tr>
+<tr>
+<td><code>xl</code></td>
+<td>1280px</td>
+</tr>
+<tr>
+<td><code>2xl</code></td>
+<td>1536px</td>
+</tr>
+</tbody></table>
+<p>Each count applies from its breakpoint up until a larger one sets another, and
+<code>xs</code> is 1 unless you give it. So <code>{&quot;xs&quot;: 1, &quot;md&quot;: 2, &quot;xl&quot;: 4}</code> gives phones one
+column, tablets and laptops two, and desktops four. Without <code>GridColumns</code> a
+page has <code>{&quot;xs&quot;: 1, &quot;sm&quot;: 2}</code>.</p>
+<p>Blocks are resized in the columns of the page at its widest (four above), and
+keep their share of the page where it has fewer columns, rounded up: a block
+two of four columns wide takes one of two, one three of four wide takes all of
+two, and on one column every block is full width. Resizing a block on a
+narrower screen stores its span in the widest columns too, so a block dragged
+to full width on a tablet is full width on a desktop as well.</p>
 <h3 id="heading-multiple-pages">Multiple pages</h3>
 <p>Each user arranges one or more pages independently. Buttons at the top switch
 between them, and the keys <code>1</code>..<code>9</code> jump straight to a page (not while typing
@@ -194,12 +243,20 @@ dialog in which the user chooses, for the page shown, how many columns it has
 Compact, Tight or None. A page starts with <code>GridColumns</code> and the spacing its
 vertical padding gives. Like any other edit, Done keeps the choice and Reset
 or Cancel undoes it.</p>
-<p><img src="https://raw.githubusercontent.com/asosick/iridium_layout_manager/main/docs/images/settings.png" alt="The page settings dialog over a dashboard in edit mode: four columns and compact spacing chosen for the page shown"></p>
+<p>The number of columns is the page&#39;s count on the widest screens, and smaller
+screens keep theirs, up to that number: on a page of
+<code>{&quot;xs&quot;: 1, &quot;md&quot;: 2, &quot;lg&quot;: 4}</code>, choosing 6 gives <code>{&quot;xs&quot;: 1, &quot;md&quot;: 2, &quot;lg&quot;: 6}</code>.
+Under <strong>Columns per screen size</strong> the user chooses the columns for each
+breakpoint (Phones, Large phones, Tablets, Laptops, Desktops and Wide screens),
+and the size of the screen they are on is marked.</p>
+<p><img src="https://raw.githubusercontent.com/goiridium/iridium-layout-manager/main/docs/images/settings.png" alt="The page settings dialog over a dashboard in edit mode: four columns and compact spacing chosen for the page shown"></p>
 <p>When a page&#39;s number of columns changes, a block as wide as the page stays as
 wide as the page; the others keep their span, up to the new number of columns.
 The choices are kept with each page in the <code>LayoutState</code>
-(<code>{&quot;columns&quot;:4,&quot;spacing&quot;:&quot;compact&quot;,…}</code>, only when they differ from the page&#39;s
-own), so a <code>SaveHook</code> stores them with the rest. Without <code>Settings()</code> they are
+(<code>{&quot;columns&quot;:4,&quot;spacing&quot;:&quot;compact&quot;,…}</code>, with
+<code>&quot;columnBreakpoints&quot;:{&quot;xs&quot;:1,…,&quot;2xl&quot;:4}</code> when the user chose columns per
+screen size, only when they differ from the page&#39;s own), so a <code>SaveHook</code>
+stores them with the rest. Without <code>Settings()</code> they are
 not offered, and stored ones are ignored.</p>
 <h3 id="heading-persistence">Persistence</h3>
 <p>The plugin keeps each user&#39;s layouts in the server&#39;s memory, per page: the
@@ -256,7 +313,6 @@ mode:</p>
 <pre><code class="hljs language-bash">npm install &amp;&amp; npx playwright install chromium firefox webkit</code></pre>
 <pre><code class="hljs language-bash">npx playwright <span class="hljs-built_in">test</span></code></pre>
 <p>Known defects are kept as expected failures (<code>test.fail()</code>) with their number
-in the title. A fix makes its marker fail, so remove the marker with the fix.
-<code>TESTING_REPORT.md</code> lists them.</p>
+in the title. A fix makes its marker fail, so remove the marker with the fix.</p>
 <h2 id="heading-license">License</h2>
 <p>MIT</p>

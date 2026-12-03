@@ -80,7 +80,7 @@ page := pages.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <p>Use <code>Directory</code> and <code>SourceFn</code> on the field to resolve the selected filename from the current form request:</p>
 <pre><code class="hljs language-go">iridiumlogs.New[Model](<span class="hljs-string">&quot;RuntimeLogs&quot;</span>, <span class="hljs-string">&quot;/admin/logs/stream&quot;</span>).
 	Directory(<span class="hljs-string">&quot;logs&quot;</span>).
-	SourceFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxForm.Field[Model])</span></span> <span class="hljs-type">string</span> {
+	SourceFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxform.Field[Model])</span></span> <span class="hljs-type">string</span> {
 		filename, _ := Get[<span class="hljs-type">string</span>](ctx, <span class="hljs-string">&quot;File&quot;</span>)
 		<span class="hljs-keyword">return</span> filename
 	})</code></pre>
@@ -140,7 +140,7 @@ page := pages.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <p>Configuration methods:</p>
 <ul>
 <li><code>Source(id)</code> selects a fixed source configured on the handler.</li>
-<li><code>SourceFn(fn)</code> resolves the source ID from <code>*ctxForm.Field[T]</code>.</li>
+<li><code>SourceFn(fn)</code> resolves the source ID from <code>*ctxform.Field[T]</code>.</li>
 <li><code>Directory(id)</code> selects a configured directory source.</li>
 <li><code>Endpoint(url)</code> and <code>EndpointFn(fn)</code> set or resolve the stream endpoint.</li>
 <li><code>Height(cssSize)</code> sets the viewer&#39;s CSS block size.</li>

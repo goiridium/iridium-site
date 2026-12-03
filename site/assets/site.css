@@ -295,8 +295,10 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
 .scr-h { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
 .scr-b { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
 .scr-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; }
-.sw-slot { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 92px; border-radius: 999px; transition: box-shadow .4s; }
-.sw-slot.swapflash { box-shadow: 0 0 0 6px var(--glow); }
+.sw-slot { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 92px; }
+/* the flash rings the switch itself, so it fits whichever one is rendered */
+.sw-slot > * { transition: box-shadow .4s, background .2s; }
+.sw-slot.swapflash > * { box-shadow: 0 0 0 6px var(--glow); }
 .pill { display: inline-flex; padding: 2px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg); font-family: var(--sys); font-size: 11.5px; font-weight: 500; }
 .pill i { font-style: normal; padding: 3px 10px; border-radius: 999px; color: var(--ink-3); }
 .pill:not(.on) i:first-child, .pill.on i:last-child { background: var(--acc); color: var(--acc-ink); }

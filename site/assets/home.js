@@ -12,7 +12,7 @@
 
   /* ---------------- tiny Go highlighter ---------------- */
   const KW = new Set(['func', 'return', 'if', 'else', 'bool', 'string', 'error', 'map', 'var', 'nil', 'true', 'false', 'range', 'for', 'type']);
-  const TY = new Set(['ServeMux', 'Panel', 'Field', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order', 'ShipmentTable', 'Shipment', 'TableBulkAction', 'TableRowAction']);
+  const TY = new Set(['ServeMux', 'Panel', 'Field', 'TableCell', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order', 'ShipmentTable', 'Shipment', 'TableBulkAction', 'TableRowAction']);
   function hl(src) {
     const re = /("[^"]*")|(\/\/.*$)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_"]+)/g;
     let out = '', m;
@@ -525,7 +525,7 @@
   // Ir-01: the compiler checks your admin
   (() => {
     const src = $('#tySrc'); if (!src) return;
-    const lines = ['IconFn(func(ctx TableCellContext) *icon.Icon {', '    if ctx.Model.Role == "admin" {', '        return icons.UserLock', '    }', '    return icons.User', '})'];
+    const lines = ['IconFn(func(ctx *ctxdriver.TableCell[User]) *icon.Icon {', '    if ctx.Model.Role == "admin" {', '        return icons.UserLock', '    }', '    return icons.User', '})'];
     src.innerHTML = lines.map(l => `<span class="ln">${hl(l).replace('Model.Role', 'Model.<span class="fld" id="fld">Role</span>')}</span>`).join('');
     const fld = $('#fld'), out = $('#tyOut'), err = $('#tyErr');
     const ok = () => { out.innerHTML = '<span class="okc">✓ ok</span>'; err.classList.remove('show'); };

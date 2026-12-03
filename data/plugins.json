@@ -7,9 +7,10 @@
     "githubRepo": "goiridium/iridium-layout-manager",
     "tags": ["widgets", "dashboard", "dark-mode"],
     "createdAt": "2026-06-28",
-    "supportedVersions": [1]
+    "supportedVersions": [1],
+    "previewImage": "iridium-layout-manager.png"
   },
-    {
+  {
     "id": "iridium-logger",
     "name": "Iridium Logger",
     "authorId": "august",

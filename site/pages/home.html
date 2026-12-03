@@ -19,7 +19,7 @@
           <div class="ds-r"><dt>Rendering</dt><dd>Server-side · templ</dd></div>
           <div class="ds-r"><dt>Interactivity</dt><dd>htmx + Alpine.js</dd></div>
           <div class="ds-r"><dt>Styling</dt><dd>Tailwind · shadcn themes</dd></div>
-          <div class="ds-r"><dt>Data</dt><dd>GORM, slices or your driver</dd></div>
+          <div class="ds-r"><dt>Data</dt><dd>GORM, slices or a custom source</dd></div>
           <div class="ds-r"><dt>Deploy</dt><dd>One binary · no runtime</dd></div>
           <div class="ds-r"><dt>Targets</dt><dd>Windows · Linux · macOS · ARM</dd></div>
           <div class="ds-r"><dt>Network</dt><dd>Works air-gapped</dd></div>
@@ -146,9 +146,9 @@
 
       <article class="spec reveal">
         <div class="id">Ir-03 · agnostic</div>
-        <div><h3>Any data source</h3><p>Built-in GORM and in-memory slice drivers, or implement <code>driver.IDriver[T]</code> for an API, sqlc, anything. <code>DriverFn</code> can even pick a driver per request.</p></div>
+        <div><h3>Tables and forms on any data source</h3><p>A table or form reads and writes its records through a driver. Iridium ships drivers for GORM and for plain Go slices. For anything else, such as a REST API or sqlc queries, implement <code>driver.IDriver[T]</code> and the same table or form works on it. <code>DriverFn</code> can choose the driver per request.</p></div>
         <div class="sp" id="spData" aria-hidden="true">
-          <div class="sp-bar"><span>same table, any driver</span><span class="sp-live">live</span></div>
+          <div class="sp-bar"><span>one table, any data source</span><span class="sp-live">live</span></div>
           <div class="sd">
             <div class="sd-srcs"><span class="dsrc">gormdriver</span><span class="dsrc">slicedriver</span><span class="dsrc">REST · custom</span><span class="dsrc">sqlc · custom</span></div>
             <svg class="sd-lines" id="sdLines"></svg>
@@ -377,7 +377,7 @@
 <!-- ============ 09 FAQ ============ -->
 <section class="section" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">09 / FAQ</div><h2 class="h2" id="faq-h">Questions, <span class="mute">answered.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">09 / FAQ</div><h2 class="h2" id="faq-h">FAQ</h2></div>
     <div class="faq reveal">
       <details>
         <summary>Is Iridium free?</summary>
