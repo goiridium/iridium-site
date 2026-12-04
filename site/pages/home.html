@@ -57,7 +57,7 @@
 <!-- ============ 01 WHY ============ -->
 <section class="section" id="why" aria-labelledby="why-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">01 / Why Iridium</div><h2 class="h2" id="why-h">Admin UI as Go code, <span class="mute">rendered on the server.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">01 / Why Iridium</div><div><h2 class="h2" id="why-h">Admin UI as Go code, <span class="mute">rendered on the server.</span></h2><p class="sec-lede">Your admin UI lives in the same Go code as the rest of your app. There's no separate JavaScript front-end to build and bundle, and no API layer between the two to keep in sync as either side changes. One language, one codebase.</p></div></div>
     <div class="specs">
 
       <article class="spec reveal">
@@ -401,7 +401,7 @@
       </details>
       <details>
         <summary>Do I need to write JavaScript?</summary>
-        <div class="a"><p>No. Forms, tables, actions and live updates are all defined in Go. Iridium uses htmx and Alpine.js underneath, so you can add your own attributes or components when you want to.</p></div>
+        <div class="a"><p>No. Forms, tables, actions and live updates are all written in Go and rendered on the server, so there's no JavaScript front-end to build and no API to maintain between it and your backend. Iridium uses htmx and Alpine.js underneath, so you can add your own attributes or components when you want to.</p></div>
       </details>
       <details>
         <summary>Who is it for?</summary>
