@@ -3,6 +3,7 @@
 //   data/plugins.json + data/authors.json   (hand-maintained source of truth)
 //     -> data/generated/{plugins,authors}.json        (read by scripts/build.mjs)
 //     -> public/generated/plugins/readmes/*.html       (pre-rendered READMEs, inlined at build)
+//     -> public/generated/plugins/images/<plugin>/*    (images the READMEs show from their own repo)
 //     -> public/generated/plugins/previews/*           (preview images)
 //     -> public/generated/avatars/*                    (author avatars)
 //
@@ -19,6 +20,7 @@ const DATA_DIR = './data';
 const ASSETS_OUTPUT_DIR = './data/generated';
 const PUBLIC_OUTPUT_DIR = './public/generated';
 const READMES_DIR = `${PUBLIC_OUTPUT_DIR}/plugins/readmes`;
+const IMAGES_DIR = `${PUBLIC_OUTPUT_DIR}/plugins/images`;
 const PREVIEWS_SRC = `${DATA_DIR}/previews`;
 const PREVIEWS_DEST = `${PUBLIC_OUTPUT_DIR}/plugins/previews`;
 const AVATARS_DIR = `${PUBLIC_OUTPUT_DIR}/avatars`;
@@ -66,9 +68,9 @@ async function fetchReadme(repo: string, branches: string[]): Promise<{ text: st
     return null;
 }
 
-async function downloadImage(url: string, filepath: string): Promise<boolean> {
+async function downloadImage(url: string, filepath: string, headers: Record<string, string> = {}): Promise<boolean> {
     try {
-        const response = await fetchWithRetry(url);
+        const response = await fetchWithRetry(url, { headers });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         await fs.writeFile(filepath, Buffer.from(await response.arrayBuffer()));
         return true;
@@ -138,6 +140,9 @@ function absolutize(html: string, repo: string, branch: string): string {
 function processMarkdown(markdown: string, repo: string, branch: string): string {
     let html = md.parse(markdown) as string;
 
+    // the plugin page already shows the name as its title
+    html = html.replace(/^\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i, '');
+
     // stable heading ids so in-page anchors work
     html = html.replace(/<h([1-6])([^>]*)>([\s\S]*?)<\/h\1>/gi, (_, level, attrs, content) => {
         if (attrs && /\bid\s*=/i.test(attrs)) return `<h${level}${attrs}>${content}</h${level}>`;
@@ -153,6 +158,25 @@ function processMarkdown(markdown: string, repo: string, branch: string): string
     // external links open in a new tab
     html = html.replace(/<a\s+((?:(?!target=)[^>])*?href="https?:\/\/[^"]+"(?:(?!target=)[^>])*)>/gi, '<a $1 target="_blank" rel="noopener noreferrer">');
     return html;
+}
+
+// Images a README shows from its own repo are served from goiridium.dev: raw.githubusercontent.com
+// only serves a private repo's files with a token, and the site shouldn't hotlink GitHub anyway.
+// An image that can't be downloaded keeps the copy from the previous scrape, if there is one.
+async function localizeImages(html: string, repo: string, branch: string, dir: string): Promise<{ html: string; files: Set<string> }> {
+    const prefix = `https://raw.githubusercontent.com/${repo}/${branch}/`;
+    const headers: Record<string, string> = GITHUB_TOKEN ? { 'Authorization': `Bearer ${GITHUB_TOKEN}` } : {};
+    const local = new Map<string, string>();
+    for (const [, url] of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/gi)) {
+        if (!url.startsWith(prefix) || local.has(url)) continue;
+        const name = url.slice(prefix.length).split(/[?#]/)[0].replace(/[^\w.-]+/g, '-');
+        if (!/\.(png|jpe?g|gif|webp|svg|avif)$/i.test(name)) continue;
+        const file = path.join(IMAGES_DIR, dir, name);
+        await fs.mkdir(path.dirname(file), { recursive: true });
+        if (await downloadImage(url, file, headers) || await exists(file)) local.set(url, `/generated/plugins/images/${dir}/${name}`);
+    }
+    const out = html.replace(/(<img\b[^>]*\ssrc=")([^"]+)"/gi, (m, pre, url) => local.has(url) ? `${pre}${local.get(url)}"` : m);
+    return { html: out, files: new Set([...local.values()].map(u => path.basename(u))) };
 }
 
 /* ---------------- main ---------------- */
@@ -219,6 +243,7 @@ async function processPlugins() {
     await fs.mkdir(ASSETS_OUTPUT_DIR, { recursive: true });
     await fs.mkdir(READMES_DIR, { recursive: true });
     await fs.mkdir(AVATARS_DIR, { recursive: true });
+    await fs.mkdir(IMAGES_DIR, { recursive: true });
 
     console.log(`🖼️  ${await syncPreviews(pluginsData)} preview images synced\n`);
     const authors = await processAuthors(authorsData);
@@ -226,8 +251,11 @@ async function processPlugins() {
     console.log('\n🔌 Plugins');
     const plugins = [];
     const keepReadmes = new Set<string>();
+    const keepImageDirs = new Set<string>();
     for (const plugin of pluginsData) {
         const filename = `${plugin.authorId}-${plugin.id}.html`;
+        const imageDir = `${plugin.authorId}-${plugin.id}`;
+        keepImageDirs.add(imageDir);
         const readmeFile = `${READMES_DIR}/${filename}`;
         const before = previous.find(p => p.authorId === plugin.authorId && p.id === plugin.id) || {};
         const entry: any = {
@@ -247,7 +275,11 @@ async function processPlugins() {
             const branches = [repo.default_branch, 'main', 'master'].filter((b, i, a) => b && a.indexOf(b) === i);
             const readme = await fetchReadme(plugin.githubRepo, branches);
             if (readme) {
-                await fs.writeFile(readmeFile, processMarkdown(readme.text, plugin.githubRepo, readme.branch));
+                const imagePath = path.join(IMAGES_DIR, imageDir);
+                const { html, files } = await localizeImages(processMarkdown(readme.text, plugin.githubRepo, readme.branch), plugin.githubRepo, readme.branch, imageDir);
+                if (files.size === 0) await fs.rm(imagePath, { recursive: true, force: true });
+                else for (const name of await fs.readdir(imagePath)) if (!files.has(name)) await fs.rm(path.join(imagePath, name));
+                await fs.writeFile(readmeFile, html);
                 entry.readmeUrl = `/generated/plugins/readmes/${filename}`;
             }
             console.log(`   ✓ ${plugin.authorId}/${plugin.id} (${entry.stars}★${readme ? ', README' : ', no README'})`);
@@ -261,6 +293,7 @@ async function processPlugins() {
 
     // drop READMEs for plugins that were removed from data/plugins.json
     for (const name of await fs.readdir(READMES_DIR)) if (!keepReadmes.has(name)) await fs.rm(path.join(READMES_DIR, name));
+    for (const name of await fs.readdir(IMAGES_DIR)) if (!keepImageDirs.has(name)) await fs.rm(path.join(IMAGES_DIR, name), { recursive: true });
 
     await fs.writeFile(`${ASSETS_OUTPUT_DIR}/plugins.json`, JSON.stringify(plugins, null, 2) + '\n');
     await fs.writeFile(`${ASSETS_OUTPUT_DIR}/authors.json`, JSON.stringify(authors, null, 2) + '\n');

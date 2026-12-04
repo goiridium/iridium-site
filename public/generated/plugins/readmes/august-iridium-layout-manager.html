@@ -1,11 +1,10 @@
-<h1 id="heading-iridium-layout-manager">Iridium Layout Manager</h1>
 <p>A standalone plugin for <a href="https://github.com/goiridium/iridium" target="_blank" rel="noopener noreferrer">Iridium</a> that
 lets your end-users arrange their own dashboard pages: pick blocks (Iridium
 widgets or arbitrary <code>templ</code> components) from a gallery of live previews,
 drag them onto the page, drag-to-reorder, resize their column span, and
 commit the result. Layouts are kept on the server per user, with hooks to
 store committed layouts in your own database.</p>
-<p><img src="https://raw.githubusercontent.com/goiridium/iridium-layout-manager/main/docs/images/gallery.png" alt="Editing a dashboard: the block gallery open along the bottom of the page, with a live preview of every block"></p>
+<p><img src="/generated/plugins/images/august-iridium-layout-manager/docs-images-gallery.png" alt="Editing a dashboard: the block gallery open along the bottom of the page, with a live preview of every block"></p>
 <p>Ported from the <a href="https://github.com/asosick/filament-layout-manager" target="_blank" rel="noopener noreferrer">FilamentPHP Filament Layout Manager</a>
 plugin to Iridium&#39;s HTMX + Alpine + templ stack.</p>
 <p>Drag-to-reorder is powered by the Alpine Sort plugin that Iridium already bundles.</p>
@@ -13,6 +12,8 @@ plugin to Iridium&#39;s HTMX + Alpine + templ stack.</p>
 The beauty of Go is its duck typing lets you mix and match your custom code into Iridium fairly easily.</p>
 <h2 id="heading-install">Install</h2>
 <pre><code class="hljs language-bash">go get github.com/goiridium/iridium-layout-manager@latest</code></pre>
+<p>This version needs Go 1.27 and Iridium v0.2.0-alpha.9 or newer. Iridium is in alpha, so
+the plugin&#39;s API may change with it.</p>
 <h2 id="heading-quick-start">Quick start</h2>
 <pre><code class="hljs language-go"><span class="hljs-keyword">package</span> main
 
@@ -99,7 +100,7 @@ previews of the first cards start loading as soon as the page is being
 edited, and the rest as they scroll into view; each stays behind a
 placeholder until its block has drawn itself, then fades in. A preview is
 inert: nothing in it takes focus or clicks.</p>
-<p><img src="https://raw.githubusercontent.com/goiridium/iridium-layout-manager/main/docs/images/drag.png" alt="Dragging a card onto the grid: the block's slot opens between two blocks, and the sheet steps down to a strip"></p>
+<p><img src="/generated/plugins/images/august-iridium-layout-manager/docs-images-drag.png" alt="Dragging a card onto the grid: the block's slot opens between two blocks, and the sheet steps down to a strip"></p>
 <p>Drag a card onto the grid and the sheet steps down to a strip, the grid opens
 a slot where the block will land (the block itself, faded, at the size it will
 be placed), and the blocks around it slide aside. Release to place it there;
@@ -249,7 +250,7 @@ screens keep theirs, up to that number: on a page of
 Under <strong>Columns per screen size</strong> the user chooses the columns for each
 breakpoint (Phones, Large phones, Tablets, Laptops, Desktops and Wide screens),
 and the size of the screen they are on is marked.</p>
-<p><img src="https://raw.githubusercontent.com/goiridium/iridium-layout-manager/main/docs/images/settings.png" alt="The page settings dialog over a dashboard in edit mode: four columns and compact spacing chosen for the page shown"></p>
+<p><img src="/generated/plugins/images/august-iridium-layout-manager/docs-images-settings.png" alt="The page settings dialog over a dashboard in edit mode: four columns and compact spacing chosen for the page shown"></p>
 <p>When a page&#39;s number of columns changes, a block as wide as the page stays as
 wide as the page; the others keep their span, up to the new number of columns.
 The choices are kept with each page in the <code>LayoutState</code>
@@ -315,4 +316,4 @@ mode:</p>
 <p>Known defects are kept as expected failures (<code>test.fail()</code>) with their number
 in the title. A fix makes its marker fail, so remove the marker with the fix.</p>
 <h2 id="heading-license">License</h2>
-<p>MIT</p>
+<p>MIT. See <a href="https://github.com/goiridium/iridium-layout-manager/blob/main/LICENCE.MD" target="_blank" rel="noopener noreferrer">LICENCE.MD</a>.</p>

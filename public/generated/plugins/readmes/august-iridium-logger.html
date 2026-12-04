@@ -1,4 +1,3 @@
-<h1 id="heading-iridium-logger">Iridium Logger</h1>
 <p>Iridium Logger is an Iridium form field for displaying live server logs inside an Iridium application. It reads configured files on the server, streams new lines to the browser over Server-Sent Events (SSE), and provides a virtualized viewer for filtering and investigating output without loading the entire file into the page.</p>
 <p>The plugin is designed for operational dashboards, administration panels, worker monitors, and other authenticated Iridium pages. It is presentational: the viewer does not dehydrate log content into the form model and does not modify the source files.</p>
 <p>This plugin was developed by gpt5.6 sol with human oversight.</p>
@@ -27,7 +26,7 @@
 <p>The browser bundle is framework-light. It does not require React, an iframe, a separate application, or a CDN dependency.</p>
 <h2 id="heading-installation">Installation</h2>
 <pre><code class="hljs language-sh">go get github.com/goiridium/iridium-logger</code></pre>
-<p>This version targets Iridium <code>v0.2.0-alpha.1</code> and HTMX 4.</p>
+<p>This version needs Go 1.27 and Iridium <code>v0.2.0-alpha.9</code> or newer, which ships HTMX 4.</p>
 <p>The compiled JavaScript and CSS are embedded in the Go package. Applications using the plugin do not need to run npm. npm is only required when developing the plugin&#39;s frontend assets.</p>
 <h2 id="heading-basic-usage">Basic usage</h2>
 <p>Create a handler with server-owned log sources, add the field to an Iridium form, and register the stream route on the page&#39;s scoped mux:</p>
@@ -81,7 +80,7 @@ page := pages.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <pre><code class="hljs language-go">iridiumlogs.New[Model](<span class="hljs-string">&quot;RuntimeLogs&quot;</span>, <span class="hljs-string">&quot;/admin/logs/stream&quot;</span>).
 	Directory(<span class="hljs-string">&quot;logs&quot;</span>).
 	SourceFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxform.Field[Model])</span></span> <span class="hljs-type">string</span> {
-		filename, _ := Get[<span class="hljs-type">string</span>](ctx, <span class="hljs-string">&quot;File&quot;</span>)
+		filename, _ := ctx.Get(<span class="hljs-string">&quot;File&quot;</span>)
 		<span class="hljs-keyword">return</span> filename
 	})</code></pre>
 <p>Directory selection is intentionally narrow. Only regular direct children are accepted. Nested paths, <code>..</code>, missing files, directories, and symbolic links are rejected.</p>
