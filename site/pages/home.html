@@ -178,7 +178,7 @@
 <!-- ============ 03 SHIP ============ -->
 <section class="section" id="ship" aria-labelledby="ship-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Runs on the customer's machine. <span class="mute">As a single binary.</span></h2><p class="sec-lede">Templates, CSS and JS are embedded, so an Iridium app is a single binary and a standard <code>http.Handler</code>. Cross-compile for the customer's box, copy one file and run it. There's no PHP, Python, Node or JVM to install beside it and nothing to fetch from the internet, so it runs behind a firewall or fully air-gapped.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Runs on the customer's machine. <span class="mute">As a single binary.</span></h2><p class="sec-lede">Templates, CSS and JS are embedded, so an Iridium app is a single binary and a standard <code>http.Handler</code>. Cross-compile for the customer's box, copy one file and run it. The customer gets a compiled program, not your source code. There's no PHP, Python, Node or JVM to install beside it and nothing to fetch from the internet, so it runs behind a firewall or fully air-gapped.</p></div></div>
     <div class="ship reveal" id="shipDemo">
       <div class="term" id="term">
         <div><span class="p">$</span> GOOS=linux GOARCH=arm64 go build -o admin ./cmd/admin</div>
@@ -397,7 +397,7 @@
       </details>
       <details>
         <summary>How is it different from Django admin or Filament?</summary>
-        <div class="a"><p>The idea is similar: you declare forms and tables, and the admin UI is built for you. Iridium does it in Go, and the result compiles into your app's binary, so there's no Python or PHP runtime to install alongside it.</p></div>
+        <div class="a"><p>The idea is similar: you declare forms and tables, and the admin UI is built for you. Iridium does it in Go, and the result compiles into your app's binary, so there's no Python or PHP runtime to install alongside it, and no source code left on the customer's machine.</p></div>
       </details>
       <details>
         <summary>Do I need to write JavaScript?</summary>
