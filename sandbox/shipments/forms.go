@@ -48,6 +48,7 @@ func baseForm(create bool) *ShipmentForm {
 		MaxValue(500)
 	eta := FormTime("ETA").
 		Label("Estimated arrival").
+		ShowTime().
 		Required().
 		ColumnSpanFull()
 	if create {
