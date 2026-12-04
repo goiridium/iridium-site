@@ -173,12 +173,10 @@
     const term = $('#edTerm');
     function termShow(lines) { term.innerHTML = lines; term.hidden = !lines; }
     async function runGen(type, c) {
-      termShow('<div><span class="p">$</span> go generate ./...</div>');
-      await c.wait(500);
+      // shown at once and left on screen while the demo carries on, so it doesn't read as lag
       termShow(`<div><span class="p">$</span> go generate ./...</div><div class="o">Generated resource aliases for ${type} in ${GEN_OUT[type]}</div>`);
-      await c.wait(700);
       // stacked layouts have no spare room under the code, so the output steps aside
-      if (matchMedia('(max-width: 1180px)').matches) { await c.wait(900); termShow(''); }
+      if (matchMedia('(max-width: 1180px)').matches) { await c.wait(700); termShow(''); }
     }
     const status = h => { $('#status').innerHTML = h; };
     function progress(p) { const b = $('.step.on .bar'); if (b) b.style.width = p * 100 + '%'; $('#prog').style.width = p * 100 + '%'; }
