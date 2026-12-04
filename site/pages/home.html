@@ -54,65 +54,10 @@
   </div>
 </header>
 
-<!-- ============ 01 SHIP ============ -->
-<section class="section" id="ship" aria-labelledby="ship-h">
-  <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">01 / On site</div><div><h2 class="h2" id="ship-h">Runs on the customer's machine. <span class="mute">One binary, no runtime.</span></h2><p class="sec-lede">Templates, CSS and JS are embedded, so an Iridium app is a single binary and a standard <code>http.Handler</code>. Cross-compile for the customer's box, copy one file and run it. There's no PHP, Python, Node or JVM to install beside it and nothing to fetch from the internet, so it runs behind a firewall or fully air-gapped.</p></div></div>
-    <div class="ship reveal" id="shipDemo">
-      <div class="term" id="term">
-        <div><span class="p">$</span> GOOS=linux GOARCH=arm64 go build -o admin ./cmd/admin</div>
-        <div class="o">  # templates, CSS and JS are embedded in the binary</div>
-        <div class="g">  ✓ built ./admin</div>
-        <div><span class="p">$</span> scp admin plant-07:/opt/</div>
-        <div class="o">  admin                       100%</div>
-        <div><span class="p">$</span> ssh plant-07 /opt/admin</div>
-        <div class="g">  ✓ listening on :3333</div>
-      </div>
-      <div class="stage" id="stage" aria-hidden="true">
-        <div class="bin" id="bin"><div><b>admin</b>1 file · linux/arm64</div></div>
-        <div class="server"><div class="srv-h"><span>plant-07</span><i class="led" id="led"></i></div><div class="srv-slot"></div><div class="srv-slot"></div><div class="srv-port" id="port">:3333 —</div></div>
-      </div>
-    </div>
-    <div class="targets reveal">
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">on-prem</span><span class="tg-st ok">Ready</span></div>
-        <h3>Customer sites</h3>
-        <p>One binary on a customer's Windows PC, a Linux rack server or an ARM box, offline if need be.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">hosted</span><span class="tg-st ok">Ready</span></div>
-        <h3>SaaS and internal tools</h3>
-        <p>Mount the panel in a Go service you already run, behind your own auth and middleware.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">browser</span><span class="tg-st ok">Live on this page</span></div>
-        <h3>The browser</h3>
-        <p>Compiled to WebAssembly and served from a service worker. The <a href="#try">demo below</a> runs that way, with no server behind it.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">desktop</span><span class="tg-st">In progress</span></div>
-        <h3>Desktop apps</h3>
-        <p>The panel in a native window through Wails.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">mobile</span><span class="tg-st">Experimental</span></div>
-        <h3>iOS and Android</h3>
-        <p>Go compiled with gomobile, shown in a native web view. Works offline.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">edge</span><span class="tg-st">Experimental</span></div>
-        <h3>Edge runtimes</h3>
-        <p>The same WebAssembly build on edge platforms that run Wasm.</p>
-      </div>
-    </div>
-    <p class="ideas-foot reveal"><a href="/ideas">Other things you can build with Iridium →</a></p>
-  </div>
-</section>
-
-<!-- ============ 02 WHY ============ -->
+<!-- ============ 01 WHY ============ -->
 <section class="section" id="why" aria-labelledby="why-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">02 / Why Iridium</div><h2 class="h2" id="why-h">Admin UI as Go code, <span class="mute">rendered on the server.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">01 / Why Iridium</div><h2 class="h2" id="why-h">Admin UI as Go code, <span class="mute">rendered on the server.</span></h2></div>
     <div class="specs">
 
       <article class="spec reveal">
@@ -181,14 +126,24 @@
         </div>
       </article>
 
+      <article class="spec reveal">
+        <div class="id">Ir-05 · overridable</div>
+        <div><h3>Your attributes take precedence</h3><p>Fields, columns, rows, filters, actions and pages take your own HTML and <code>hx-*</code> attributes. Iridium merges them into the ones it renders, and when both set the same key, yours is used. Here a live field posts when Enter is pressed instead of while you type. <a href="#swap" style="color:var(--acc-text)">Replace whole components →</a></p></div>
+        <div class="sp sp-typed sp-attr" id="spAttr" aria-hidden="true">
+          <div class="sp-bar"><span>product_form.go</span><span class="sp-live">live</span></div>
+          <div class="sp-src" id="atSrc"></div>
+          <div class="sp-out"><div class="sp-out-h">renders (trimmed)</div><div class="sp-src" id="atOut"></div></div>
+        </div>
+      </article>
+
     </div>
   </div>
 </section>
 
-<!-- ============ 03 TRY ============ -->
+<!-- ============ 02 TRY ============ -->
 <section class="section" id="try" aria-labelledby="try-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">03 / Try it</div><div><h2 class="h2" id="try-h">A real Iridium table, <span class="mute">running in your browser.</span></h2><p class="sec-lede">A shipments table with 2,400 rows, infinite scroll, bulk actions, modal forms, a right-click menu and inline editing. It's Iridium compiled to WebAssembly and served from a service worker: every click makes the request it would make to a Go server, and nothing leaves this page.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">02 / Try it</div><div><h2 class="h2" id="try-h">A real Iridium table, <span class="mute">running in your browser.</span></h2><p class="sec-lede">A shipments table with 2,400 rows, infinite scroll, bulk actions, modal forms, a right-click menu and inline editing. It's Iridium compiled to WebAssembly and served from a service worker: every click makes the request it would make to a Go server, and nothing leaves this page.</p></div></div>
     <div class="try reveal">
       <div class="browser try-browser">
         <div class="browser-h"><span class="who">shipments</span><span class="url">service worker · /sandbox/shipments</span><span class="st" id="tryState">not started</span></div>
@@ -217,6 +172,61 @@
       </div>
     </div>
     <details class="code-card try-code reveal"><summary class="cc-h"><span>shipments/table.go <span class="try-code-tag">abridged</span></span><span class="try-code-toggle"><span class="show">Show the Go behind this table</span><span class="hide">Hide the code</span></span></summary><div class="cc-src" id="tryCode"></div></details>
+  </div>
+</section>
+
+<!-- ============ 03 SHIP ============ -->
+<section class="section" id="ship" aria-labelledby="ship-h">
+  <div class="wrap">
+    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Runs on the customer's machine. <span class="mute">One binary, no runtime.</span></h2><p class="sec-lede">Templates, CSS and JS are embedded, so an Iridium app is a single binary and a standard <code>http.Handler</code>. Cross-compile for the customer's box, copy one file and run it. There's no PHP, Python, Node or JVM to install beside it and nothing to fetch from the internet, so it runs behind a firewall or fully air-gapped.</p></div></div>
+    <div class="ship reveal" id="shipDemo">
+      <div class="term" id="term">
+        <div><span class="p">$</span> GOOS=linux GOARCH=arm64 go build -o admin ./cmd/admin</div>
+        <div class="o">  # templates, CSS and JS are embedded in the binary</div>
+        <div class="g">  ✓ built ./admin</div>
+        <div><span class="p">$</span> scp admin plant-07:/opt/</div>
+        <div class="o">  admin                       100%</div>
+        <div><span class="p">$</span> ssh plant-07 /opt/admin</div>
+        <div class="g">  ✓ listening on :3333</div>
+      </div>
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="bin" id="bin"><div><b>admin</b>1 file · linux/arm64</div></div>
+        <div class="server"><div class="srv-h"><span>plant-07</span><i class="led" id="led"></i></div><div class="srv-slot"></div><div class="srv-slot"></div><div class="srv-port" id="port">:3333 —</div></div>
+      </div>
+    </div>
+    <div class="targets reveal">
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">on-prem</span><span class="tg-st ok">Ready</span></div>
+        <h3>Customer sites</h3>
+        <p>One binary on a customer's Windows PC, a Linux rack server or an ARM box, offline if need be.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">hosted</span><span class="tg-st ok">Ready</span></div>
+        <h3>SaaS and internal tools</h3>
+        <p>Mount the panel in a Go service you already run, behind your own auth and middleware.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">browser</span><span class="tg-st ok">Live on this page</span></div>
+        <h3>The browser</h3>
+        <p>Compiled to WebAssembly and served from a service worker. The <a href="#try">demo below</a> runs that way, with no server behind it.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">desktop</span><span class="tg-st">In progress</span></div>
+        <h3>Desktop apps</h3>
+        <p>The panel in a native window through Wails.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">mobile</span><span class="tg-st">Experimental</span></div>
+        <h3>iOS and Android</h3>
+        <p>Go compiled with gomobile, shown in a native web view. Works offline.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">edge</span><span class="tg-st">Experimental</span></div>
+        <h3>Edge runtimes</h3>
+        <p>The same WebAssembly build on edge platforms that run Wasm.</p>
+      </div>
+    </div>
+    <p class="ideas-foot reveal"><a href="/ideas">Other things you can build with Iridium →</a></p>
   </div>
 </section>
 
@@ -290,6 +300,7 @@
 <section class="section" id="swap" aria-labelledby="swap-h">
   <div class="wrap">
     <div class="sec-h reveal"><div class="sec-n">06 / Make it yours</div><div><h2 class="h2" id="swap-h">Replace any component <span class="mute">or <code>hx-*</code> attribute.</span></h2><p class="sec-lede">Every Iridium view resolves through a registry in its bootstrap. Register your own <code>templ.Component</code> under the same key and it renders everywhere that component appears. Underneath it's plain htmx: fields, columns, rows, filters, actions and pages all take your own attributes, and when keys collide, yours win.</p></div></div>
+    <div class="swap-sub reveal"><span class="swap-k">A</span><div><h3>Replace a view</h3><p>Register your own component for a view key and every form and page that uses it renders yours.</p></div></div>
     <div class="swap reveal" id="swapDemo">
       <div>
         <div class="code-card"><div class="cc-h"><span>main.go</span><span>before Serve()</span></div><div class="cc-src" id="swapCode"></div></div>
@@ -310,6 +321,23 @@
           <div class="screen"><div class="scr-h"><span>/admin/appointments/create</span><span>form</span></div><div class="scr-b"><div class="scr-row"><span class="irk-label">Has time</span><span class="sw-slot" data-on="0"></span></div></div></div>
         </div>
         <div class="swap-state" id="swapState">views.FormSwitch → <b>iridium default</b></div>
+      </div>
+    </div>
+    <div class="swap-sub reveal"><span class="swap-k">B</span><div><h3>Override attributes</h3><p>Attributes can be fixed or computed per record. Here each invoice row gets its own <code>class</code>, <code>title</code> and <code>hx-*</code> attributes from its data, applied after Iridium's own so they take precedence.</p></div></div>
+    <div class="swap reveal" id="rowDemo">
+      <div>
+        <div class="code-card"><div class="cc-h"><span>invoices_table.go</span><span>per row</span></div><div class="cc-src" id="rowCode"></div></div>
+      </div>
+      <div aria-hidden="true">
+        <div class="screen inv"><div class="scr-h"><span>/admin/invoices</span><span>table</span></div>
+          <div class="inv-t" id="invRows">
+            <div class="inv-r" data-late="0"><span>INV-1039</span><span>Halvorsen Ltd</span><span>$1,240</span><span>2 Dec</span></div>
+            <div class="inv-r" data-late="1"><span>INV-1042</span><span>Brightline Co</span><span>$860</span><span>14 Nov</span></div>
+            <div class="inv-r" data-late="0"><span>INV-1044</span><span>Okafor &amp; Sons</span><span>$3,115</span><span>9 Dec</span></div>
+            <div class="inv-r" data-late="1"><span>INV-1047</span><span>Marlow Freight</span><span>$495</span><span>21 Nov</span></div>
+          </div>
+        </div>
+        <div class="code-card sp-attr inv-out"><div class="cc-h"><span>&lt;tr&gt; for INV-1042</span><span>trimmed</span></div><div class="sp-src" id="rowOut"></div></div>
       </div>
     </div>
     <div class="attr-list reveal">

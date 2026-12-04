@@ -12,7 +12,7 @@
 
   /* ---------------- tiny Go highlighter ---------------- */
   const KW = new Set(['func', 'return', 'if', 'else', 'bool', 'string', 'error', 'map', 'var', 'nil', 'true', 'false', 'range', 'for', 'type']);
-  const TY = new Set(['ServeMux', 'Panel', 'Field', 'TableCell', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order', 'ShipmentTable', 'Shipment', 'TableBulkAction', 'TableRowAction']);
+  const TY = new Set(['ServeMux', 'Panel', 'Field', 'TableCell', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order', 'ShipmentTable', 'Shipment', 'TableBulkAction', 'TableRowAction', 'Invoice']);
   function hl(src) {
     const re = /("[^"]*")|(\/\/.*$)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_"]+)/g;
     let out = '', m;
@@ -621,6 +621,33 @@
     });
   })();
 
+  // Ir-05: user attributes are copied over Iridium's live defaults (core/field/attributes/live.go)
+  (() => {
+    const src = $('#atSrc'), out = $('#atOut'); if (!src) return;
+    const BASE = ['FormInput("SKU").', '    Live(),'];
+    const OVER = [['FormInput("SKU").'], ['    Live().'],
+      ['    Attributes(templ.Attributes{', 'add'], ['        "hx-trigger":   "keyup[key==\'Enter\']",', 'add'],
+      ['        "autocomplete": "off",', 'add'], ['    }),', 'add']];
+    const HTML_DEF = [['<input name="SKU"'], ['  hx-post="/admin/products/form/live"'], ['  hx-trigger="input changed delay:500ms"'],
+      ['  hx-target="closest form"'], ['  hx-swap="outerMorph">']];
+    const HTML_OVER = [['<input name="SKU"'], ['  hx-post="/admin/products/form/live"'], ['  hx-trigger="input changed delay:500ms"', 'del'],
+      ['  hx-trigger="keyup[key==\'Enter\']"', 'add'], ['  hx-target="closest form"'], ['  hx-swap="outerMorph"'], ['  autocomplete="off">', 'add']];
+    const ln = (f, [t, c]) => `<span class="ln${c ? ' ' + c : ''}">${f(t)}</span>`;
+    const paintOut = rows => { out.innerHTML = rows.map(r => ln(hlHtml, r)).join(''); };
+    const base = () => { src.innerHTML = BASE.map(t => ln(hl, [t])).join(''); paintOut(HTML_DEF); };
+    const over = () => { src.innerHTML = OVER.map(r => ln(hl, r)).join(''); paintOut(HTML_OVER); };
+    onVisible($('#spAttr'), async still => {
+      if (still) { over(); return; }
+      for (;;) {
+        base(); await sleep(1800);
+        src.innerHTML = OVER.slice(0, 2).map(r => ln(hl, r)).join('');
+        for (const r of OVER.slice(2)) { src.insertAdjacentHTML('beforeend', ln(hl, r)); await sleep(220); }
+        await sleep(450);
+        over(); await sleep(4200);
+      }
+    });
+  })();
+
   // 02: swapping a view in the bootstrap registry
   (() => {
     const codeEl = $('#swapCode'); if (!codeEl) return;
@@ -649,6 +676,50 @@
         for (const s of slots) { await sleep(150); s.innerHTML = pill(s); s.classList.add('swapflash'); setTimeout(() => s.classList.remove('swapflash'), 700); }
         st.innerHTML = 'views.FormSwitch → <b>ui.PillSwitch</b> · 4 switches on 3 pages';
         await sleep(3800);
+      }
+    });
+  })();
+
+  // 06 B: per-row attributes. RowAttributesFn's map is applied after Iridium's row
+  // attributes (core/table/table_row.go), and a "class" replaces "ir-table-row".
+  (() => {
+    const codeEl = $('#rowCode'), out = $('#rowOut'); if (!codeEl) return;
+    const rows = $$('.inv-r');
+    const SRC = [
+      'Table(getDriver()).',
+      '    RowAttributesFn(overdueRow)',
+      ' ',
+      'func overdueRow(ctx *TableRowAction[Invoice]) templ.Attributes {',
+      '    inv := ctx.Model',
+      '    if !inv.Overdue() {',
+      '        return nil',
+      '    }',
+      '    return templ.Attributes{',
+      '        "class":      "ir-table-row bg-destructive/10",',
+      '        "title":      "Overdue since " + inv.Due.Format("2 Jan"),',
+      '        "hx-get":     "/admin/invoices/" + inv.Ref + "/remind",',
+      '        "hx-trigger": "dblclick",',
+      '        "hx-target":  "#content",',
+      '    }',
+      '}',
+    ];
+    const DEF = [['<tr class="ir-table-row"'], ['    data-row-id="1042">']];
+    const OVER = [['<tr class="ir-table-row"', 'del'], ['<tr class="ir-table-row bg-destructive/10"', 'add'], ['    data-row-id="1042"'],
+      ['    title="Overdue since 14 Nov"', 'add'], ['    hx-get="/admin/invoices/INV-1042/remind"', 'add'],
+      ['    hx-trigger="dblclick"', 'add'], ['    hx-target="#content">', 'add']];
+    const ln = ([t, c]) => `<span class="ln${c ? ' ' + c : ''}">${hlHtml(t)}</span>`;
+    const paint = (rs, on) => { out.innerHTML = rs.map(ln).join(''); rows.forEach(r => r.classList.toggle('late', on && r.dataset.late === '1')); };
+    const full = () => SRC.map(l => `<span class="ln">${hl(l)}</span>`).join('');
+    onVisible($('#rowDemo'), async still => {
+      if (still) { codeEl.innerHTML = full(); paint(OVER, true); return; }
+      for (;;) {
+        codeEl.innerHTML = ''; paint(DEF, false);
+        await sleep(1500);
+        for (const l of SRC) { codeEl.insertAdjacentHTML('beforeend', `<span class="ln">${hl(l)}</span>`); await sleep(140); }
+        await sleep(400);
+        paint(OVER, false);
+        for (const r of rows) { if (r.dataset.late === '1') { r.classList.add('late'); await sleep(260); } }
+        await sleep(4500);
       }
     });
   })();
@@ -718,11 +789,18 @@
       } catch (e) { /* not loaded yet */ }
     }
     // Size the frame to the panel page, so the table sits at the height Iridium gives it.
+    // SLACK leaves room below the table, so a row of active filters appearing (or
+    // going) fits without resizing the frame and shifting the page under the visitor.
+    const SLACK = 72;
     let ro = null;
     function fit() {
       const D = frame.contentDocument, content = D && D.getElementById('content');
       if (!content) return;
-      const apply = () => { frame.style.height = Math.max(480, Math.ceil(content.getBoundingClientRect().bottom) + 4) + 'px'; };
+      const apply = () => {
+        const need = Math.ceil(content.getBoundingClientRect().bottom) + 4, cur = frame.offsetHeight;
+        if (need <= cur && need >= cur - 2 * SLACK) return;
+        frame.style.height = Math.max(480, need + SLACK) + 'px';
+      };
       ro?.disconnect();
       ro = new ResizeObserver(apply);
       ro.observe(content.firstElementChild || content);
