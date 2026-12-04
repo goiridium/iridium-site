@@ -65,8 +65,9 @@ func GetShipmentsTable() *ShipmentTable {
 		DoubleClickModalLG().
 		HeaderActions(
 			HeaderAction("Create").
-				Label("New shipment").
+				Label("").
 				Icon(icons.Plus).
+				Tooltip("New shipment").
 				ModalTitle("New shipment").
 				ModalLG().
 				ModalForm(GetCreateForm()),
@@ -159,7 +160,7 @@ func GetShipmentsTable() *ShipmentTable {
 				Tabs(carrierOptions()).
 				Multiple().
 				HideFromActiveFilters().
-				Pinned(),
+				AboveTable(),
 			SelectFilter("Status").
 				PrefixIcon(icons.CircleDot).
 				Options(statusOptions()).

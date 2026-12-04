@@ -111,6 +111,13 @@ func Reset() {
 
 func init() { Reset() }
 
+// nextRef is a reference no generated shipment uses, for the create form.
+func nextRef() string {
+	mu.RLock()
+	defer mu.RUnlock()
+	return fmt.Sprintf("SHP-9%04d", next%10000)
+}
+
 func newID() string {
 	mu.Lock()
 	defer mu.Unlock()

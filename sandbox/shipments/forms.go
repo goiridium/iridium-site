@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
 	"github.com/goiridium/iridium/core/context/ctxform"
@@ -11,47 +12,62 @@ import (
 	"github.com/goiridium/iridium/core/notification"
 )
 
-// baseForm is the schema the edit and create modals share.
-func baseForm() *ShipmentForm {
+// baseForm is the schema the edit and create modals share. The create modal
+// starts filled in, so a visitor (often on a phone) can submit it as it is.
+func baseForm(create bool) *ShipmentForm {
+	ref := FormInput("Ref").
+		Label("Reference").
+		PrefixIcon(icons.Hash).
+		Required().
+		MaxLength(12)
+	customer := FormSelect("Customer").
+		Searchable().
+		Required().
+		Options(pairs(customers))
+	origin := FormSelect("Origin").
+		Searchable().
+		Required().
+		Options(pairs(cities))
+	destination := FormSelect("Destination").
+		Searchable().
+		Required().
+		Options(pairs(cities))
+	carrier := FormSelect("Carrier").
+		Required().
+		Options(carrierOptions())
+	status := FormSelect("Status").
+		Required().
+		Options(statusOptions())
+	priority := FormRadio("Priority").
+		Required().
+		Options(pairs([]string{"low", "normal", "high"}))
+	packages := FormInput("Packages").
+		Integer().
+		Required().
+		MinValue(1).
+		MaxValue(500)
+	eta := FormTime("ETA").
+		Label("Estimated arrival").
+		Required().
+		ColumnSpanFull()
+	if create {
+		ref.DefaultValueFn(func(*ctxform.Field[Shipment]) string { return nextRef() })
+		customer.DefaultValue("Acme Tools")
+		origin.DefaultValue("Toronto")
+		destination.DefaultValue("Chicago")
+		carrier.DefaultValue("Northwind")
+		status.DefaultValue(Pending)
+		priority.DefaultValue("normal")
+		packages.DefaultValueAs(4)
+		eta.DefaultValueFn(func(*ctxform.Field[Shipment]) time.Time {
+			d := time.Now().AddDate(0, 0, 3)
+			return time.Date(d.Year(), d.Month(), d.Day(), 9, 0, 0, 0, time.UTC)
+		})
+	}
 	return Form(getDriver()).
 		SchemaColumns(map[string]int{"default": 1, "md": 2}).
 		Schema(
-			FormInput("Ref").
-				Label("Reference").
-				PrefixIcon(icons.Hash).
-				Required().
-				MaxLength(12),
-			FormSelect("Customer").
-				Searchable().
-				Required().
-				Options(pairs(customers)),
-			FormSelect("Origin").
-				Searchable().
-				Required().
-				Options(pairs(cities)),
-			FormSelect("Destination").
-				Searchable().
-				Required().
-				Options(pairs(cities)),
-			FormSelect("Carrier").
-				Required().
-				Options(carrierOptions()),
-			FormSelect("Status").
-				Required().
-				Options(statusOptions()),
-			FormRadio("Priority").
-				Inline().
-				Required().
-				Options(pairs([]string{"low", "normal", "high"})),
-			FormInput("Packages").
-				Integer().
-				Required().
-				MinValue(1).
-				MaxValue(500),
-			FormTime("ETA").
-				Label("Estimated arrival").
-				Required().
-				ColumnSpanFull(),
+			ref, customer, origin, destination, carrier, status, priority, packages, eta,
 			FormTextArea("Notes").
 				MaxLength(500).
 				ColumnSpanFull(),
@@ -59,7 +75,7 @@ func baseForm() *ShipmentForm {
 }
 
 func GetShipmentForm() *ShipmentForm {
-	return baseForm().
+	return baseForm(false).
 		SubmitLabel("Save").
 		Action(func(ctx *ctxform.FormSubmit[Shipment]) error {
 			m, err := ctx.Save()
@@ -72,7 +88,7 @@ func GetShipmentForm() *ShipmentForm {
 }
 
 func GetCreateForm() *ShipmentForm {
-	return baseForm().
+	return baseForm(true).
 		SubmitLabel("Create").
 		Action(func(ctx *ctxform.FormSubmit[Shipment]) error {
 			m, err := ctx.FormModel()
