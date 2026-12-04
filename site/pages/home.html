@@ -208,7 +208,7 @@
       <div class="tg">
         <div class="tg-h"><span class="tg-k">browser</span><span class="tg-st ok">Live on this page</span></div>
         <h3>The browser</h3>
-        <p>Compiled to WebAssembly and served from a service worker. The <a href="#try">demo below</a> runs that way, with no server behind it.</p>
+        <p>Compiled to WebAssembly and served from a service worker. The <a href="#try">demo above</a> runs that way, with no server behind it.</p>
       </div>
       <div class="tg">
         <div class="tg-h"><span class="tg-k">desktop</span><span class="tg-st">In progress</span></div>
@@ -239,7 +239,7 @@
         <div class="ag-pr-h"><span class="ag-title">Add plan column and filter to users</span><span class="ag-meta"><span class="ag-file">users_table.go</span><span class="ag-add">+4</span><span class="ag-del">−0</span></span></div>
         <div class="ag-diff" aria-label="Diff of users_table.go">
 <span class="ln"> <span class="k">func</span> <span class="f">GetUsersTable</span>() *<span class="t">UserTable</span> {</span>
-<span class="ln">     <span class="k">return</span> <span class="f">Table</span>(gormdriver.<span class="f">Get</span>[<span class="t">User</span>]()).</span>
+<span class="ln">     <span class="k">return</span> <span class="f">Table</span>(gormdriver.<span class="f">New</span>[<span class="t">User</span>]()).</span>
 <span class="ln">         <span class="f">Columns</span>(</span>
 <span class="ln">             <span class="f">TextColumn</span>(<span class="s">"Name"</span>).<span class="f">Searchable</span>(),</span>
 <span class="ln">             <span class="f">TextColumn</span>(<span class="s">"Email"</span>).<span class="f">Searchable</span>(),</span>
