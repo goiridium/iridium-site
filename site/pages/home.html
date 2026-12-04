@@ -5,7 +5,7 @@
       <div>
         <div class="eyebrow rise" style="--d:0ms"><span class="dot"></span>Admin UI framework for Go <span class="sep">/</span> on-prem <span class="sep">/</span> MIT <span class="tag">alpha</span></div>
         <h1><span class="line rise" style="--d:60ms">Admin panels,</span><span class="line hot rise" style="--d:140ms">in plain Go.</span></h1>
-        <p class="lede rise" style="--d:220ms">Write forms, tables and pages as typed Go, and the whole panel compiles into your binary. Made for software you install on a customer's machine: a Windows PC, a plant-floor server, a Raspberry Pi in a cabinet. <b>No runtime, no node_modules, nothing fetched from the internet.</b> It works just as well behind a hosted SaaS.</p>
+        <p class="lede rise" style="--d:220ms">Write a reactive front-end directly in Go: forms, tables and pages, compiled with the rest of your app into a single binary. Made for software you install on a customer's machine: a Windows PC, a plant-floor server, a Raspberry Pi in a cabinet. <b>No runtime, no node_modules, nothing fetched from the internet.</b> It works just as well behind a hosted SaaS.</p>
         <div class="ctas rise" style="--d:300ms">
           <a class="btn primary" href="https://docs.goiridium.dev">Get started →</a>
           <a class="btn" href="https://demo.goiridium.dev/admin/login">Live demo</a>
@@ -162,8 +162,8 @@
           <ul>
             <li>Scroll to the bottom and more rows load</li>
             <li>Tick a few rows, or drag across them, then <b>Hold</b> or <b>Change carrier</b></li>
-            <li>Right-click a row for its menu</li>
-            <li>Double-click a row to edit it in a modal</li>
+            <li>Right-click a row, or tap its <b>⋮</b>, for its menu</li>
+            <li>Double-click a row, or press <b>View</b>, to edit it in a modal</li>
             <li>Change a carrier straight from its cell</li>
             <li>Filter by carrier tab, status or priority</li>
           </ul>
@@ -178,7 +178,7 @@
 <!-- ============ 03 SHIP ============ -->
 <section class="section" id="ship" aria-labelledby="ship-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Runs on the customer's machine. <span class="mute">One binary, no runtime.</span></h2><p class="sec-lede">Templates, CSS and JS are embedded, so an Iridium app is a single binary and a standard <code>http.Handler</code>. Cross-compile for the customer's box, copy one file and run it. There's no PHP, Python, Node or JVM to install beside it and nothing to fetch from the internet, so it runs behind a firewall or fully air-gapped.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Runs on the customer's machine. <span class="mute">As a single binary.</span></h2><p class="sec-lede">Templates, CSS and JS are embedded, so an Iridium app is a single binary and a standard <code>http.Handler</code>. Cross-compile for the customer's box, copy one file and run it. There's no PHP, Python, Node or JVM to install beside it and nothing to fetch from the internet, so it runs behind a firewall or fully air-gapped.</p></div></div>
     <div class="ship reveal" id="shipDemo">
       <div class="term" id="term">
         <div><span class="p">$</span> GOOS=linux GOARCH=arm64 go build -o admin ./cmd/admin</div>
@@ -276,7 +276,7 @@
 <!-- ============ 05 LIVE ============ -->
 <section class="section" id="live" aria-labelledby="live-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">05 / Live</div><div><h2 class="h2" id="live-h">Live tables, <span class="mute">updated from Go.</span></h2><p class="sec-lede">Mark a table <code>Live()</code> and every open copy listens on the panel's event stream. When your code calls <code>UpdateByFEID</code>, from a webhook, a background job or another user's save, each copy fetches its rows again with its own search and filters, and morphs them in place. Column widths hold, scroll and selection survive, and a burst of events becomes one request every 400&nbsp;ms. Anyone can pause it from the dot in the toolbar.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">05 / Live</div><div><h2 class="h2" id="live-h">Live tables, <span class="mute">updated from Go.</span></h2><p class="sec-lede">Update your tables over server-sent events from anywhere in your Go code: a webhook, a background job or another user's save. Every open copy of a <code>Live()</code> table refreshes in place, and each viewer keeps their own search, filters and scroll position.</p></div></div>
     <div class="live reveal">
       <div class="live-side">
         <div class="code-card"><div class="cc-h"><span>orders.go</span><span>go</span></div><div class="cc-src live-code" id="liveCode"></div></div>
@@ -299,7 +299,7 @@
 <!-- ============ 06 SWAP ============ -->
 <section class="section" id="swap" aria-labelledby="swap-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">06 / Make it yours</div><div><h2 class="h2" id="swap-h">Replace any component <span class="mute">or <code>hx-*</code> attribute.</span></h2><p class="sec-lede">Every Iridium view resolves through a registry in its bootstrap. Register your own <code>templ.Component</code> under the same key and it renders everywhere that component appears. Underneath it's plain htmx: fields, columns, rows, filters, actions and pages all take your own attributes, and when keys collide, yours win.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">06 / Make it yours</div><div><h2 class="h2" id="swap-h">Replace any component <span class="mute">or <code>hx-*</code> attribute.</span></h2></div></div>
     <div class="swap-sub reveal"><span class="swap-k">A</span><div><h3>Replace a view</h3><p>Register your own component for a view key and every form and page that uses it renders yours.</p></div></div>
     <div class="swap reveal" id="swapDemo">
       <div>
@@ -340,22 +340,13 @@
         <div class="code-card sp-attr inv-out"><div class="cc-h"><span>&lt;tr&gt; for INV-1042</span><span>trimmed</span></div><div class="sp-src" id="rowOut"></div></div>
       </div>
     </div>
-    <div class="attr-list reveal">
-      <span><b>Fields</b> .Attributes · .AttributesFn</span>
-      <span><b>Columns</b> .CellAttributes · .ComponentAttributes</span>
-      <span><b>Tables</b> .RowAttributes · .RowAttributesFn</span>
-      <span><b>Filters</b> .Attributes</span>
-      <span><b>Actions</b> .Attributes · .AttributesFn</span>
-      <span><b>Pages</b> .Attributes · .HeaderAttributes</span>
-      <span><b>Layouts</b> Card, Grid, FieldSet, Tabs</span>
-    </div>
   </div>
 </section>
 
 <!-- ============ 07 BOX ============ -->
 <section class="section" id="box" aria-labelledby="box-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">07 / In the box</div><h2 class="h2" id="box-h">The boring parts, <span class="mute">already done.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">07 / In the box</div><h2 class="h2" id="box-h">Already included. <span class="mute">No extra packages.</span></h2></div>
     <div class="box reveal">
       <div><div class="bi">validation</div><h3>~40 server-side rules</h3><p>Validated once in Go; errors come back as a 422 and morph into the form.</p></div>
       <div><div class="bi">actions</div><h3>Header, row and bulk actions</h3><p>With confirmations, modal forms and keyboard shortcuts.</p></div>
@@ -379,18 +370,11 @@
         <div class="slots">
           <a class="slot filled" href="http://www.broadcastcontrols.com/" target="_blank" rel="noopener"><span class="plate"><img src="/sponsors/bci.png" alt="Broadcast Controls Inc. logo" width="112" height="64" loading="lazy" /></span><span class="nm">Broadcast Controls Inc.</span><span class="sub">top tier</span></a>
           <a class="slot empty" href="https://github.com/sponsors/asosick" target="_blank" rel="noopener"><span class="plus" aria-hidden="true">+</span><span class="nm">Your company</span><span class="go">sponsor on GitHub →</span></a>
-          <a class="slot empty" href="https://github.com/sponsors/asosick" target="_blank" rel="noopener"><span class="plus" aria-hidden="true">+</span><span class="nm">Your company</span><span class="go">sponsor on GitHub →</span></a>
-          <a class="slot empty" href="https://github.com/sponsors/asosick" target="_blank" rel="noopener"><span class="plus" aria-hidden="true">+</span><span class="nm">Your company</span><span class="go">sponsor on GitHub →</span></a>
         </div>
       </div>
       <div class="tier">
         <div class="tier-h"><span>Individual sponsors</span></div>
         <div class="chips">
-          <a class="chip-s" href="https://github.com/sponsors/asosick" target="_blank" rel="noopener"><i></i>@your-handle</a>
-          <a class="chip-s" href="https://github.com/sponsors/asosick" target="_blank" rel="noopener"><i></i>@your-handle</a>
-          <a class="chip-s" href="https://github.com/sponsors/asosick" target="_blank" rel="noopener"><i></i>@your-handle</a>
-          <a class="chip-s" href="https://github.com/sponsors/asosick" target="_blank" rel="noopener"><i></i>@your-handle</a>
-          <a class="chip-s" href="https://github.com/sponsors/asosick" target="_blank" rel="noopener"><i></i>@your-handle</a>
           <a class="chip-s" href="https://github.com/sponsors/asosick" target="_blank" rel="noopener"><i></i>@your-handle</a>
         </div>
       </div>
@@ -412,8 +396,16 @@
         <div class="a"><p>Yes. Iridium is MIT licensed, and that won't change.</p></div>
       </details>
       <details>
+        <summary>How is it different from Django admin or Filament?</summary>
+        <div class="a"><p>The idea is similar: you declare forms and tables, and the admin UI is built for you. Iridium does it in Go, and the result compiles into your app's binary, so there's no Python or PHP runtime to install alongside it.</p></div>
+      </details>
+      <details>
+        <summary>Do I need to write JavaScript?</summary>
+        <div class="a"><p>No. Forms, tables, actions and live updates are all defined in Go. Iridium uses htmx and Alpine.js underneath, so you can add your own attributes or components when you want to.</p></div>
+      </details>
+      <details>
         <summary>Who is it for?</summary>
-        <div class="a"><p>Go developers who need admin panels or internal tools and want to keep the stack in Go.</p></div>
+        <div class="a"><p>Go developers who need admin panels or internal tools and want to keep the stack in Go, especially for software that is installed on customers' machines.</p></div>
       </details>
       <details>
         <summary>What does it depend on?</summary>
