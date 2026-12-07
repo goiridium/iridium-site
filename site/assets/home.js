@@ -354,7 +354,7 @@
         F('#go404').hidden = false; F('#app').hidden = true;
         F('#leftList').innerHTML = '';
         setSide('rail'); view('vHome');
-        route('admin'); net('GET', '/admin', '404 page not found');
+        route('admin');
         status('<i class="spin"></i>editing <b>panel.go</b>');
         await typeAll(PANEL, {
           mount: async () => { F('#go404').hidden = true; F('#app').hidden = false; flashContent(); net('GET', '/admin', '200'); },

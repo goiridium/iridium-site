@@ -4,7 +4,7 @@
   Styling is Iridium's own compiled CSS (v0.2.0-alpha.5), and the markup was
   captured from a real alpha.5 app rendering the same users table and
   appointment form (class names, data attributes, Lucide icons). Only the .mock-* rules below
-  are ours: the fake cursor, entry animations, and Go's plain-text 404.
+  are ours: the fake cursor, entry animations, and the blank page shown before the panel mounts.
   The parent page drives every state change; nothing here talks to a server.
 -->
 <html lang="en" class="dark" data-iridium-animation-mode="full">
@@ -37,7 +37,7 @@
 </head>
 <body class="page-loaded">
 
-<div class="mock-404" id="go404">404 page not found</div>
+<div class="mock-404" id="go404"></div>
 
 <div data-app id="app" data-nav-style='"left"' data-sidebar-style="modern" data-top-bar-visibility="visible" hidden>
   <!-- modern sidebar (the default since v0.2.0): an icon rail that opens over the content -->
