@@ -5,7 +5,7 @@
       <div>
         <div class="eyebrow rise" style="--d:0ms"><span class="dot"></span>Admin UI framework for Go <span class="sep">/</span> on-prem <span class="sep">/</span> MIT <span class="tag">alpha</span></div>
         <h1><span class="line rise" style="--d:60ms">Admin panels,</span><span class="line hot rise" style="--d:140ms">in plain Go.</span></h1>
-        <p class="lede rise" style="--d:220ms">Write a reactive front-end directly in Go, built on htmx and Alpine.js: forms, tables and pages, compiled with the rest of your app into a single binary. It was designed with software you install on a customer's machine in mind: a Windows PC, a plant-floor server, a Raspberry Pi in a cabinet. <b>No JavaScript to write, no SPA, no node_modules, nothing fetched from the internet.</b> It works just as well behind a hosted SaaS.</p>
+        <p class="lede rise" style="--d:220ms">Write a reactive front-end directly in Go, built on htmx and Alpine.js: forms, tables and pages, compiled with the rest of your app into a single binary. <b>No JavaScript to write, no SPA, no node_modules, nothing fetched from the internet.</b> Ship it as a hosted SaaS or install it on a customer's own machine.</p>
         <div class="ctas rise" style="--d:300ms">
           <a class="btn primary" href="https://docs.goiridium.dev">Get started →</a>
           <a class="btn" href="https://demo.goiridium.dev/admin/login">Live demo</a>
@@ -91,7 +91,7 @@
 
       <article class="spec reveal">
         <div class="id">Ir-03 · agnostic</div>
-        <div><h3>Tables and forms on any data source</h3><p>A table or form reads and writes its records through a driver: one based on GORM, one based on plain Go slices, or your own for any other data source. Forms can also run with no driver at all, loading and acting on their data however you like.</p></div>
+        <div><h3>Tables and forms on any data source</h3><p>A table or form reads and writes its records through a driver: GORM for a database, plain Go slices for data in memory or in files, or your own for anything else, such as a REST API. A form can also edit a single struct with no driver at all, which makes a settings page a few lines of code.</p></div>
         <div class="sp" id="spData" aria-hidden="true">
           <div class="sp-bar"><span>one table, any data source</span><span class="sp-live">live</span></div>
           <div class="sd">
@@ -128,7 +128,7 @@
 
       <article class="spec reveal">
         <div class="id">Ir-05 · overridable</div>
-        <div><h3>Your attributes take precedence</h3><p>Fields, columns, rows, filters, actions and pages take your own HTML and <code>hx-*</code> attributes. Iridium merges them into the ones it renders, and when both set the same key, yours is used. Here a live field posts when Enter is pressed instead of while you type. <a href="#swap" style="color:var(--acc-text)">Replace whole components →</a></p></div>
+        <div><h3>Extend any component in place</h3><p>When you need behaviour Iridium doesn't ship, add it in place: your own classes, styles, Alpine.js and <code>hx-*</code> attributes go straight onto any field, column, row, action or page. Where yours and Iridium's clash, yours wins. <a href="#swap" style="color:var(--acc-text)">Replace whole components →</a></p></div>
         <div class="sp sp-typed sp-attr" id="spAttr" aria-hidden="true">
           <div class="sp-bar"><span>product_form.go</span><span class="sp-live">live</span></div>
           <div class="sp-src" id="atSrc"></div>
@@ -143,7 +143,7 @@
 <!-- ============ 02 TRY ============ -->
 <section class="section" id="try" aria-labelledby="try-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">02 / Try it</div><div><h2 class="h2" id="try-h">A real Iridium table, <span class="mute">running in your browser.</span></h2><p class="sec-lede">A shipments table with 2,400 rows, infinite scroll, bulk actions, modal forms, a right-click menu and inline editing. It's Iridium compiled to WebAssembly and served from a service worker: every click makes the request it would make to a Go server, and nothing leaves this page.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">02 / Try it</div><div><h2 class="h2" id="try-h">Try a table <span class="mute">right here in your browser.</span></h2><p class="sec-lede">A shipments table with 400 rows, infinite scroll, bulk actions, modal forms, a right-click menu and inline editing. It's Iridium compiled to WebAssembly and served from a service worker: every click makes the request it would make to a Go server, and nothing leaves this page.</p></div></div>
     <div class="try reveal">
       <div class="browser try-browser">
         <div class="browser-h"><span class="who">shipments</span><span class="url">service worker · /sandbox/shipments</span><span class="st" id="tryState">not started</span></div>
@@ -178,7 +178,7 @@
 <!-- ============ 03 SHIP ============ -->
 <section class="section" id="ship" aria-labelledby="ship-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Runs on the customer's machine. <span class="mute">As a single binary.</span></h2><p class="sec-lede">Templates, CSS and JS are embedded, so an Iridium app is a single binary and a standard <code>http.Handler</code>. Cross-compile for the customer's box, copy one file and run it. The customer gets a compiled program, not your source code. There's no PHP, Python, Node or JVM to install beside it and nothing to fetch from the internet, so it runs behind a firewall or fully air-gapped.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Give customers a binary, <span class="mute">not your source code.</span></h2><p class="sec-lede">An admin panel in PHP, Python or Node runs from its source, so installing it at a customer's site hands them your code. Iridium compiles to one file with its templates, CSS and JS inside. Copy it to their box and run it, behind a firewall or fully air-gapped.</p></div></div>
     <div class="ship reveal" id="shipDemo">
       <div class="term" id="term">
         <div><span class="p">$</span> GOOS=linux GOARCH=arm64 go build -o admin ./cmd/admin</div>
@@ -299,7 +299,7 @@
 <!-- ============ 06 SWAP ============ -->
 <section class="section" id="swap" aria-labelledby="swap-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">06 / Make it yours</div><div><h2 class="h2" id="swap-h">Replace any component <span class="mute">or <code>hx-*</code> attribute.</span></h2></div></div>
+    <div class="sec-h reveal"><div class="sec-n">06 / Make it yours</div><div><h2 class="h2" id="swap-h">First-class overrides.</h2></div></div>
     <div class="swap-sub reveal"><span class="swap-k">A</span><div><h3>Replace a view</h3><p>Register your own component for a view key and every form and page that uses it renders yours.</p></div></div>
     <div class="swap reveal" id="swapDemo">
       <div>
@@ -340,6 +340,7 @@
         <div class="code-card sp-attr inv-out"><div class="cc-h"><span>&lt;tr&gt; for INV-1042</span><span>trimmed</span></div><div class="sp-src" id="rowOut"></div></div>
       </div>
     </div>
+    <p class="ideas-foot reveal" style="max-width:640px">Going deeper? Override the resolver that turns a component's resolvable into its concrete, or add your own components at the layout's view hooks without overriding anything. <a href="https://docs.goiridium.dev/v1/docs/advanced/overriding/">How overriding works →</a></p>
   </div>
 </section>
 
@@ -363,7 +364,7 @@
 <!-- ============ 08 SPONSORS ============ -->
 <section class="section" id="sponsors" aria-labelledby="sponsors-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">08 / Sponsors</div><div><h2 class="h2" id="sponsors-h">Free and MIT licensed. <span class="mute">Sponsors keep it that way.</span></h2><p class="sec-lede">Sponsorships fund Iridium's development. Sponsors are listed here.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">08 / Sponsors</div><div><h2 class="h2" id="sponsors-h">Free and MIT licensed.</h2><p class="sec-lede">Sponsorships fund Iridium's development. Sponsors are listed here.</p></div></div>
     <div class="reveal">
       <div class="tier">
         <div class="tier-h"><span>Company sponsors</span><a href="https://github.com/sponsors/asosick">Become a sponsor →</a></div>
