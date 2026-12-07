@@ -48,7 +48,7 @@ func GetShipmentsTable() *ShipmentTable {
 		ID(FEID).
 		Title("Shipments").
 		TitleIcon(icons.Truck).
-		TitleDescription("2,400 rows, in memory").
+		TitleDescription("400 rows, in memory").
 		Live().
 		InfiniteScroll().
 		PerPage(25, 50, 100).
@@ -78,11 +78,11 @@ func GetShipmentsTable() *ShipmentTable {
 				Tooltip("Reset the demo data").
 				RequiresConfirmation().
 				ConfirmationTitle("Reset the demo?").
-				ConfirmationMessage("Puts back the 2,400 generated shipments.").
+				ConfirmationMessage("Puts back the 400 generated shipments.").
 				Callback(func(ctx *ctxtable.Table[Shipment]) error {
 					Reset()
 					changed()
-					notification.New("Demo reset").Description("2,400 shipments, as new.").Success().Send(ctx)
+					notification.New("Demo reset").Description("400 shipments, as new.").Success().Send(ctx)
 					return nil
 				}),
 		).

@@ -70,7 +70,7 @@ var customers = []string{
 var priorities = []string{"low", "normal", "normal", "normal", "high"}
 
 // Rows is how many shipments the demo starts with.
-const Rows = 2400
+const Rows = 400
 
 var (
 	mu   sync.RWMutex
