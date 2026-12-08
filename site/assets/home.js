@@ -46,6 +46,25 @@
     io.observe(el);
   }
 
+  // Hold a demo box at the height of the tallest state it ever shows, so typing code in
+  // and clearing it out never pushes the rest of the page around. Re-measured when the
+  // width or the fonts change, since both move where lines wrap.
+  function reserve(el, ...states) {
+    if (!el) return;
+    const measure = () => {
+      const keep = el.innerHTML;
+      el.style.minHeight = '';
+      let h = 0;
+      for (const s of states) { el.innerHTML = s; h = Math.max(h, el.offsetHeight); }
+      el.innerHTML = keep;
+      el.style.minHeight = h + 'px';
+    };
+    measure();
+    let w = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; measure(); } });
+    document.fonts?.ready.then(measure);
+  }
+
   // The mocks' primary colour follows the site accent, applied the way an Iridium theme would be.
   const MOCK_THEME = { light: ['oklch(0.54 0.1 222)', 'oklch(0.985 0 0)', 'oklch(0.62 0.1 222)'], dark: ['oklch(0.69 0.13 222)', 'oklch(0.2 0.03 222)', 'oklch(0.69 0.13 222)'] };
   function paintMock(D) {
@@ -92,12 +111,13 @@
       ['            TextColumn("ID").Sortable(),', 'c0'],
       ['            TextColumn("Name").Searchable(),', 'c1'],
       ['            TextColumn("Email").Searchable(),', 'c2'],
-      ['            IconColumn("Role").IconFn(func(ctx *ctxdriver.TableCell[User]) *icon.Icon {'],
-      ['                if ctx.Model.Role == "admin" {'],
-      ['                    return icons.UserLock'],
-      ['                }'],
-      ['                return icons.User'],
-      ['            }),', 'c3'],
+      ['            IconColumn("Role").'],
+      ['                IconFn(func(ctx TableCellContext) *icon.Icon {'],
+      ['                    if ctx.Model.Role == "admin" {'],
+      ['                        return icons.UserLock'],
+      ['                    }'],
+      ['                    return icons.User'],
+      ['                }),', 'c3'],
       ['        ).'],
       ['        Filters('],
       ['            TabFilter("Role").Tabs(roles).Pinned(),', 'filter'],
@@ -111,7 +131,7 @@
       ['        FormInput("Title").Required(),', 'title'],
       ['        FormSwitch("HasTime").Label("Has time").Live(),', 'switch'],
       ['        FormTime("StartsAt").Label("Starts at").'],
-      ['            VisibleFn(func(ctx *ctxform.Field[Appointment]) bool {'],
+      ['            VisibleFn(func(ctx FieldContext) bool {'],
       ['                v, _ := ctx.GetAs[bool]("HasTime")'],
       ['                return v'],
       ['            }),'],
@@ -636,9 +656,12 @@
     const HTML_OVER = [['<input name="SKU"'], ['  hx-post="/admin/products/form/live"'], ['  hx-trigger="input changed delay:500ms"', 'del'],
       ['  hx-trigger="keyup[key==\'Enter\']"', 'add'], ['  hx-target="closest form"'], ['  hx-swap="outerMorph"'], ['  autocomplete="off">', 'add']];
     const ln = (f, [t, c]) => `<span class="ln${c ? ' ' + c : ''}">${f(t)}</span>`;
-    const paintOut = rows => { out.innerHTML = rows.map(r => ln(hlHtml, r)).join(''); };
-    const base = () => { src.innerHTML = BASE.map(t => ln(hl, [t])).join(''); paintOut(HTML_DEF); };
-    const over = () => { src.innerHTML = OVER.map(r => ln(hl, r)).join(''); paintOut(HTML_OVER); };
+    const SRC_BASE = BASE.map(t => ln(hl, [t])).join(''), SRC_OVER = OVER.map(r => ln(hl, r)).join('');
+    const OUT_DEF = HTML_DEF.map(r => ln(hlHtml, r)).join(''), OUT_OVER = HTML_OVER.map(r => ln(hlHtml, r)).join('');
+    const base = () => { src.innerHTML = SRC_BASE; out.innerHTML = OUT_DEF; };
+    const over = () => { src.innerHTML = SRC_OVER; out.innerHTML = OUT_OVER; };
+    reserve(src, SRC_BASE, SRC_OVER);
+    reserve(out, OUT_DEF, OUT_OVER);
     onVisible($('#spAttr'), async still => {
       if (still) { over(); return; }
       for (;;) {
@@ -667,6 +690,8 @@
     const pill = s => `<span class="pill${s.dataset.on === '1' ? ' on' : ''}"><i>Off</i><i>On</i></span>`;
     const paint = fn => slots.forEach(s => { s.innerHTML = fn(s); });
     paint(def);
+    reserve(codeEl, SRC.map(l => `<span class="ln">${hl(l)}</span>`).join(''));
+    reserve(st, 'views.FormSwitch → <b>iridium default</b>', 'views.FormSwitch → <b>ui.PillSwitch</b> · 4 switches on 3 pages');
     onVisible($('#swapDemo'), async still => {
       if (still) { codeEl.innerHTML = SRC.map(l => `<span class="ln">${hl(l)}</span>`).join(''); paint(pill); reg.textContent = 'ui.PillSwitch'; row.classList.add('hot'); st.innerHTML = 'views.FormSwitch → <b>ui.PillSwitch</b> · 4 switches on 3 pages'; return; }
       for (;;) {
@@ -713,6 +738,8 @@
     const ln = ([t, c]) => `<span class="ln${c ? ' ' + c : ''}">${hlHtml(t)}</span>`;
     const paint = (rs, on) => { out.innerHTML = rs.map(ln).join(''); rows.forEach(r => r.classList.toggle('late', on && r.dataset.late === '1')); };
     const full = () => SRC.map(l => `<span class="ln">${hl(l)}</span>`).join('');
+    reserve(codeEl, full());
+    reserve(out, DEF.map(ln).join(''), OVER.map(ln).join(''));
     onVisible($('#rowDemo'), async still => {
       if (still) { codeEl.innerHTML = full(); paint(OVER, true); return; }
       for (;;) {
