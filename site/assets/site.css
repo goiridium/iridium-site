@@ -486,8 +486,23 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
 .idea-card .bi { font-family: var(--mono); font-size: 12px; color: var(--acc-text); margin-bottom: 10px; }
 .contact-card { display: block; color: inherit; text-decoration: none; transition: border-color .2s; }
 .contact-card:hover, .contact-card:focus-visible { border-color: var(--acc-text); }
-.contact-group { margin-bottom: 72px; }
-.contact-group > h2 { margin-bottom: 18px; }
+.contact-group { margin: 48px 0 72px; }
+.creator-card { position: relative; display: flex; gap: 28px; align-items: center; padding: 28px; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--raise); overflow: hidden; }
+.creator-card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 120% at 0% 0%, var(--light), transparent 70%); pointer-events: none; }
+.creator-av { position: relative; width: 96px; height: 96px; flex-shrink: 0; border-radius: 50%; background: var(--bg-3); box-shadow: 0 0 0 1px var(--line-2); }
+.creator-body { position: relative; min-width: 0; }
+.creator-role { font-family: var(--mono); font-size: 12px; color: var(--acc-text); }
+.creator-card h3 { margin: 6px 0 2px; font-size: 26px; font-weight: 650; letter-spacing: -.02em; }
+.creator-card p { color: var(--ink-2); font-size: 14.5px; }
+.creator-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.creator-links svg { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.creator-links svg.fill { fill: currentColor; stroke: none; }
+.creator-links .btn { gap: 8px; }
+.contact-more { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+@media (max-width: 640px) {
+  .creator-card { flex-direction: column; align-items: flex-start; gap: 18px; padding: 22px; }
+  .contact-more { grid-template-columns: minmax(0, 1fr); }
+}
 .idea-card code { font-size: .92em; }
 @media (max-width: 1000px) { .ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .ideas { grid-template-columns: minmax(0, 1fr); } .idea-group { margin-top: 40px; } }

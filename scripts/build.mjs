@@ -134,6 +134,7 @@ function nav(active) {
     { label: 'Ideas', href: '/ideas', key: 'ideas' },
     { label: 'Sponsors', href: '/#sponsors' },
     { label: 'GitHub', href: SITE.github },
+    { label: 'Contact', href: '/contact', key: 'contact' },
   ];
   const link = i => `<a href="${i.href}"${i.key && i.key === active ? ' aria-current="page"' : ''}>${i.label}</a>`;
   return `<a class="skip" href="#main">Skip to content</a>
