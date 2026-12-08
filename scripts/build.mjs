@@ -1,6 +1,7 @@
 // Static site builder for goiridium.dev. No framework: pages are plain HTML assembled here.
 //
 //   site/pages/home.html      home page body
+//   site/pages/ideas.html     /ideas body
 //   site/assets/*             css/js, fingerprinted into dist/assets/
 //   public/*                  copied as-is (sponsor logos, demo panel, scraped plugin images)
 //   data/generated/*.json     plugin + author data written by `npm run fetch`
@@ -17,12 +18,12 @@ const OUT = path.join(ROOT, 'dist');
 
 export const SITE = {
   url: 'https://goiridium.dev',
-  title: 'Iridium — Admin panels, forged in Go',
-  description: 'Iridium is an htmx-powered admin panel framework for Go. Build typed, reactive back-offices in Go and ship them as a single binary.',
+  title: 'Iridium — Admin panels in plain Go',
+  description: 'Iridium is an htmx-powered admin panel framework for Go. Build typed, reactive back-offices and ship them on-prem as a single binary, with no runtime to install.',
   docs: 'https://docs.goiridium.dev',
   demo: 'https://demo.goiridium.dev/admin/login',
   github: 'https://github.com/goiridium/iridium',
-  discord: 'https://discord.gg/WpCQ3EVRwg',
+  discussions: 'https://github.com/goiridium/iridium/discussions',
   sponsor: 'https://github.com/sponsors/asosick',
   pluginGuide: 'https://docs.goiridium.dev/v1/plugins/',
   install: 'go get github.com/goiridium/iridium',
@@ -99,7 +100,7 @@ function head({ title, description, urlPath, type = 'website', noindex = false }
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
-<meta name="theme-color" content="#0b0c0e">
+<meta name="theme-color" content="#07080a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -118,7 +119,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <script>${THEME_INIT}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Inter+Tight:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
 <link rel="stylesheet" href="${assets['site.css']}">
 </head>`;
 }
@@ -128,6 +129,7 @@ function nav(active) {
     { label: 'Docs', href: SITE.docs },
     { label: 'Demo', href: SITE.demo },
     { label: 'Plugins', href: '/plugins', key: 'plugins' },
+    { label: 'Ideas', href: '/ideas', key: 'ideas' },
     { label: 'Sponsors', href: '/#sponsors' },
     { label: 'GitHub', href: SITE.github },
   ];
@@ -154,11 +156,11 @@ function footer() {
   <div class="wrap foot-in">
     <div class="foot-brand">
       <div class="el-tile" aria-hidden="true"><span class="z">77</span><span class="sym">Ir</span><span class="nm">Iridium</span><span class="cfg">[Xe] 4f¹⁴ 5d⁷ 6s²</span></div>
-      <p>Admin panels, forged in Go.<br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
+      <p>Admin panels in plain Go.<br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
     </div>
     <div class="foot-cols">
-      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a></div>
-      <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discord}">Discord</a><a href="${SITE.sponsor}">Sponsor</a></div>
+      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a><a href="/ideas">Ideas</a></div>
+      <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discussions}">Discussions</a><a href="${SITE.sponsor}">Sponsor</a></div>
     </div>
   </div>
   <div class="wrap foot-base"><span>© ${new Date().getUTCFullYear()} <a href="https://sosick.ca">August Sosick</a> · Iridium is MIT licensed</span><span>Built in Toronto <span role="img" aria-label="Canada">🇨🇦</span> · goiridium.dev</span></div>
@@ -225,7 +227,7 @@ function directory(list) {
     <div class="eyebrow"><span class="dot"></span>Plugin directory <span class="sep">/</span> ${n} plugin${n === 1 ? '' : 's'}</div>
     <h1 class="page-title">Plugins</h1>
     <p class="lede">Fields, pages, widgets and drivers built for Iridium. Plugins are plain Go modules: <b>go get one and drop it into your panel.</b></p>
-    <div class="ctas"><a class="btn primary" href="${SITE.pluginGuide}">Write a plugin →</a><a class="btn" href="${SITE.discord}">Share yours on Discord</a></div>
+    <div class="ctas"><a class="btn primary" href="${SITE.pluginGuide}">Write a plugin →</a><a class="btn" href="${SITE.discussions}">Share yours in Discussions</a></div>
   </div>
 </header>
 <div class="wrap">
@@ -241,8 +243,8 @@ ${list.map(card).join('\n')}
   <div class="empty" id="empty" hidden><h2>No plugins match</h2><p>Try another search or <button type="button" data-clear>clear the filters</button>, or <a href="${SITE.pluginGuide}">write the plugin you're looking for</a>.</p></div>
   <button class="btn more-btn" type="button" id="more" hidden>Show more</button>
   <section class="submit-band" aria-labelledby="submit-h">
-    <div><h2 id="submit-h">Built a plugin?</h2><p>Any Go module that adds fields, pages, widgets or drivers to Iridium can be listed here. Follow the plugin guide, then share the repository on Discord and we'll add it to the directory.</p></div>
-    <div class="ctas"><a class="btn primary" href="${SITE.pluginGuide}">Plugin guide</a><a class="btn" href="${SITE.discord}">Discord</a></div>
+    <div><h2 id="submit-h">Built a plugin?</h2><p>Any Go module that adds fields, pages, widgets or drivers to Iridium can be listed here. Follow the plugin guide, then share the repository in GitHub Discussions and we'll add it to the directory.</p></div>
+    <div class="ctas"><a class="btn primary" href="${SITE.pluginGuide}">Plugin guide</a><a class="btn" href="${SITE.discussions}">Discussions</a></div>
   </section>
 </div>`;
 }
@@ -351,6 +353,14 @@ export async function build({ quiet = false } = {}) {
     urlPath: '/plugins', active: 'plugins',
   }, directory(plugins), assets, ['plugins.js']));
 
+  const pluginCta = `<a class="btn primary" href="${SITE.pluginGuide}">Write a plugin →</a><a class="btn" href="${SITE.discussions}">Share yours in Discussions</a>`;
+  const ideasBody = (await fs.readFile(path.join(ROOT, 'site/pages/ideas.html'), 'utf8')).replaceAll('{{plugin-cta}}', pluginCta);
+  await write('ideas.html', layout({
+    title: 'Ideas — Iridium',
+    description: 'Things you could build with Iridium beyond admin panels: CLI GUIs, offline apps, machine control screens, agent approval queues and more, all in Go.',
+    urlPath: '/ideas', active: 'ideas',
+  }, ideasBody, assets));
+
   for (const [i, p] of plugins.entries()) {
     await write(`plugins/${p.authorId}/${p.id}.html`, layout({
       title: `${p.name} — Iridium plugins`,
@@ -361,7 +371,7 @@ export async function build({ quiet = false } = {}) {
 
   await write('404.html', layout({ title: 'Page not found — Iridium', description: SITE.description, urlPath: '/404', noindex: true }, notFound(), assets));
 
-  const urls = ['/', '/plugins', ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
+  const urls = ['/', '/plugins', '/ideas', ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
   await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
@@ -369,7 +379,7 @@ ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
 `);
   await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
   // canonical URLs have no trailing slash
-  await write('_redirects', `/plugins/ /plugins 301\n/plugins/:author/:id/ /plugins/:author/:id 301\n`);
+  await write('_redirects', `/plugins/ /plugins 301\n/ideas/ /ideas 301\n/plugins/:author/:id/ /plugins/:author/:id 301\n`);
   await write('_headers', `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -382,8 +392,8 @@ ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
   Cache-Control: public, max-age=31536000, immutable
 `);
 
-  if (!quiet) console.log(`✓ built ${3 + plugins.length} pages in ${Date.now() - started}ms → dist/`);
-  return { pages: 3 + plugins.length };
+  if (!quiet) console.log(`✓ built ${4 + plugins.length} pages in ${Date.now() - started}ms → dist/`);
+  return { pages: 4 + plugins.length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

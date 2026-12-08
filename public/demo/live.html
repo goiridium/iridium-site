@@ -4,8 +4,9 @@
   Styling is Iridium's own compiled CSS (vendor/ir-theme.css + vendor/iridium.css)
   and the markup is the framework's templ output for
     Table(...).FEID("orders").Live().Columns(TextColumn("Customer"), BadgeColumn("Status"), TextColumn("Total"))
-  captured from a render of v0.1.0-alpha.3 (a227f6a), minus Alpine attributes and the
-  page-size select. The live-update dot, its paused / waiting states, its pulse and its
+  captured from a render of v0.1.0-alpha.3 (a227f6a), styled with the CSS of v0.1.0-alpha.21, minus Alpine attributes and the
+  page-size select. As in Iridium since v0.2.0-alpha.9, a live table with nothing else in its top bar
+  has none: the pause dot sits at the start of the footer. The live-update dot, its paused / waiting states, its pulse and its
   tooltip strings are Iridium's. Only the .mock-* rules below are ours. The parent page
   drives every change; nothing here talks to a server.
 -->
@@ -21,7 +22,7 @@
   html, body { background: var(--background); }
   .mock-page { padding: 12px; }
   .ir-table-live-update-tooltip { position: relative; }
-  .mock-tip { position: absolute; left: -4px; top: calc(100% + 8px); }
+  .mock-tip { position: absolute; left: -4px; bottom: calc(100% + 8px); }
   .mock-tip[hidden] { display: none; }
   .mock-in { animation: mock-in .42s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes mock-in { from { opacity: 0; transform: translateY(-4px); } }
@@ -39,15 +40,6 @@
 <div class="mock-page">
   <div id="orders" data-table-root>
     <div class="ir-table-container">
-      <div class="ir-table-topbar">
-        <div class="ir-table-topbar-filters">
-          <span class="ir-table-live-update-tooltip">
-            <button type="button" class="ir-table-live-update-toggle" id="liveDot" data-live-enabled="true" data-live-pulse="false" data-live-pending="false" aria-pressed="true" aria-label="Pause live table updates"><span class="ir-table-live-update-dot" aria-hidden="true"></span></button>
-            <div class="ir-tooltip mock-tip" id="liveTip" hidden><span></span></div>
-          </span>
-        </div>
-        <div class="ir-table-topbar-actions"><div class="ir-table-header-actions-slot"></div></div>
-      </div>
       <div id="table-content-orders">
         <div class="ir-table-content-wrapper">
           <div class="ir-table-scroll-wrapper">
@@ -64,7 +56,13 @@
           </div>
           <div id="table-footer-orders" class="contents">
             <div class="ir-table-footer">
-              <div class="ir-table-footer-info"><span id="total">Total: 3 records</span></div>
+              <div class="ir-table-footer-info">
+                <span class="ir-table-live-update-tooltip">
+                  <button type="button" class="ir-table-live-update-toggle" id="liveDot" data-live-enabled="true" data-live-pulse="false" data-live-pending="false" aria-pressed="true" aria-label="Pause live table updates"><span class="ir-table-live-update-dot" aria-hidden="true"></span></button>
+                  <div class="ir-tooltip mock-tip" id="liveTip" hidden><span></span></div>
+                </span>
+                <span id="total">Total: 3 records</span>
+              </div>
               <div class="ir-table-footer-center"></div>
               <div class="ir-table-footer-right"></div>
             </div>

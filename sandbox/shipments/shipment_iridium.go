@@ -2,32 +2,29 @@
 package shipments
 
 import (
-	"github.com/iridiumgo/iridium/bootstrap/batch"
-	"github.com/iridiumgo/iridium/core/action/actions"
-	"github.com/iridiumgo/iridium/core/collections"
-	"github.com/iridiumgo/iridium/core/context/ctxDriver"
-	"github.com/iridiumgo/iridium/core/context/ctxForm"
-	"github.com/iridiumgo/iridium/core/context/ctxPanel"
-	"github.com/iridiumgo/iridium/core/context/ctxTable"
-	"github.com/iridiumgo/iridium/core/driver"
-	"github.com/iridiumgo/iridium/core/enum"
-	"github.com/iridiumgo/iridium/core/field/components"
-	"github.com/iridiumgo/iridium/core/field/layout"
-	"github.com/iridiumgo/iridium/core/field/layout/repeater"
-	"github.com/iridiumgo/iridium/core/field/layout/tabs"
-	"github.com/iridiumgo/iridium/core/files"
-	"github.com/iridiumgo/iridium/core/form"
-	"github.com/iridiumgo/iridium/core/page"
-	"github.com/iridiumgo/iridium/core/page/panel"
-	"github.com/iridiumgo/iridium/core/resource"
-	"github.com/iridiumgo/iridium/core/table"
-	"github.com/iridiumgo/iridium/core/table/action"
-	tableComponents "github.com/iridiumgo/iridium/core/table/column/components"
-	"github.com/iridiumgo/iridium/core/table/filter"
-	"github.com/iridiumgo/iridium/core/types"
-	"github.com/iridiumgo/iridium/core/widget/stats"
-	widgetTable "github.com/iridiumgo/iridium/core/widget/table"
-	"time"
+	"github.com/goiridium/iridium/bootstrap/batch"
+	"github.com/goiridium/iridium/core/collections"
+	"github.com/goiridium/iridium/core/context/ctxdriver"
+	"github.com/goiridium/iridium/core/context/ctxform"
+	"github.com/goiridium/iridium/core/driver"
+	"github.com/goiridium/iridium/core/enum"
+	"github.com/goiridium/iridium/core/field/display"
+	"github.com/goiridium/iridium/core/field/fields"
+	"github.com/goiridium/iridium/core/field/layout"
+	"github.com/goiridium/iridium/core/field/layout/repeater"
+	"github.com/goiridium/iridium/core/field/layout/tabs"
+	"github.com/goiridium/iridium/core/field/layout/wizard"
+	"github.com/goiridium/iridium/core/files"
+	"github.com/goiridium/iridium/core/form"
+	"github.com/goiridium/iridium/core/page"
+	"github.com/goiridium/iridium/core/page/pages"
+	"github.com/goiridium/iridium/core/resource"
+	"github.com/goiridium/iridium/core/table"
+	"github.com/goiridium/iridium/core/table/column/columns"
+	"github.com/goiridium/iridium/core/table/filters"
+	"github.com/goiridium/iridium/core/table/tableactions"
+	"github.com/goiridium/iridium/core/widget/stats"
+	"github.com/goiridium/iridium/core/widget/tablewidget"
 )
 
 // Shipment resource type aliases
@@ -37,13 +34,13 @@ import (
 /*########*/
 
 type ShipmentForm = form.FormDefinitionResolvable[Shipment]
-type FieldContext = *ctxForm.Field[Shipment]
+type FieldContext = *ctxform.Field[Shipment]
 
 func Form(d ...driver.IDriver[Shipment]) *form.FormDefinitionResolvable[Shipment] {
 	if len(d) == 0 {
-		return form.NewForm[Shipment](nil)
+		return form.New[Shipment](nil)
 	} else if len(d) == 1 {
-		return form.NewForm[Shipment](d[0])
+		return form.New[Shipment](d[0])
 	} else {
 		panic("Form function accepts at most one driver argument")
 	}
@@ -52,73 +49,112 @@ func Form(d ...driver.IDriver[Shipment]) *form.FormDefinitionResolvable[Shipment
 // Form Fields //
 
 // FormInput is a single line text-input.
-func FormInput(name string) *components.InputResolvable[Shipment, string] {
-	return components.NewInputResolvable[Shipment, string](name)
+func FormInput(name string) *fields.InputResolvable[Shipment] {
+	return fields.NewInput[Shipment](name)
 }
 
 // FormRadio renders a group of radio buttons backed by .Options(...).
-func FormRadio(name string) *components.RadioResolvable[Shipment, string] {
-	return components.NewRadioResolvable[Shipment, string](name)
+func FormRadio(name string) *fields.RadioResolvable[Shipment] {
+	return fields.NewRadio[Shipment](name)
 }
 
 // FormSelect is a dropdown with optional search and remote loading.
-func FormSelect(name string) *components.SelectResolvable[Shipment, string] {
-	return components.NewSelectResolvable[Shipment, string](name)
+func FormSelect(name string) *fields.SelectResolvable[Shipment] {
+	return fields.NewSelect[Shipment](name)
 }
 
 // FormTextArea is a multi-line text input.
-func FormTextArea(name string) *components.TextAreaResolvable[Shipment, string] {
-	return components.NewTextAreaResolvable[Shipment, string](name)
+func FormTextArea(name string) *fields.TextAreaResolvable[Shipment] {
+	return fields.NewTextArea[Shipment](name)
 }
 
 // FormSwitch is a boolean toggle. Can be turned into a Checkbox as well through its configuration.
-func FormSwitch(name string) *components.SwitchResolvable[Shipment, bool] {
-	return components.NewSwitchResolvable[Shipment, bool](name)
+func FormSwitch(name string) *fields.SwitchResolvable[Shipment] {
+	return fields.NewSwitch[Shipment](name)
 }
 
 // FormColorPicker displays a native colour selector on the form.
-func FormColorPicker(name string) *components.ColorResolvable[Shipment, string] {
-	return components.NewColorResolvable[Shipment, string](name)
+func FormColorPicker(name string) *fields.ColorResolvable[Shipment] {
+	return fields.NewColor[Shipment](name)
 }
 
 // FormTime is a date/time picker.
-func FormTime(name string) *components.TimeResolvable[Shipment, time.Time] {
-	return components.NewTimeResolvable[Shipment, time.Time](name)
+func FormTime(name string) *fields.TimeResolvable[Shipment] {
+	return fields.NewTime[Shipment](name)
 }
 
 // FormRange is a numeric slider.
-func FormRange(name string) *components.RangeResolvable[Shipment, float64] {
-	return components.NewRangeResolvable[Shipment, float64](name)
+func FormRange(name string) *fields.RangeResolvable[Shipment] {
+	return fields.NewRange[Shipment](name)
 }
 
 // FormFileUpload is a FilePond-backed uploader. Pass one or more
 // FilePondDriver instances to control where uploads land (filesystem,
 // S3, custom).
-func FormFileUpload(name string, drivers ...files.FilePondDriver) *components.FileUploadResolvable[Shipment, string] {
-	return components.NewFileUploadResolvable[Shipment](name, drivers...)
+func FormFileUpload(name string, drivers ...files.FilePondDriver) *fields.FileUploadResolvable[Shipment] {
+	return fields.NewFileUpload[Shipment](name, drivers...)
 }
 
 // FormCustom allows for a custom templ component to be rendered apart of a form.
-func FormCustom(name string) *components.CustomResolvable[Shipment] {
-	return components.NewCustomResolvable[Shipment](name)
+func FormCustom(name string) *fields.CustomResolvable[Shipment] {
+	return fields.NewCustom[Shipment](name)
+}
+
+// Display fields: a record's values shown in place of inputs. They sit in
+// a form's schema like fields; a view page is a form of display fields.
+
+// DisplayText shows a value as text: numbers, money, dates, links, lists.
+func DisplayText(name string) *display.TextResolvable[Shipment] {
+	return display.NewText[Shipment](name)
+}
+
+// DisplayBadge shows each value as a badge whose style can follow the value.
+func DisplayBadge(name string) *display.BadgeResolvable[Shipment] {
+	return display.NewBadge[Shipment](name)
+}
+
+// DisplayIcon shows each value as an icon; a bool shows as a check or a cross.
+func DisplayIcon(name string) *display.IconResolvable[Shipment] {
+	return display.NewIcon[Shipment](name)
+}
+
+// DisplayImage shows each value as an image.
+func DisplayImage(name string) *display.ImageResolvable[Shipment] {
+	return display.NewImage[Shipment](name)
+}
+
+// DisplayColor shows each value as a colour swatch beside its text.
+func DisplayColor(name string) *display.ColorResolvable[Shipment] {
+	return display.NewColor[Shipment](name)
+}
+
+// DisplayKeyValue shows a []Pair field as a table of keys and values.
+func DisplayKeyValue(name string) *display.KeyValueResolvable[Shipment] {
+	return display.NewKeyValue[Shipment](name)
+}
+
+// DisplayRepeater shows each item of a slice field with the display fields
+// in its .Schema().
+func DisplayRepeater(name string) *display.RepeaterResolvable[Shipment] {
+	return display.NewRepeater[Shipment](name)
 }
 
 // Form Layouts //
 
 // FormGrid is an invisible <div> element that group form elements together.
 func FormGrid(name string) *layout.GridResolvable[Shipment] {
-	return layout.NewGridResolvable[Shipment](name)
+	return layout.NewGrid[Shipment](name)
 }
 
 // FormCard wraps its children in a card with an
 // optional header.
 func FormCard(name string) *layout.CardResolvable[Shipment] {
-	return layout.NewCardResolvable[Shipment](name)
+	return layout.NewCard[Shipment](name)
 }
 
 // FormFieldSet wraps its children in an HTML fieldset/legend pair.
 func FormFieldSet(name string) *layout.FieldSetResolvable[Shipment] {
-	return layout.NewFieldSetResolvable[Shipment](name)
+	return layout.NewFieldSet[Shipment](name)
 }
 
 // FormRepeater renders repeating card sub-forms backed by a slice or fixed
@@ -127,76 +163,55 @@ func FormFieldSet(name string) *layout.FieldSetResolvable[Shipment] {
 // Supports add / delete / reorder server-side; see the repeater
 // package for full configuration.
 func FormRepeater(name string) *repeater.RepeaterResolvable[Shipment] {
-	return repeater.NewRepeaterResolvable[Shipment](name)
+	return repeater.NewRepeater[Shipment](name)
+}
+
+// FormKeyValue edits an ordered list of string pairs as rows of key and value
+// inputs, saved into a []Pair on the model (GORM's json serializer stores it
+// in one column). Rows can be added and deleted; .Reorderable() lets the user
+// drag them. Every row needs a key, and keys must be distinct.
+func FormKeyValue(name string) *repeater.KeyValueResolvable[Shipment] {
+	return repeater.NewKeyValue[Shipment](name)
 }
 
 // FormTabs is a tab strip. Pass a list of FormTab to its .Schema() method
 // to allow users to swap between different subviews of your form.
 func FormTabs(name string) *tabs.TabContainerResolvable[Shipment] {
-	return tabs.NewTabContainerResolvable[Shipment](name)
+	return tabs.NewTabContainer[Shipment](name)
 }
 
 // FormTab is one tab inside a FormTabs container.
 func FormTab(name string) *tabs.TabResolvable[Shipment] {
-	return tabs.NewTabResolvable[Shipment](name)
+	return tabs.NewTab[Shipment](name)
 }
 
-// FormWizard is a multi-step "stepper" form layout. Coming after V1.
-// func FormWizard(name string) *wizard.WizardResolvable[Shipment] {
-// 	return wizard.NewWizardResolvable[Shipment](name)
-// }
-
-// WizardStep is one step inside a FormWizard.
-// func WizardStep(name string) *wizard.WizardStepResolvable[Shipment] {
-// 	return wizard.NewWizardStepResolvable[Shipment](name)
-// }
-
-// Set accepts the current Fn's context, a path, and a typed value.
-// Use Set to set the value of another form field by providing its path.
-// Example: Set[int](ctx, "other_integer_field", 24)
-func Set[T types.Value](ctx *ctxForm.Field[Shipment], path string, values T) error {
-	return ctx.SetArr(path, types.ToStringArr[T](values))
+// FormWizard is a multi-step "stepper" form layout. Pass a list of
+// WizardStep to its .Schema() method; the form's Submit shows on the last step.
+func FormWizard(name string) *wizard.WizardResolvable[Shipment] {
+	return wizard.NewWizard[Shipment](name)
 }
 
-// Get reads a typed value from the form's data tree at the given path.
-// Returns the zero value of T plus an error if the path is missing or
-// the value can't be parsed into T.
-// An error is also returned if the field targeted in Get, doesn't pass its validation lifecycle.
-// To avoid this, see GetRaw
-func Get[T types.Value](ctx *ctxForm.Field[Shipment], path string) (T, error) {
-	return ctxForm.GetTyped[T](ctx, path)
-}
-
-// GetRaw functions the same as Get, but it bypasses the validation lifecycle of the field targeted in GetRaw, and directly accesses the form's data tree at the given path.
-// Use with caution.
-func GetRaw[T types.Value](ctx *ctxForm.Field[Shipment], path string) (T, error) {
-	var zero T
-	x, err := ctx.GetRawArr(path)
-	if err != nil {
-		return zero, err
-	}
-	parsed, err := types.Parse[T](x)
-	if err != nil {
-		return zero, err
-	}
-	return parsed, nil
+// WizardStep is one step inside a FormWizard. Its fields sit in a grid, as a
+// FormTab's do.
+func WizardStep(name string) *wizard.WizardStepResolvable[Shipment] {
+	return wizard.NewWizardStep[Shipment](name)
 }
 
 /*#########*/
 /*# Table #*/
 /*#########*/
 type ShipmentTable = table.TableDefinition[Shipment]
-type TableCellContext = *ctxDriver.TableCell[Shipment]
-type TableGroupedActions = action.RowGroupedActionsResolvable[Shipment]
-type TableMenuAction = actions.MenuActionResolvable[*ctxTable.TableRowAction[Shipment], Shipment]
+type TableCellContext = *ctxdriver.TableCell[Shipment]
+type TableGroupedActions = tableactions.RowGroupedActionsResolvable[Shipment]
+type TableMenuAction = tableactions.MenuAction[Shipment]
 
 // Table returns a new table definition instance. Pass a driver here, or call
 // .DriverFn(...) before rendering if the driver is request-scoped.
 func Table(d ...driver.IDriver[Shipment]) *table.TableDefinition[Shipment] {
 	if len(d) == 0 {
-		return table.NewTable[Shipment](nil)
+		return table.New[Shipment](nil)
 	} else if len(d) == 1 {
-		return table.NewTable[Shipment](d[0])
+		return table.New[Shipment](d[0])
 	} else {
 		panic("Table function accepts at most one driver argument")
 	}
@@ -205,69 +220,68 @@ func Table(d ...driver.IDriver[Shipment]) *table.TableDefinition[Shipment] {
 // Columns
 
 // TextColumn will render a new text column in your table. It will retrieve the associated field in your chosen struct by your provided name to populate its data.
-func TextColumn(name string) *tableComponents.TextColumnResolvable[Shipment] {
-	return tableComponents.NewTextColumnResolvable[Shipment](name)
+func TextColumn(name string) *columns.TextColumnResolvable[Shipment] {
+	return columns.NewText[Shipment](name)
 }
 
 // BadgeColumn will render a new badge column in your table. It will retrieve the associated field in your chosen struct by your provided name to populate its data.
-func BadgeColumn(name string) *tableComponents.BadgeColumnResolvable[Shipment] {
-	return tableComponents.NewBadgeColumnResolvable[Shipment](name)
+func BadgeColumn(name string) *columns.BadgeColumnResolvable[Shipment] {
+	return columns.NewBadge[Shipment](name)
 }
 
 // ImageColumn will render a new image column in your table. It will retrieve the associated field in your chosen struct by your provided name to insert into it's href tag.
 // Be sure to make sure your application is serving that image content to have it be displayed properly.
-func ImageColumn(name string) *tableComponents.ImageColumnResolvable[Shipment] {
-	return tableComponents.NewImageColumnResolvable[Shipment](name)
+func ImageColumn(name string) *columns.ImageColumnResolvable[Shipment] {
+	return columns.NewImage[Shipment](name)
 }
 
-// BadgeColumn will render a new icon column in your table.
-// BadgeColumn requires you to use the Icon/IconFn callbacks to set the icon based on your row's data.
+// IconColumn will render a new icon column in your table.
+// IconColumn requires you to use the Icon/IconFn callbacks to set the icon based on your row's data.
 // We do not pull data from your associated struct here.
-func IconColumn(name string) *tableComponents.IconColumnResolvable[Shipment] {
-	return tableComponents.NewIconColumnResolvable[Shipment](name)
+func IconColumn(name string) *columns.IconColumnResolvable[Shipment] {
+	return columns.NewIcon[Shipment](name)
 }
 
 // CustomColumn accepts a templ component to render in a new column apart of your table.
-func CustomColumn(name string) *tableComponents.CustomColumnResolvable[Shipment] {
-	return tableComponents.NewCustomColumnResolvable[Shipment](name)
+func CustomColumn(name string) *columns.CustomColumnResolvable[Shipment] {
+	return columns.NewCustom[Shipment](name)
 }
 
 // SelectColumn renders an inline editable select that validates with the same rules as a form select.
-func SelectColumn(name string) *tableComponents.SelectColumnResolvable[Shipment] {
-	return tableComponents.NewSelectColumnResolvable[Shipment](name)
+func SelectColumn(name string) *columns.SelectColumnResolvable[Shipment] {
+	return columns.NewSelect[Shipment](name)
 }
 
 // Table Actions
 
 // BulkAction is an action that operates over a set of rows. These actions only appear to your user
 // if they have selected at least one row in your table.
-func BulkAction(name string) *actions.ActionResolvable[*ctxTable.TableBulkAction[Shipment], *ctxTable.Table[Shipment], Shipment] {
-	// Driver is set to null here. Will be provided when passing into the table itself. This is a QOL tradeoff
-	return action.NewBulkActionResolvable[Shipment](name, nil)
+func BulkAction(name string) *tableactions.BulkAction[Shipment] {
+	return tableactions.NewBulkAction[Shipment](name)
 }
 
 // RowAction is an action placed within a table row.
-func RowAction(name string) *actions.ActionResolvable[*ctxTable.TableRowAction[Shipment], *ctxTable.TableRowAction[Shipment], Shipment] {
-	// Driver is set to null here. Will be provided when passing into the table itself. This is a QOL tradeoff
-	return action.NewRowActionResolvable[Shipment](name, nil)
+func RowAction(name string) *tableactions.RowAction[Shipment] {
+	return tableactions.NewRowAction[Shipment](name)
 }
 
 // GroupedActions allows you to specify a menu of actions apart of a table row.
-func GroupedActions() *action.RowGroupedActionsResolvable[Shipment] {
-	return action.NewRowGroupedActionsResolvable[Shipment]()
+func GroupedActions() *tableactions.RowGroupedActionsResolvable[Shipment] {
+	return tableactions.NewRowGroupedActions[Shipment]()
 }
 
 // MenuAction is a single entry in a table row's grouped-actions menu. Its
 // callback receives the row context (Model, RowIndex, ...). Pass these to
 // GroupedActions().MenuActions(...).
-func MenuAction(name string) *actions.MenuActionResolvable[*ctxTable.TableRowAction[Shipment], Shipment] {
-	return actions.NewMenuActionResolvable[*ctxTable.TableRowAction[Shipment], Shipment](name)
+func MenuAction(name string) *tableactions.MenuAction[Shipment] {
+	return tableactions.NewMenuAction[Shipment](name)
 }
 
-// HeaderAction is an action placed within the table header.
-// It will receive the current table's state in it's action callback.
-func HeaderAction(name string) *actions.ActionResolvable[*ctxTable.Table[Shipment], *ctxTable.Table[Shipment], Shipment] {
-	return action.NewHeaderActionResolvable[Shipment](name)
+// HeaderAction is an action placed within the table header. Its callback
+// receives the table's current state: search, filters, sort, page and the
+// table's front-end id (ctx.TableRequest, ctx.TableFEID).
+func HeaderAction(name string) *tableactions.HeaderAction[Shipment] {
+	return tableactions.NewHeaderAction[Shipment](name)
 }
 
 /*###########*/
@@ -277,29 +291,29 @@ func HeaderAction(name string) *actions.ActionResolvable[*ctxTable.Table[Shipmen
 // translates their names and values into its own query operations.
 
 // TextFilter is a free-form text input that updates the table query as it changes.
-func TextFilter(name string) *filter.TextFilterResolvable[Shipment] {
-	return filter.NewTextFilterResolvable[Shipment](name)
+func TextFilter(name string) *filters.TextFilterResolvable[Shipment] {
+	return filters.NewText[Shipment](name)
 }
 
 // TimeFilter is a date / date-time picker.
-func TimeFilter(name string) *filter.TimeFilterResolvable[Shipment] {
-	return filter.NewTimeFilterResolvable[Shipment](name)
+func TimeFilter(name string) *filters.TimeFilterResolvable[Shipment] {
+	return filters.NewTime[Shipment](name)
 }
 
 // TabFilter is a row of mutually-exclusive tab buttons.
 // Usually place .AboveTable().
-func TabFilter(name string) *filter.TabFilterResolvable[Shipment] {
-	return filter.NewTabFilterResolvable[Shipment](name)
+func TabFilter(name string) *filters.TabFilterResolvable[Shipment] {
+	return filters.NewTab[Shipment](name)
 }
 
 // SwitchFilter is a single boolean toggle filter.
-func SwitchFilter(name string) *filter.SwitchFilterResolvable[Shipment] {
-	return filter.NewSwitchFilterResolvable[Shipment](name)
+func SwitchFilter(name string) *filters.SwitchFilterResolvable[Shipment] {
+	return filters.NewSwitch[Shipment](name)
 }
 
 // SelectFilter is a dropdown; single or multi-select via .Multiple().
-func SelectFilter(name string) *filter.SelectFilterResolvable[Shipment] {
-	return filter.NewSelectFilterResolvable[Shipment](name)
+func SelectFilter(name string) *filters.SelectFilterResolvable[Shipment] {
+	return filters.NewSelect[Shipment](name)
 }
 
 /*############*/
@@ -308,11 +322,11 @@ func SelectFilter(name string) *filter.SelectFilterResolvable[Shipment] {
 type ShipmentResource = resource.IResource[Shipment]
 
 // Resource constructs the top-level admin section for Shipment.
-// Chain .Driver(...), .Pages(...), and .Navigation*(...) to wire up the
-// data source, the pages users navigate (List/Create/Edit/View), and the
-// sidebar entry.  See core/resource/resource.go for the full setter list.
+// Chain .Pages(...) and .Navigation*(...) to wire up the pages users navigate
+// (List/Create/Edit/View) and the sidebar entry; each page's table or form
+// takes the driver. See core/resource/resource.go for the full setter list.
 func Resource(name string) *resource.BaseResource[Shipment] {
-	return resource.NewResource[Shipment](name)
+	return resource.New[Shipment](name)
 }
 
 /*#########*/
@@ -320,19 +334,19 @@ func Resource(name string) *resource.BaseResource[Shipment] {
 /*#########*/
 
 // Action constructs a header-level action button on a panel page.
-func Action(name string) *actions.ActionResolvable[*ctxPanel.PanelPage, *ctxPanel.PanelPage, Shipment] {
-	return page.NewHeaderActionResolvable[Shipment](name)
+func Action(name string) *page.HeaderAction[Shipment] {
+	return page.NewHeaderAction[Shipment](name)
 }
 
 // RecordAction constructs an action button bound to a single record page. The
 // callback receives a context with the record loaded. Pass a static driver or
 // use DriverFn when the driver depends on the active route scope.
-func RecordAction(name string, drivers ...driver.IDriver[Shipment]) *actions.ActionResolvable[*ctxPanel.PanelPageRecord[Shipment], *ctxPanel.PanelPageRecord[Shipment], Shipment] {
-	return page.NewHeaderRecordActionResolvable[Shipment](name, drivers...)
+func RecordAction(name string, drivers ...driver.IDriver[Shipment]) *page.HeaderRecordAction[Shipment] {
+	return page.NewHeaderRecordAction[Shipment](name, drivers...)
 }
 
 // ListPage is a preconfigured "List" page for a table. Used as scaffolding for the end user.
-func ListPage(t *table.TableDefinition[Shipment]) *panel.PanelTablePage[Shipment] {
+func ListPage(t *table.TableDefinition[Shipment]) *pages.PanelTablePage[Shipment] {
 	return PanelTablePage("List", t).
 		Title("Shipment").
 		Description("List of Shipments").
@@ -341,46 +355,31 @@ func ListPage(t *table.TableDefinition[Shipment]) *panel.PanelTablePage[Shipment
 
 // ViewPage is a preconfigured read-only detail page for a single record. It
 // disables its own copy of f, so f can also build the edit and create pages.
-func ViewPage(f *form.FormDefinitionResolvable[Shipment]) *panel.PanelFormRecordPage[Shipment] {
+func ViewPage(f *form.FormDefinitionResolvable[Shipment]) *pages.PanelFormRecordPage[Shipment] {
 	return PanelFormRecordPage("View", f.Copy().Disabled()).
 		Title("Shipment").
 		Operation(enum.FormOperationView.String()).
-		PageTabHidden().
+		TabHidden().
 		Description("View Shipment details.")
 }
 
-// CreatePage is a preconfigured "Create" page for a new record. Without an
-// Action on f, its own copy of f saves the record.
-func CreatePage(f *form.FormDefinitionResolvable[Shipment]) *panel.PanelFormPage[Shipment] {
-	f = f.Copy()
-	if f.FormHooksArr.Action == nil {
-		f.Action(func(ctx *ctxForm.FormSubmit[Shipment]) error {
-			_, err := ctx.Save()
-			return err
-		})
-	}
-	return PanelFormPage("Create", f).
+// CreatePage is a preconfigured "Create" page for a new record, on its own
+// copy of f. A form saves its record unless you give it another Action.
+func CreatePage(f *form.FormDefinitionResolvable[Shipment]) *pages.PanelFormPage[Shipment] {
+	return PanelFormPage("Create", f.Copy()).
 		Title("Create Shipment").
 		Operation(enum.FormOperationCreate.String()).
 		Description("Define a new Shipment.")
-
 }
 
-// EditPage is a preconfigured "Edit" page for a single record. Without an
-// Action on f, its own copy of f saves the record.
-func EditPage(f *form.FormDefinitionResolvable[Shipment]) *panel.PanelFormRecordPage[Shipment] {
-	f = f.Copy()
-	if f.FormHooksArr.Action == nil {
-		f.Action(func(ctx *ctxForm.FormSubmit[Shipment]) error {
-			_, err := ctx.Save()
-			return err
-		})
-	}
-	return PanelFormRecordPage("Edit", f).
+// EditPage is a preconfigured "Edit" page for a single record, on its own
+// copy of f. A form saves its record unless you give it another Action.
+func EditPage(f *form.FormDefinitionResolvable[Shipment]) *pages.PanelFormRecordPage[Shipment] {
+	return PanelFormRecordPage("Edit", f.Copy()).
 		Title("Edit Shipment").
-		PageTabHidden().
+		TabHidden().
 		Operation(enum.FormOperationEdit.String()).
-		Description("Editing a Shipment.")
+		Description("Edit this Shipment.")
 }
 
 // PanelCustomPage is a custom page apart of your panel.
@@ -388,50 +387,50 @@ func EditPage(f *form.FormDefinitionResolvable[Shipment]) *panel.PanelFormRecord
 // in order to display custom fields.
 // If your custom page requires network routes, feel free to use the CustomRoutes
 // method apart of PanelCustomPage. That will subclass a new route under the proper middleware & mux for this page
-func PanelCustomPage(name string) *panel.CustomPanelPage {
-	return panel.NewCustomPanelPage(name, name)
+func PanelCustomPage(name string) *pages.CustomPanelPage {
+	return pages.NewCustomPanelPage(name, name)
 }
 
 // PanelNavGroup creates a navigation-only group that can be configured before
 // it is registered with a panel.
-func PanelNavGroup(name string) *panel.PanelNavGroup {
-	return panel.NewPanelNavGroup(name)
+func PanelNavGroup(name string) *pages.PanelNavGroup {
+	return pages.NewPanelNavGroup(name)
 }
 
 // PanelNavLink creates a sidebar link with no backing page or route. Links can
 // be used directly or beneath PanelNavGroup. Call FullURL() when the URL must
 // be used verbatim instead of prefixed with the panel path.
-func PanelNavLink(name string, url string) *panel.PanelNavLink {
-	return panel.NewPanelNavLink(name, url)
+func PanelNavLink(name string, url string) *pages.PanelNavLink {
+	return pages.NewPanelNavLink(name, url)
 }
 
 // PanelTablePage is a table page apart of a panel.
-func PanelTablePage(name string, t *table.TableDefinition[Shipment]) *panel.PanelTablePage[Shipment] {
-	return panel.NewPanelTablePage[Shipment](name, name, t)
+func PanelTablePage(name string, t *table.TableDefinition[Shipment]) *pages.PanelTablePage[Shipment] {
+	return pages.NewPanelTablePage[Shipment](name, name, t)
 }
 
 // PanelFormPage is a form page that does not have an underlying record associated it, as contracts to a PanelFormRecordPage.
 // An example would be say, a "Settings" page that edits a singleton config struct rather than a database record.
-func PanelFormPage(name string, f *form.FormDefinitionResolvable[Shipment]) *panel.PanelFormPage[Shipment] {
-	return panel.NewPanelFormPage[Shipment](name, name, f)
+func PanelFormPage(name string, f *form.FormDefinitionResolvable[Shipment]) *pages.PanelFormPage[Shipment] {
+	return pages.NewPanelFormPage[Shipment](name, name, f)
 }
 
 // PanelFormRecordPage creates a conventional /{id}/{name} record page. Use
 // RecordParam to give the record parameter a domain name. Route is only needed
 // to opt into a non-conventional pattern; NestedPages composes child-resource
 // pages beneath this page without joining its SubPages tab strip.
-func PanelFormRecordPage(name string, f *form.FormDefinitionResolvable[Shipment]) *panel.PanelFormRecordPage[Shipment] {
-	return panel.NewPanelFormRecordPage[Shipment](name, "/{id}/"+name, f)
+func PanelFormRecordPage(name string, f *form.FormDefinitionResolvable[Shipment]) *pages.PanelFormRecordPage[Shipment] {
+	return pages.NewPanelFormRecordPage[Shipment](name, "/{id}/"+name, f)
 }
 
-// FormPage creates a new FormPage outside of a panel.
-func FormPage(name string, f *form.FormDefinitionResolvable[Shipment]) *panel.FormPage[Shipment] {
-	return panel.NewFormPage[Shipment](name, name, f)
+// StandaloneFormPage creates a form page outside a panel's chrome.
+func StandaloneFormPage(name string, f *form.FormDefinitionResolvable[Shipment]) *pages.FormPage[Shipment] {
+	return pages.NewStandaloneFormPage[Shipment](name, name, f)
 }
 
-// TablePage creates a new TablePage outside of a Panel.
-func TablePage(name string, t *table.TableDefinition[Shipment]) *panel.TablePage[Shipment] {
-	return panel.NewTablePage[Shipment](name, name, t)
+// StandaloneTablePage creates a table page outside a panel's chrome.
+func StandaloneTablePage(name string, t *table.TableDefinition[Shipment]) *pages.TablePage[Shipment] {
+	return pages.NewStandaloneTablePage[Shipment](name, name, t)
 }
 
 // Pair is a shorthand for collections.Pair[string,string].
@@ -444,17 +443,17 @@ func init() {
 // TableWidget creates a new widget based on your supplied table definition.
 // The slug is the relative slug based on the current page. For example, a page at /admin/appointments
 // with a table widget with slug "my-widget", will have its routes registered at /admin/appointments/my-widgets/**
-func TableWidget(slug string, t *table.TableDefinition[Shipment]) *widgetTable.TableWidgetResolvable[Shipment] {
-	return widgetTable.NewTableWidgetResolvable(slug, t)
+func TableWidget(slug string, t *table.TableDefinition[Shipment]) *tablewidget.TableWidgetResolvable[Shipment] {
+	return tablewidget.New(slug, t)
 }
 
-// StatWidget creates a new basic staticitics widget. You can provide a list of Stats via the Stats
+// StatWidget creates a new basic statistics widget. You can provide a list of Stats via the Stats
 // method.
 func StatWidget(slug string) *stats.StatsWidgetResolvable {
-	return stats.NewStatsWidgetResolvable(slug)
+	return stats.New(slug)
 }
 
 // Stat is a particular stat that is attached to a StatWidget inside that Widget's Stats method.
 func Stat(name string) *stats.StatResolvable {
-	return stats.NewStatResolvable(name)
+	return stats.NewStat(name)
 }

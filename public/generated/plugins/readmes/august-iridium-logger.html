@@ -1,4 +1,3 @@
-<h1 id="heading-iridium-logger">Iridium Logger</h1>
 <p>Iridium Logger is an Iridium form field for displaying live server logs inside an Iridium application. It reads configured files on the server, streams new lines to the browser over Server-Sent Events (SSE), and provides a virtualized viewer for filtering and investigating output without loading the entire file into the page.</p>
 <p>The plugin is designed for operational dashboards, administration panels, worker monitors, and other authenticated Iridium pages. It is presentational: the viewer does not dehydrate log content into the form model and does not modify the source files.</p>
 <p>This plugin was developed by gpt5.6 sol with human oversight.</p>
@@ -26,7 +25,8 @@
 </ul>
 <p>The browser bundle is framework-light. It does not require React, an iframe, a separate application, or a CDN dependency.</p>
 <h2 id="heading-installation">Installation</h2>
-<pre><code class="hljs language-sh">go get github.com/asosick/iridium-logger</code></pre>
+<pre><code class="hljs language-sh">go get github.com/goiridium/iridium-logger</code></pre>
+<p>This version needs Go 1.27 and Iridium <code>v0.2.0-alpha.9</code> or newer, which ships HTMX 4.</p>
 <p>The compiled JavaScript and CSS are embedded in the Go package. Applications using the plugin do not need to run npm. npm is only required when developing the plugin&#39;s frontend assets.</p>
 <h2 id="heading-basic-usage">Basic usage</h2>
 <p>Create a handler with server-owned log sources, add the field to an Iridium form, and register the stream route on the page&#39;s scoped mux:</p>
@@ -41,7 +41,7 @@
 	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>, err
 }
 
-definition := form.NewForm[LogPage](<span class="hljs-literal">nil</span>).
+definition := form.New[LogPage](<span class="hljs-literal">nil</span>).
 	HideFooter().
 	Schema(
 		iridiumlogs.New[LogPage](<span class="hljs-string">&quot;ApplicationLogs&quot;</span>, <span class="hljs-string">&quot;/admin/system/logs/stream&quot;</span>).
@@ -55,7 +55,7 @@ definition := form.NewForm[LogPage](<span class="hljs-literal">nil</span>).
 			Height(<span class="hljs-string">&quot;40rem&quot;</span>),
 	)
 
-page := panel.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quot;</span>, <span class="hljs-string">&quot;/system/logs&quot;</span>, definition).
+page := pages.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quot;</span>, <span class="hljs-string">&quot;/system/logs&quot;</span>, definition).
 	CustomRoutes(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(mux wrapper.IMux)</span></span> {
 		stream.RegisterRoute(mux, <span class="hljs-string">&quot;/stream&quot;</span>)
 	})</code></pre>
@@ -79,8 +79,8 @@ page := panel.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <p>Use <code>Directory</code> and <code>SourceFn</code> on the field to resolve the selected filename from the current form request:</p>
 <pre><code class="hljs language-go">iridiumlogs.New[Model](<span class="hljs-string">&quot;RuntimeLogs&quot;</span>, <span class="hljs-string">&quot;/admin/logs/stream&quot;</span>).
 	Directory(<span class="hljs-string">&quot;logs&quot;</span>).
-	SourceFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxForm.Field[Model])</span></span> <span class="hljs-type">string</span> {
-		filename, _ := Get[<span class="hljs-type">string</span>](ctx, <span class="hljs-string">&quot;File&quot;</span>)
+	SourceFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxform.Field[Model])</span></span> <span class="hljs-type">string</span> {
+		filename, _ := ctx.Get(<span class="hljs-string">&quot;File&quot;</span>)
 		<span class="hljs-keyword">return</span> filename
 	})</code></pre>
 <p>Directory selection is intentionally narrow. Only regular direct children are accepted. Nested paths, <code>..</code>, missing files, directories, and symbolic links are rejected.</p>
@@ -125,7 +125,7 @@ page := panel.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <td>Enables complete log-file downloads through the handler. The field must also opt in with <code>Download()</code>.</td>
 </tr>
 </tbody></table>
-<p>Missing files are tolerated. This allows an application to start before a log file has been created; the viewer will continue polling and can begin displaying output when the file appears.</p>
+<p>Empty files render zero entries and continue following newly appended lines. Missing files are tolerated. This allows an application to start before a log file has been created; the viewer will continue polling and can begin displaying output when the file appears.</p>
 <h2 id="heading-field-api">Field API</h2>
 <pre><code class="hljs language-go">iridiumlogs.New[Model](<span class="hljs-string">&quot;ApplicationLogs&quot;</span>, <span class="hljs-string">&quot;/admin/logs/stream&quot;</span>).
 	Source(<span class="hljs-string">&quot;application&quot;</span>).
@@ -139,7 +139,7 @@ page := panel.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <p>Configuration methods:</p>
 <ul>
 <li><code>Source(id)</code> selects a fixed source configured on the handler.</li>
-<li><code>SourceFn(fn)</code> resolves the source ID from <code>*ctxForm.Field[T]</code>.</li>
+<li><code>SourceFn(fn)</code> resolves the source ID from <code>*ctxform.Field[T]</code>.</li>
 <li><code>Directory(id)</code> selects a configured directory source.</li>
 <li><code>Endpoint(url)</code> and <code>EndpointFn(fn)</code> set or resolve the stream endpoint.</li>
 <li><code>Height(cssSize)</code> sets the viewer&#39;s CSS block size.</li>
@@ -162,7 +162,7 @@ page := panel.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <h2 id="heading-log-rendering">Log rendering</h2>
 <p>Each incoming line is retained as raw text and as a plain-text version with ANSI sequences removed. Lines containing key/value fields are inspected for common logging fields:</p>
 <pre><code class="hljs language-text">time=2026-07-24T15:04:05Z level=INFO msg=&quot;worker started&quot;</code></pre>
-<p>Recognized timestamps and levels are shown in dedicated columns, and the message is rendered separately. <code>WARNING</code> is normalized to <code>WARN</code>. Lines that do not match this structure remain readable as full-width unstructured output. Custom JSON, syslog, or other formats are displayed safely as text unless their fields happen to match the supported key/value pattern.</p>
+<p>Recognized timestamps and levels are shown in dedicated columns, and the message is rendered separately. <code>WARNING</code> is normalized to <code>WARN</code>. Only a line that begins with a <code>key=value</code> pair is parsed this way. Lines that do not match this structure remain readable as full-width unstructured output. Custom JSON, syslog, or other formats are displayed safely as text unless they begin with the supported key/value pattern.</p>
 <h2 id="heading-stream-and-download-behaviour">Stream and download behaviour</h2>
 <p>The handler exposes a <code>GET</code> SSE endpoint. It sends:</p>
 <ul>
@@ -172,16 +172,18 @@ page := panel.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <li><code>problem</code> when the source is temporarily unavailable.</li>
 <li>SSE comment heartbeats at the configured interval.</li>
 </ul>
-<p>When <code>AllowDownloads</code> is enabled, the same authenticated endpoint accepts <code>download=1</code> and returns the complete selected log file as a text attachment. The field must also opt in with <code>Download()</code>. The browser uses the selected source ID and, for directory sources, the selected direct-child filename; filesystem paths are never sent by the viewer.</p>
+<p>When <code>AllowDownloads</code> is enabled, the same authenticated endpoint accepts <code>download=1</code> and returns the complete selected log file as a text attachment. The field must also opt in with <code>Download()</code>. The browser uses the selected source ID and, for directory sources, the selected direct-child filename; filesystem paths are never sent by the viewer. The Download button fetches the file first, so a refused or missing download (for example when <code>AllowDownloads</code> is off) shows an error in the viewer&#39;s status instead of saving the error page.</p>
 <p>The handler rejects unsupported methods, unknown source selections, and connections over <code>MaxConnections</code>. It also disables common proxy buffering with <code>X-Accel-Buffering: no</code>; reverse proxies may require additional SSE configuration.</p>
 <h2 id="heading-htmx-and-embedded-assets">HTMX and embedded assets</h2>
+<p>The plugin uses HTMX 4 swap tasks and settle targets to handle live forms, outer swaps, and out-of-band updates. Append-only and cancelled swaps keep existing streams alive.</p>
 <p>The plugin registers its embedded assets when <code>New</code> is called. Its frontend initializes on page load and after HTMX swaps, and tears down EventSource connections, timers, event listeners, and virtualization state before swapped content is removed. This prevents stale streams when an Iridium form or page is replaced through HTMX or Alpine Morph.</p>
 <h2 id="heading-frontend-development">Frontend development</h2>
 <p>After changing <code>frontend/log-viewer.js</code> or <code>frontend/log-viewer.css</code>, rebuild the embedded assets and generated templ code:</p>
 <pre><code class="hljs language-sh">npm install
+npm run <span class="hljs-built_in">test</span>:js
 npm run build
 templ generate
 go <span class="hljs-built_in">test</span> ./...</code></pre>
 <p>The generated files in <code>dist</code> and <code>log_viewer_templ.go</code> are part of the package and must be committed with source changes.</p>
 <h2 id="heading-license">License</h2>
-<p>See <a href="https://github.com/asosick/iridium-logger/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">LICENSE.md</a>.</p>
+<p>See <a href="https://github.com/goiridium/iridium-logger/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">LICENSE.md</a>.</p>

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "node scripts/serve.mjs --dev",
-    "build": "node scripts/maintenance.mjs",
+    "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs",
     "fetch": "node scripts/fetch-plugin-data.ts",
     "sandbox": "node scripts/sandbox.mjs"

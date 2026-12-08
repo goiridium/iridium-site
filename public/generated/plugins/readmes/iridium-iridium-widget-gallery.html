@@ -1,0 +1,324 @@
+<p>Ready-made dashboard widgets for <a href="https://goiridium.dev" target="_blank" rel="noopener noreferrer">Iridium</a> admin panels: detail and licence cards, KPI tiles
+with trends, usage meters, gauges, status boards, uptime trackers, heatmaps, activity feeds, checklists, steppers,
+callouts and more.</p>
+<p>
+  <img src="/generated/plugins/images/iridium-iridium-widget-gallery/docs-screenshots-overview-dark.png" alt="Overview page in dark mode" width="49%">
+  <img src="/generated/plugins/images/iridium-iridium-widget-gallery/docs-screenshots-licensing-light.png" alt="Licensing page" width="49%">
+  <img src="/generated/plugins/images/iridium-iridium-widget-gallery/docs-screenshots-monitoring-light.png" alt="Monitoring page" width="49%">
+  <img src="/generated/plugins/images/iridium-iridium-widget-gallery/docs-screenshots-workflows-light.png" alt="Workflows page" width="49%">
+</p>
+
+<p>Every page of the demo, in light and dark mode, is in <a href="https://github.com/goiridium/iridium-widget-gallery/blob/main/docs/screenshots" target="_blank" rel="noopener noreferrer">docs/screenshots</a>.</p>
+<ul>
+<li><strong>Real Iridium widgets.</strong> Each one goes in a page&#39;s <code>HeaderWidgets</code> or <code>FooterWidgets</code> and takes <code>Label</code>,
+<code>Hidden</code>, <code>Visible</code>, <code>Span</code> and their <code>Fn</code> variants, like Iridium&#39;s own widgets.</li>
+<li><strong>Live data.</strong> Data is a value or a callback run on every request, and any widget can <code>Poll</code> to keep itself
+current.</li>
+<li><strong>Server-side actions.</strong> Buttons on a widget, or on each row of a list widget, run your Go callbacks. The callback
+decides what happens next: update the widget, refresh others, show a toast, redirect.</li>
+<li><strong>Your theme.</strong> The widgets use Iridium&#39;s theme tokens, so they follow your app&#39;s theme and dark mode.</li>
+<li><strong>Nothing to build.</strong> Server-rendered templ with one small embedded stylesheet and script: no npm and no Tailwind
+configuration in your app.</li>
+<li><strong>Replaceable.</strong> Any widget&#39;s view can be swapped for your own with <code>bootstrap.OverrideView</code>.</li>
+</ul>
+<h2 id="heading-requirements">Requirements</h2>
+<ul>
+<li>Go 1.27 or newer</li>
+<li>Iridium v0.2.0-alpha.9 or newer. Iridium is in alpha, so the gallery&#39;s API may change with it.</li>
+</ul>
+<h2 id="heading-install">Install</h2>
+<pre><code class="hljs language-sh">go get github.com/goiridium/iridium-widget-gallery</code></pre>
+<h2 id="heading-quick-start">Quick start</h2>
+<p>Add widgets to any panel page:</p>
+<pre><code class="hljs language-go"><span class="hljs-keyword">import</span> (
+	<span class="hljs-string">&quot;time&quot;</span>
+
+	gallery <span class="hljs-string">&quot;github.com/goiridium/iridium-widget-gallery&quot;</span>
+	<span class="hljs-string">&quot;github.com/goiridium/iridium/core/page/pages&quot;</span>
+)
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">overviewPage</span><span class="hljs-params">()</span></span> *pages.CustomPanelPage {
+	<span class="hljs-keyword">return</span> pages.NewCustomPanelPage(<span class="hljs-string">&quot;Overview&quot;</span>, <span class="hljs-string">&quot;overview&quot;</span>).
+		HeaderColumns(<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-type">int</span>{<span class="hljs-string">&quot;xs&quot;</span>: <span class="hljs-number">1</span>, <span class="hljs-string">&quot;md&quot;</span>: <span class="hljs-number">2</span>, <span class="hljs-string">&quot;xl&quot;</span>: <span class="hljs-number">3</span>}).
+		HeaderWidgets(
+			gallery.NewMetrics(<span class="hljs-string">&quot;kpis&quot;</span>).Metrics(
+				gallery.NewMetric(<span class="hljs-string">&quot;Revenue&quot;</span>, <span class="hljs-string">&quot;$48,210&quot;</span>).WithChange(<span class="hljs-number">0.124</span>, <span class="hljs-string">&quot;last month&quot;</span>).WithTrend(<span class="hljs-number">31</span>, <span class="hljs-number">34</span>, <span class="hljs-number">38</span>, <span class="hljs-number">41</span>, <span class="hljs-number">48</span>),
+				gallery.NewMetric(<span class="hljs-string">&quot;p95 latency&quot;</span>, <span class="hljs-string">&quot;182 ms&quot;</span>).WithChange(<span class="hljs-number">-0.08</span>, <span class="hljs-string">&quot;yesterday&quot;</span>).Inverted(),
+			).SpanFull(),
+
+			<span class="hljs-comment">// Fn variants run on every request.</span>
+			gallery.NewLicenceCard(<span class="hljs-string">&quot;licence&quot;</span>).LicenceFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx gallery.Ctx)</span></span> gallery.Licence {
+				l := currentLicence() <span class="hljs-comment">// your own lookup</span>
+				<span class="hljs-keyword">return</span> gallery.Licence{LicensedTo: l.Customer, Serial: l.Serial, Expires: l.Expires}
+			}),
+
+			gallery.NewStatusBoard(<span class="hljs-string">&quot;services&quot;</span>).
+				ServicesFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx gallery.Ctx)</span></span> []gallery.Service { <span class="hljs-keyword">return</span> checkServices() }).
+				Poll(<span class="hljs-number">10</span> * time.Second),
+		)
+}</code></pre>
+<p>Then add the page to a panel&#39;s <code>PanelItems</code> as usual. Each widget registers its own routes, stylesheet and script.</p>
+<h2 id="heading-the-widgets">The widgets</h2>
+<table>
+<thead>
+<tr>
+<th>Widget</th>
+<th>Constructor</th>
+<th>What it is for</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Info card</strong></td>
+<td><code>NewInfoCard</code></td>
+<td>A titled card of label and value rows with a status badge, a note and footer links: the system cards of an overview page, a record&#39;s details</td>
+<td><code>Rows(...Row)</code>: <code>TextRow</code>, <code>BadgeRow</code>, <code>CodeRow</code> (copy), <code>SecretRow</code> (masked, reveal, copy), <code>LinkRow</code></td>
+</tr>
+<tr>
+<td><strong>Licence card</strong></td>
+<td><code>NewLicenceCard</code></td>
+<td>A licence: status worked out from its end date, holder, plan, masked key, serial, validity, a seats meter and the features it turns on (&quot;5 of 7 features active&quot;)</td>
+<td><code>Licence{...}</code>, <code>Feature</code>, <code>CountedFeature</code></td>
+</tr>
+<tr>
+<td><strong>Profile card</strong></td>
+<td><code>NewProfileCard</code></td>
+<td>A person or account: avatar or initials, presence dot, badges, details and links</td>
+<td><code>Profile{...}</code></td>
+</tr>
+<tr>
+<td><strong>Metrics</strong></td>
+<td><code>NewMetrics</code></td>
+<td>A row of KPI tiles: value (counts up), coloured change, sparkline; <code>Inverted()</code> for metrics where down is good</td>
+<td><code>NewMetric(label, value)</code></td>
+</tr>
+<tr>
+<td><strong>Meters</strong></td>
+<td><code>NewMeters</code></td>
+<td>Usage bars that turn amber then red near a limit: storage, API calls, seats</td>
+<td><code>NewMeter(label, used, limit)</code></td>
+</tr>
+<tr>
+<td><strong>Gauges</strong></td>
+<td><code>NewGauges</code></td>
+<td>Progress rings: CPU, memory, a goal</td>
+<td><code>NewGauge(label, value, max)</code></td>
+</tr>
+<tr>
+<td><strong>Category bar</strong></td>
+<td><code>NewCategoryBar</code></td>
+<td>One total split into coloured parts with a legend: storage by type, tickets by status</td>
+<td><code>NewSegment(label, value)</code></td>
+</tr>
+<tr>
+<td><strong>Bar list</strong></td>
+<td><code>NewBarList</code></td>
+<td>Ranked rows with proportional bars: top pages, busiest customers</td>
+<td><code>NewBarItem(label, value)</code></td>
+</tr>
+<tr>
+<td><strong>Status board</strong></td>
+<td><code>NewStatusBoard</code></td>
+<td>Services with health dots under a summary (&quot;All systems operational&quot;, &quot;Partial outage&quot;)</td>
+<td><code>NewService(name, status)</code></td>
+</tr>
+<tr>
+<td><strong>Tracker</strong></td>
+<td><code>NewTracker</code></td>
+<td>Rows of coloured blocks with hover tips: 90 days of uptime, the last 30 deploys</td>
+<td><code>NewTrack(name, ...Block)</code></td>
+</tr>
+<tr>
+<td><strong>Heatmap</strong></td>
+<td><code>NewHeatmap</code></td>
+<td>A calendar of days shaded by count: deploys, sign-ins, orders</td>
+<td><code>[]DayValue</code></td>
+</tr>
+<tr>
+<td><strong>Timeline</strong></td>
+<td><code>NewTimeline</code></td>
+<td>An activity feed with icons, actors and relative times</td>
+<td><code>NewEvent(title, at)</code></td>
+</tr>
+<tr>
+<td><strong>Checklist</strong></td>
+<td><code>NewChecklist</code></td>
+<td>Onboarding or setup tasks with progress and a call to action on the next one</td>
+<td><code>NewTask(title, done)</code></td>
+</tr>
+<tr>
+<td><strong>Stepper</strong></td>
+<td><code>NewStepper</code></td>
+<td>A process as stages (complete, current, upcoming, failed), horizontal or <code>Vertical()</code></td>
+<td><code>NewStep</code>, <code>StepsAt(current, labels...)</code></td>
+</tr>
+<tr>
+<td><strong>Callout</strong></td>
+<td><code>NewCallout</code></td>
+<td>A tinted notice with links and actions: maintenance, a failed payment</td>
+<td><code>Tone</code>, <code>Title</code>, <code>Body</code>, <code>Links</code></td>
+</tr>
+<tr>
+<td><strong>Feature gate</strong></td>
+<td><code>NewFeatureGate</code></td>
+<td>The &quot;X is not licensed on this server&quot; notice, a preset of the callout</td>
+<td>feature name</td>
+</tr>
+<tr>
+<td><strong>Quick links</strong></td>
+<td><code>NewQuickLinks</code></td>
+<td>Shortcut tiles with icons, descriptions and badges</td>
+<td><code>NewShortcut(title, href)</code></td>
+</tr>
+<tr>
+<td><strong>Empty state</strong></td>
+<td><code>NewEmptyState</code></td>
+<td>A placeholder for something with nothing in it yet, with the action that fills it</td>
+<td><code>Title</code>, <code>Body</code>, <code>Links</code></td>
+</tr>
+</tbody></table>
+<p>Every builder that takes data has a <code>...Fn</code> twin (<code>RowsFn</code>, <code>LicenceFn</code>, <code>ServicesFn</code>, ...) that runs on every request
+with a <code>gallery.Ctx</code>: Iridium&#39;s widget context, which carries the request, the user and the panel. Item types are
+values with <code>With...</code> methods, so they compose without pointers:</p>
+<pre><code class="hljs language-go">gallery.CodeRow(<span class="hljs-string">&quot;Host&quot;</span>, host).WithHint(<span class="hljs-string">&quot;Primary node&quot;</span>)
+gallery.NewEvent(<span class="hljs-string">&quot;Invoice paid&quot;</span>, at).By(<span class="hljs-string">&quot;Ana Silva&quot;</span>).WithIcon(icons.Receipt, gallery.ToneSuccess)</code></pre>
+<h2 id="heading-actions">Actions</h2>
+<p>Buttons on a widget can run Go on the server. <code>Actions(...)</code> puts buttons on the widget itself, in its footer or, for
+Metrics and QuickLinks, beside its heading. <code>ItemActions(...)</code> puts them on each item of a list widget: InfoCard rows,
+StatusBoard services, Checklist tasks, Timeline events, BarList rows and Stepper steps.</p>
+<pre><code class="hljs language-go">gallery.NewStatusBoard(<span class="hljs-string">&quot;services&quot;</span>).
+	ServicesFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx gallery.Ctx)</span></span> []gallery.Service { <span class="hljs-keyword">return</span> checkServices() }).
+	ItemActions(
+		gallery.NewAction(<span class="hljs-string">&quot;restart&quot;</span>).Icon(icons.RotateCw).Tooltip(<span class="hljs-string">&quot;Restart&quot;</span>).Ghost().IconOnly().
+			Confirm(<span class="hljs-string">&quot;Restart this service?&quot;</span>, <span class="hljs-string">&quot;Requests to it fail for a few seconds.&quot;</span>).
+			Can(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *gallery.ActionCtx)</span></span> <span class="hljs-type">bool</span> { <span class="hljs-keyword">return</span> isAdmin(ctx) }).
+			HiddenFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *gallery.ActionCtx)</span></span> <span class="hljs-type">bool</span> { <span class="hljs-keyword">return</span> ctx.Item() == <span class="hljs-string">&quot;Database&quot;</span> }).
+			Callback(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *gallery.ActionCtx)</span></span> <span class="hljs-type">error</span> {
+				<span class="hljs-keyword">if</span> err := restartService(ctx.Item()); err != <span class="hljs-literal">nil</span> {
+					<span class="hljs-keyword">return</span> err
+				}
+				notification.New(ctx.Item() + <span class="hljs-string">&quot; is restarting&quot;</span>).Info().Send(ctx)
+				<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span> <span class="hljs-comment">// the board renders again, showing it restarting</span>
+			}),
+	)</code></pre>
+<p>What happens after the callback is up to the callback:</p>
+<table>
+<thead>
+<tr>
+<th>The callback...</th>
+<th>The page...</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>returns <code>nil</code></td>
+<td>renders the widget again in place with fresh data, animating bars and rings to their new values</td>
+</tr>
+<tr>
+<td>calls <code>ctx.Refresh(otherWidget, ...)</code></td>
+<td>also renders those gallery widgets again</td>
+</tr>
+<tr>
+<td>calls <code>ctx.KeepWidget()</code></td>
+<td>leaves the widget as it is, for an action that only needs a toast</td>
+</tr>
+<tr>
+<td>calls <code>ctx.Redirect(url)</code> or <code>ctx.Reload()</code></td>
+<td>goes to another page, or renders the whole page again</td>
+</tr>
+<tr>
+<td>hides its own widget (its <code>HiddenFn</code> turns true)</td>
+<td>removes the widget, for a dismissed notice</td>
+</tr>
+<tr>
+<td>sends <code>notification.New(...).Send(ctx)</code></td>
+<td>shows a toast, together with any of the above</td>
+</tr>
+<tr>
+<td>returns an error</td>
+<td>shows Iridium&#39;s error toast; the error is logged, never shown to the user</td>
+</tr>
+</tbody></table>
+<p><code>ActionCtx</code> is Iridium&#39;s widget context (the request, the user, the panel path, <code>Redirect</code>, <code>Reload</code>,
+<code>Trigger</code>) plus <code>Item()</code>, the key of the item that was clicked. The button is Iridium&#39;s own button, so
+<code>Label</code>, <code>Icon</code>, <code>Tooltip</code>, <code>Primary</code>, <code>Destructive</code>, <code>Ghost</code>, <code>Confirm</code> (Iridium&#39;s dialog), <code>Hidden</code>, <code>Disabled</code>
+and their <code>Fn</code> variants behave as they do everywhere else in Iridium.</p>
+<p><strong>What a request is allowed to do:</strong></p>
+<ul>
+<li>Every action route sits under its widget&#39;s route, behind the page&#39;s access checks and the widget&#39;s own <code>Hidden</code>.</li>
+<li><code>Can</code>, <code>Hidden</code> and <code>Disabled</code> are checked again on every request, with <code>ctx.Item()</code> set for an item action.</li>
+<li>A posted item key must belong to one of the items the widget shows that user, so a request cannot name a row the
+user cannot see.</li>
+<li>Requests go through your panel&#39;s <code>CSRF</code> middleware, like the rest of Iridium.</li>
+</ul>
+<p>An item&#39;s key is its <code>Key</code> (set with <code>WithKey</code>), falling back to its name, title or label. Give items an ID with
+<code>WithKey</code> when their titles can repeat.</p>
+<h2 id="heading-live-updates">Live updates</h2>
+<p>Every widget can render itself again from <code>GET &lt;page&gt;/&lt;widget&gt;/widget</code>. <code>Poll(interval)</code> makes the widget fetch that
+route on a timer and morph in place, so bars and rings animate to their new values. The route sits behind the page&#39;s
+access checks and the widget&#39;s own <code>Hidden</code>, and a failed poll fails quietly: no error toast, and the next poll tries
+again.</p>
+<h2 id="heading-customising">Customising</h2>
+<h3 id="heading-replace-a-view">Replace a view</h3>
+<p>Each widget resolves and renders through Iridium&#39;s registry, so you can replace how any of them looks:</p>
+<pre><code class="hljs language-go">bootstrap.OverrideView(gallery.ViewLicenceCard, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(c *gallery.LicenceCardConcrete)</span></span> (templ.Component, <span class="hljs-type">error</span>) {
+	<span class="hljs-keyword">return</span> myLicenceCard(c), <span class="hljs-literal">nil</span>
+})</code></pre>
+<p>The view names are the <code>gallery.View...</code> constants, and each view receives the widget&#39;s resolved data
+(<code>*gallery.LicenceCardConcrete</code> here).</p>
+<h3 id="heading-tones-and-colours">Tones and colours</h3>
+<ul>
+<li><strong>Tones:</strong> <code>ToneNeutral</code>, <code>TonePrimary</code>, <code>ToneInfo</code>, <code>ToneSuccess</code>, <code>ToneWarning</code> and <code>ToneDanger</code> map to your
+theme&#39;s <code>--primary</code>, <code>--info</code>, <code>--success</code>, <code>--warning</code> and <code>--destructive</code>. Categories (segments, avatars) use
+<code>--chart-1</code> to <code>--chart-5</code>.</li>
+<li><strong>Thresholds:</strong> meters and gauges colour themselves with <code>gallery.Thresholds{Warn: 0.75, Danger: 0.9}</code>. Set
+<code>Invert: true</code> for values where low is bad.</li>
+</ul>
+<h3 id="heading-text-and-translations">Text and translations</h3>
+<p>The strings the widgets write themselves (&quot;Expires in 12 days&quot;, &quot;All systems operational&quot;) come from a catalogue
+chosen by the request&#39;s locale (<code>i18n.Locale</code>). English is built in. Add a language with
+<code>gallery.RegisterMessages(&quot;fr&quot;, map[string]string{...})</code>, using the keys from <code>gallery.Messages()</code>. Dates use the
+<code>month.1</code> to <code>month.12</code> names and the order in <code>date.format</code>: <code>&quot;%[2]d %[1]s %[3]d&quot;</code> writes &quot;5 nov. 2026&quot;.</p>
+<h3 id="heading-numbers">Numbers</h3>
+<p><code>gallery.FormatNumber</code>, <code>FormatCompact</code> and <code>FormatPercent</code> format values, and the category bar and bar list take a
+<code>Format(...)</code> function of their own.</p>
+<h2 id="heading-content-security-policy">Content Security Policy</h2>
+<p>The widgets work with Iridium&#39;s <code>CSPMode</code>. The script is a registered asset, all behaviour is attached from the
+document (no inline handlers), polling elements carry the page&#39;s htmx nonce, and the only inline styles are widths and
+colours, which the policy allows. Avatar images must come from your app&#39;s own origin.</p>
+<h2 id="heading-run-the-demo">Run the demo</h2>
+<pre><code class="hljs language-sh">go run ./demo</code></pre>
+<p>Then open <a href="http://localhost:8917/gallery/overview" target="_blank" rel="noopener noreferrer">http://localhost:8917/gallery/overview</a>. Four pages (Overview, Licensing, Monitoring, Workflows) use every
+widget. The status board and the gauges poll simulated live data, and the buttons run callbacks that change the demo&#39;s
+in-memory state: simulate an order, restart a service, rotate a secret, advance an order, tick off tasks.
+<code>ADDR=:9000 go run ./demo</code> serves it on another address.</p>
+<p>Browsers share cookies between apps on the same host, whatever the port. If you run more than one Iridium app on
+<code>localhost</code>, give each its own <code>config.CookiePrefix</code>, as the demo does, or they replace each other&#39;s session and CSRF
+cookies.</p>
+<h2 id="heading-contributing">Contributing</h2>
+<p>Issues and pull requests are welcome. New widgets that many admin panels need are especially welcome; some that would
+fit:</p>
+<ul>
+<li>a chip list with counts</li>
+<li>a countdown list (&quot;Next up&quot;, &quot;Ends soon&quot;)</li>
+<li>a before-and-after comparison card</li>
+<li>a comparison table</li>
+</ul>
+<h3 id="heading-how-a-widget-is-built">How a widget is built</h3>
+<p>Each widget is three small pieces, the same as Iridium&#39;s own stats widget:</p>
+<ul>
+<li>a <strong>builder</strong> (such as <code>*LicenceCard</code>) that embeds <code>gallery.Base</code>, which embeds Iridium&#39;s <code>widget.WidgetResolvable</code>.
+<code>Base</code> gives every widget <code>Label</code>, <code>Hidden</code>, <code>Visible</code>, <code>Span</code>, <code>Poll</code>, <code>Actions</code>, its routes and the
+<code>widget.IWidgetResolvable</code> methods;</li>
+<li>a <strong>resolver</strong>, registered under <code>gallery.ResolverLicenceCard</code>, that turns the builder into the widget&#39;s data for
+the request (<code>*LicenceCardConcrete</code>), running its callbacks;</li>
+<li>a <strong>view</strong>, registered under <code>gallery.ViewLicenceCard</code>, that renders that data with templ.</li>
+</ul>
+<p>To add one, copy a small widget such as <code>EmptyState</code> in <code>messaging.go</code>: a builder type embedding
+<code>Base[*T, *TConcrete]</code>, a <code>newKind(resolverName, viewName, resolve, view)</code>, a constructor calling <code>newBase</code>, and a templ
+view wrapped in <code>@shell(&amp;c.Frame, &quot;kind&quot;)</code>. Styles go in <code>assets/gallery.css</code> under an <code>irwg-</code> class.</p>
+<h3 id="heading-development">Development</h3>
+<pre><code class="hljs language-sh">templ generate
+go <span class="hljs-built_in">test</span> ./...</code></pre>
+<p>The generated <code>*_templ.go</code> files are committed, so <code>go get</code> works without templ.</p>
+<h2 id="heading-licence">Licence</h2>
+<p>MIT. See <a href="https://github.com/goiridium/iridium-widget-gallery/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>.</p>

@@ -17,6 +17,7 @@ Requires Node 22.6+ (the scraper is TypeScript run with Node's built-in type str
 
 ```
 site/pages/home.html     home page content
+site/pages/ideas.html    /ideas: things to build with Iridium
 site/assets/             site.css, site.js (every page), home.js (demos), plugins.js (directory filters)
 public/                  copied into dist/ as-is
   demo/                  mock Iridium panel used by the hero demo, styled with Iridium's real CSS
@@ -48,7 +49,7 @@ Cloudflare serves clean URLs (`/plugins` is `dist/plugins.html`) and `dist/404.h
 
 ## The demo panel
 
-`public/demo/app.html` mirrors Iridium's templ markup and loads Iridium's compiled CSS from `public/demo/vendor/` (copied from `github.com/iridiumgo/iridium` v0.1.0-alpha.3, `static/assets/css/`). When Iridium's styling changes, copy the new `ir-theme.css` and `iridium.css` over the old ones.
+`public/demo/app.html` mirrors Iridium's templ markup and loads Iridium's compiled CSS from `public/demo/vendor/` (copied from `github.com/goiridium/iridium` v0.1.0-alpha.21, `static/assets/css/`; the hero label names that version). When Iridium's styling changes, copy the new `ir-theme.css` and `iridium.css` over the old ones.
 
 ## Social image and icons
 

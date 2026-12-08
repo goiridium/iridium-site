@@ -1,4 +1,4 @@
-//go:generate go run github.com/iridiumgo/iridium/cmd/alias -group=resource -type=Shipment
+//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=Shipment
 package shipments
 
 import (
@@ -70,7 +70,7 @@ var customers = []string{
 var priorities = []string{"low", "normal", "normal", "normal", "high"}
 
 // Rows is how many shipments the demo starts with.
-const Rows = 2400
+const Rows = 400
 
 var (
 	mu   sync.RWMutex
@@ -110,6 +110,13 @@ func Reset() {
 }
 
 func init() { Reset() }
+
+// nextRef is a reference no generated shipment uses, for the create form.
+func nextRef() string {
+	mu.RLock()
+	defer mu.RUnlock()
+	return fmt.Sprintf("SHP-9%04d", next%10000)
+}
 
 func newID() string {
 	mu.Lock()

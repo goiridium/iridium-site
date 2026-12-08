@@ -12,7 +12,7 @@
 
   /* ---------------- tiny Go highlighter ---------------- */
   const KW = new Set(['func', 'return', 'if', 'else', 'bool', 'string', 'error', 'map', 'var', 'nil', 'true', 'false', 'range', 'for', 'type']);
-  const TY = new Set(['ServeMux', 'Panel', 'Field', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order', 'ShipmentTable', 'Shipment', 'TableBulkAction', 'TableRowAction']);
+  const TY = new Set(['ServeMux', 'Panel', 'Field', 'TableCell', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order', 'ShipmentTable', 'Shipment', 'TableBulkAction', 'TableRowAction', 'Invoice']);
   function hl(src) {
     const re = /("[^"]*")|(\/\/.*$)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_"]+)/g;
     let out = '', m;
@@ -47,7 +47,7 @@
   }
 
   // The mocks' primary colour follows the site accent, applied the way an Iridium theme would be.
-  const MOCK_THEME = { light: ['oklch(0.55 0.21 264)', 'oklch(0.985 0 0)', 'oklch(0.62 0.18 264)'], dark: ['oklch(0.63 0.19 262)', 'oklch(0.985 0 0)', 'oklch(0.63 0.19 262)'] };
+  const MOCK_THEME = { light: ['oklch(0.54 0.1 222)', 'oklch(0.985 0 0)', 'oklch(0.62 0.1 222)'], dark: ['oklch(0.69 0.13 222)', 'oklch(0.2 0.03 222)', 'oklch(0.69 0.13 222)'] };
   function paintMock(D) {
     if (!D) return;
     D.documentElement.classList.toggle('dark', html.dataset.theme !== 'light');
@@ -71,40 +71,48 @@
 
     const PANEL = [
       ['func AdminPanel(mux *http.ServeMux) *panel.Panel {'],
-      ['    return panel.NewPanel(mux).'],
+      ['    return panel.New(mux).'],
       ['        ID("admin").'],
       ['        Path("admin").', 'mount'],
       ['        PanelItems('],
-      ['            users.NewResource(),', 'users'],
-      ['            appointments.NewResource(),', 'appts'],
-      ['            settings.NewPage(),', 'settings'],
+      ['            users.Page(),', 'users'],
+      ['            appointments.Page(),', 'appts'],
+      ['            settings.Page(),', 'settings'],
       ['        ).'],
-      ['        NavStyle(panel.NavTop).', 'top'],
       ['        PanelMiddleware(middleware.Spa)'],
       ['}'],
     ];
+    // the generator Iridium ships: it writes the typed helpers (Table, TextColumn, …) beside the file
+    const gen = type => [`//go:generate go run github.com/goiridium/iridium/cmd/alias -group=resource -type=${type}`, 'gen'];
     const TABLE = [
+      gen('User'),
       ['func GetUsersTable() *UserTable {'],
-      ['    return Table(gormdriver.Get[User]()).'],
+      ['    return Table(slicedriver.New(&users, nil)).'],
       ['        Columns('],
       ['            TextColumn("ID").Sortable(),', 'c0'],
       ['            TextColumn("Name").Searchable(),', 'c1'],
       ['            TextColumn("Email").Searchable(),', 'c2'],
-      ['            IconColumn("Role").IconFn(roleIcon),', 'c3'],
+      ['            IconColumn("Role").IconFn(func(ctx *ctxdriver.TableCell[User]) *icon.Icon {'],
+      ['                if ctx.Model.Role == "admin" {'],
+      ['                    return icons.UserLock'],
+      ['                }'],
+      ['                return icons.User'],
+      ['            }),', 'c3'],
       ['        ).'],
       ['        Filters('],
-      ['            TextFilter("Role").AboveTable(),', 'filter'],
+      ['            TabFilter("Role").Tabs(roles).Pinned(),', 'filter'],
       ['        )'],
       ['}'],
     ];
     const FORM = [
+      gen('Appointment'),
       ['func GetAppointmentForm() *AppointmentForm {'],
-      ['    return Form(gormdriver.Get[Appointment]()).Schema(', 'form'],
+      ['    return Form(slicedriver.New(&appointments, nil)).Schema(', 'form'],
       ['        FormInput("Title").Required(),', 'title'],
       ['        FormSwitch("HasTime").Label("Has time").Live(),', 'switch'],
       ['        FormTime("StartsAt").Label("Starts at").'],
-      ['            VisibleFn(func(ctx FieldContext) bool {'],
-      ['                v, _ := Get[bool](ctx, "HasTime")'],
+      ['            VisibleFn(func(ctx *ctxform.Field[Appointment]) bool {'],
+      ['                v, _ := ctx.GetAs[bool]("HasTime")'],
       ['                return v'],
       ['            }),'],
       ['        FormSelect("Type").Searchable().', 'type'],
@@ -126,6 +134,7 @@
       { label: 'Role', val: u => W.irIcon(u.role === 'admin' ? 'UserLock' : 'User') },
     ];
     const NAV = { users: ['Users', 'Users', '/admin/users'], appts: ['Appointments', 'Calendar', '/admin/appointments'], settings: ['Settings', 'Settings', '/admin/settings'] };
+    const GEN_OUT = { User: 'users_table_iridium.go', Appointment: 'appointment_form_iridium.go' };
 
     function attach() {
       if (D) return true;
@@ -166,9 +175,17 @@
       return { id, instant, wait };
     }
     const route = r => { $('#route').textContent = r; };
+    const term = $('#edTerm');
+    function termShow(lines) { term.innerHTML = lines; term.hidden = !lines; }
+    async function runGen(type, c) {
+      // shown at once and left on screen while the demo carries on, so it doesn't read as lag
+      termShow(`<div><span class="p">$</span> go generate ./...</div><div class="o">Generated resource aliases for ${type} in ${GEN_OUT[type]}</div>`);
+      // stacked layouts have no spare room under the code, so the output steps aside
+      if (matchMedia('(max-width: 1180px)').matches) { await c.wait(700); termShow(''); }
+    }
     const status = h => { $('#status').innerHTML = h; };
     function progress(p) { const b = $('.step.on .bar'); if (b) b.style.width = p * 100 + '%'; $('#prog').style.width = p * 100 + '%'; }
-    const done = () => { status('✓ rendered · <b>0</b> lines of JavaScript written'); progress(1); };
+    const done = () => { status('✓ rendered'); progress(1); };
     function net(method, path, note) {
       const n = $('#net'), bad = /^4/.test(note || '');
       n.innerHTML = `<span class="m${bad ? ' bad' : ''}">${method}</span><span class="p">${esc(path)}</span><span${bad ? ' class="bad"' : ''}>${esc(note || '')}</span>`;
@@ -190,6 +207,8 @@
           for (let k = from; k < src.length; k += step) { ln.innerHTML = upTo(sg, k) + '<span class="caret"></span>'; await c.wait(16); }
         }
         ln.innerHTML = h;
+        if (raw.startsWith('//go:generate')) ln.classList.add('wrap');
+        gutter.lastElementChild.style.height = ln.offsetHeight + 'px';
         progress((i + 1) / lines.length);
         if (act && actions[act]) await actions[act](c);
         await c.wait(110);
@@ -223,49 +242,32 @@
 
     function navLi(key) {
       const [label, icon, url] = NAV[key];
-      return `<li data-sidebar-item data-nav-url="${url}" data-key="${key}"><a data-sidebar-link class="flex items-center" href="#">${W.irIcon(icon)}<span data-sidebar-label>${label}</span></a></li>`;
+      return `<li data-sidebar-item data-nav-url="${url}" data-key="${key}"><span class="ir-navigation-tooltip-wrapper"><a data-sidebar-link class="flex items-center" href="#">${W.irIcon(icon)}<span data-sidebar-label>${label}</span></a></span></li>`;
     }
+    // modern sidebar: a rail ("mini") that opens over the content ("full" + overlay) while the pointer rests on it
     function setSide(mode) {
-      const sb = F('#sidebar'), top = mode === 'top' && !mobile;
-      sb.dataset.side = top ? 'top' : 'left';
-      sb.dataset.sidebarState = top ? 'full' : (mobile ? (mode === 'drawer' ? 'full' : 'hidden') : 'full');
-      F('#leftSection').toggleAttribute('data-mock-off', top);
-      F('#topSection').toggleAttribute('data-mock-off', !top);
-      F('#topFooter').toggleAttribute('data-mock-off', !top);
-      F('#navHeader').toggleAttribute('data-mock-off', top);
+      const sb = F('#sidebar');
+      F('#navHeader').toggleAttribute('data-mock-off', !mobile); // modern: no top bar on desktop
+      if (mobile) { sb.dataset.sidebarState = mode === 'open' ? 'full' : 'hidden'; sb.removeAttribute('data-sidebar-overlay'); return; }
+      sb.dataset.sidebarState = mode === 'open' ? 'full' : 'mini';
+      sb.toggleAttribute('data-sidebar-overlay', mode === 'open');
+      sb.toggleAttribute('data-sidebar-edge', mode === 'open');
     }
     function addNav(key, c) {
       F('#leftList').insertAdjacentHTML('beforeend', navLi(key));
       if (!c.instant) replay(F('#leftList').lastElementChild, 'mock-in');
     }
-    function navLink(key) {
-      const list = F('#sidebar').dataset.side === 'top' ? '#topList' : '#leftList';
-      return F(`${list} li[data-key="${key}"] a`);
-    }
+    const navLink = key => F(`#leftList li[data-key="${key}"] a`);
     function active(key) {
-      FA('li[data-key] > a').forEach(a => {
-        if (a.parentElement.dataset.key === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      FA('li[data-key] a').forEach(a => {
+        if (a.closest('li').dataset.key === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
     }
     function view(id) { ['vHome', 'vUsers', 'vCreate'].forEach(v => F('#' + v).toggleAttribute('data-mock-off', v !== id)); }
-    function flipToTop(c) {
-      const items = FA('#leftList li[data-key]');
-      const first = new Map(items.map(li => [li.dataset.key, li.querySelector('a').getBoundingClientRect()]));
-      F('#topList').innerHTML = '<li data-topbar-sep></li>' + items.map(li => navLi(li.dataset.key)).join('');
-      setSide('top');
-      if (c.instant) return;
-      FA('#topList li[data-key]').forEach((li, i) => {
-        const a = li.querySelector('a'), f = first.get(li.dataset.key), l = a.getBoundingClientRect();
-        a.animate([{ transform: `translate(${f.left - l.left}px, ${f.top - l.top}px)` }, { transform: 'translate(0px, 0px)' }], { duration: 640, delay: i * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-      });
-      F('#content').animate([{ transform: 'translateX(90px)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    }
     function buildShell() {
       F('#go404').hidden = true; F('#app').hidden = false;
-      const keys = ['users', 'appts', 'settings'];
-      F('#leftList').innerHTML = keys.map(navLi).join('');
-      F('#topList').innerHTML = '<li data-topbar-sep></li>' + keys.map(navLi).join('');
-      setSide('top');
+      F('#leftList').innerHTML = ['users', 'appts', 'settings'].map(navLi).join('');
+      setSide('rail');
     }
     function closePopover() { if (D) F('#typePopover').setAttribute('data-mock-off', ''); }
     function openPopover() {
@@ -286,8 +288,9 @@
     function tableReset() {
       F('#headRow').innerHTML = '<th class="ir-table-spacer-cell"></th>';
       F('#tbody').innerHTML = '';
-      F('#pinned').setAttribute('data-mock-off', ''); F('#searchWrap').setAttribute('data-mock-off', '');
-      ['#Search', '#filter-Role'].forEach(s => { F(s).value = ''; F(s).removeAttribute('data-mock-focus'); });
+      F('#roleTabs').setAttribute('data-mock-off', ''); F('#searchWrap').setAttribute('data-mock-off', '');
+      selectTab(null);
+      F('#Search').value = ''; F('#Search').removeAttribute('data-mock-focus');
       F('#searchClear').style.display = 'none';
       F('#total').textContent = 'Total: 5 records';
     }
@@ -296,7 +299,7 @@
       th.className = 'ir-table-header-cell' + (col.sortable ? ' ir-table-header-cell-sortable' : '');
       th.dataset.colKey = col.label;
       th.innerHTML = col.sortable
-        ? `<div class="ir-table-header-cell-inner"><div class="ir-table-header-sort-icon" id="sortID">${col.label}<span id="sortIcon">${W.irIcon('ChevronsUpDown')}</span></div></div><span class="ir-table-col-divider"></span>`
+        ? `<div class="ir-table-header-cell-inner"><div class="ir-table-header-sort-icon" data-sort-col="${col.label}" id="sortID">${col.label} <span class="ir-table-sort-indicator" data-sort="none" aria-hidden="true" id="sortIcon"><span class="ir-table-sort-indicator-both">${W.irIcon('ChevronsUpDown')}</span><span class="ir-table-sort-indicator-arrow">${W.irIcon('ChevronUp')}</span></span></div></div><span class="ir-table-col-divider"></span>`
         : `<div class="ir-table-header-cell-inner"><span>${col.label}</span></div><span class="ir-table-col-divider"></span>`;
       head.insertBefore(th, head.lastElementChild);
       if (!c.instant) replay(th, 'mock-in');
@@ -309,18 +312,27 @@
         if (!c.instant) { td.style.animationDelay = j * 45 + 'ms'; replay(td, 'mock-in'); }
       });
     }
+    // Iridium swaps the rows in (hx-swap outerHTML) with no entry animation
     function filterRows(pred) {
       let n = 0;
+      FA('#tbody .mock-in').forEach(e => e.classList.remove('mock-in'));
       FA('#tbody tr').forEach(tr => { const keep = pred(tr); tr.style.display = keep ? '' : 'none'; n += keep; });
       F('#total').textContent = `Total: ${n} records`; // Iridium's own string: "Total: %s records"
     }
     function sortRows(dir, c) {
-      F('#sortIcon').innerHTML = W.irIcon(dir === 'asc' ? 'ChevronUp' : 'ChevronDown');
+      F('#sortIcon').dataset.sort = dir;
       const body = F('#tbody'), rows = FA('#tbody tr');
       const first = new Map(rows.map(r => [r, r.getBoundingClientRect().top]));
       rows.sort((a, b) => dir === 'asc' ? a.dataset.id - b.dataset.id : b.dataset.id - a.dataset.id).forEach(r => body.appendChild(r));
       if (c.instant) return;
       rows.forEach(r => { const d = first.get(r) - r.getBoundingClientRect().top; if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'translateY(0px)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+    }
+
+    // tab filter: the clicked tab is selected, and the active filter shows above the table
+    function selectTab(key) {
+      FA('#roleTabs [role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.filterKey === key)));
+      F('#activeFilters').toggleAttribute('data-mock-off', !key);
+      if (key) F('#activeRole').textContent = F(`#roleTabs [data-filter-key="${key}"]`).textContent;
     }
 
     /* ----- form helpers ----- */
@@ -338,43 +350,48 @@
 
     const scenes = {
       async panel(c) {
-        cursorHide(); closePopover();
+        cursorHide(); closePopover(); termShow('');
         F('#go404').hidden = false; F('#app').hidden = true;
-        F('#leftList').innerHTML = ''; F('#topList').innerHTML = '';
-        setSide(mobile ? 'drawer' : 'left'); view('vHome');
-        route('admin'); net('GET', '/admin', '404 page not found');
+        F('#leftList').innerHTML = '';
+        setSide('rail'); view('vHome');
+        route('admin');
         status('<i class="spin"></i>editing <b>panel.go</b>');
         await typeAll(PANEL, {
           mount: async () => { F('#go404').hidden = true; F('#app').hidden = false; flashContent(); net('GET', '/admin', '200'); },
           users: async c => addNav('users', c),
           appts: async c => addNav('appts', c),
           settings: async c => addNav('settings', c),
-          top: async c => { if (mobile) setSide('left'); else flipToTop(c); await c.wait(500); },
         }, c);
         done();
         if (c.instant) return;
         await c.wait(600);
+        // the rail opens over the content while the pointer rests on it
+        const link = navLink('users');
         if (mobile) {
           const btn = F('#navHeader .ir-nav-header-left button');
-          await cursorTo(btn, c); await click(btn, c); setSide('drawer'); await c.wait(450);
+          await cursorTo(btn, c); await click(btn, c);
+        } else {
+          await cursorTo(link, c, .5);
         }
-        const link = navLink('users');
-        await cursorTo(link, c, .3); await click(link, c); active('users');
+        setSide('open'); await c.wait(700);
+        await cursorTo(navLink('users'), c, .3); await click(navLink('users'), c); active('users');
         net('GET', '/admin/users', '200 · hx-get → #content');
-        if (mobile) setSide('left');
+        await c.wait(250);
+        setSide('rail'); cursorHide();
         await c.wait(300);
       },
 
       async table(c) {
-        cursorHide(); closePopover(); buildShell(); active('users'); route('admin/users'); view('vUsers');
+        cursorHide(); closePopover(); termShow(''); buildShell(); active('users'); route('admin/users'); view('vUsers');
         tableReset(); net('GET', '/admin/users', '200');
         status('<i class="spin"></i>editing <b>users_table.go</b>');
         await typeAll(TABLE, {
+          gen: async c => runGen('User', c),
           c0: async c => addCol(0, c),
           c1: async c => { addCol(1, c); show(F('#searchWrap'), c); },
           c2: async c => addCol(2, c),
           c3: async c => addCol(3, c),
-          filter: async c => show(F('#pinned'), c),
+          filter: async c => show(F('#roleTabs'), c),
         }, c);
         done();
         if (c.instant) return;
@@ -391,14 +408,15 @@
         s.value = ''; clr.style.display = 'none'; s.removeAttribute('data-mock-focus');
         net('GET', '/admin/users/table/data', '200'); filterRows(() => true);
         await c.wait(600);
-        // the Role filter pinned above the table
-        const fr = F('#filter-Role');
-        await cursorTo(fr, c, .3); await click(fr, c); fr.setAttribute('data-mock-focus', '');
-        await typeInto(fr, 'admin', c, 100);
-        await c.wait(300);
+        // the Role tab filter pinned in the toolbar
+        const tab = F('#roleTabs [data-filter-key="admin"]');
+        await cursorTo(tab, c, .5); await click(tab, c);
+        selectTab('admin');
         net('GET', '/admin/users/table/data?filter[Role]=admin', '200'); filterRows(tr => tr.dataset.role === 'admin');
-        await c.wait(1400);
-        fr.value = ''; fr.removeAttribute('data-mock-focus');
+        await c.wait(1600);
+        // clicking the selected tab again clears the filter
+        await click(tab, c);
+        selectTab(null);
         net('GET', '/admin/users/table/data', '200'); filterRows(() => true);
         await c.wait(600);
         // sortable ID column
@@ -413,10 +431,11 @@
       },
 
       async form(c) {
-        cursorHide(); closePopover(); buildShell(); active('appts'); route('admin/appointments/create'); view('vCreate');
-        formReset(); net('GET', '/admin/appointments/create', '200');
+        cursorHide(); closePopover(); termShow(''); buildShell(); active('appts'); route('admin/appointments'); view('vCreate');
+        formReset(); net('GET', '/admin/appointments', '200');
         status('<i class="spin"></i>editing <b>appointment_form.go</b>');
         await typeAll(FORM, {
+          gen: async c => runGen('Appointment', c),
           form: async c => show(field('footer'), c),
           title: async c => show(field('title'), c),
           switch: async c => show(field('switch'), c),
@@ -428,7 +447,7 @@
         // 1. the Live() switch: the server re-renders the form and StartsAt becomes visible
         const sw = F('#HasTime');
         await cursorTo(sw, c, .5, .5); await click(sw, c); sw.checked = true;
-        net('POST', `/admin/appointments/create/form/live?feid=${FEID}`, '200 · outerMorph');
+        net('POST', `/admin/appointments/form/live?feid=${FEID}`, '200 · outerMorph');
         await c.wait(320);
         show(field('starts'), c); flash(field('starts'));
         await c.wait(1200);
@@ -451,7 +470,7 @@
         const btn = F('#submitBtn'), spin = btn.querySelector('svg');
         await cursorTo(btn, c, .4); await click(btn, c); spin.classList.add('htmx-request');
         await c.wait(650); spin.classList.remove('htmx-request');
-        net('POST', `/admin/appointments/create/form/action?feid=${FEID}`, '422 · validation');
+        net('POST', `/admin/appointments/form/action?feid=${FEID}`, '422 · validation');
         F('#Title').setAttribute('aria-invalid', 'true'); F('#titleError').removeAttribute('data-mock-off'); flash(field('title'));
         await c.wait(1300);
         // 4. fill it in
@@ -460,12 +479,12 @@
         await typeInto(ti, 'Annual check-up', c, 55);
         ti.removeAttribute('data-mock-focus');
         await c.wait(300);
-        // 5. submit: 200, then HX-Location reloads the create page
+        // 5. submit: 200, then HX-Location reloads the page
         await cursorTo(btn, c, .4); await click(btn, c); spin.classList.add('htmx-request');
         await c.wait(650); spin.classList.remove('htmx-request');
-        net('POST', `/admin/appointments/create/form/action?feid=${FEID}`, '200 · HX-Location');
+        net('POST', `/admin/appointments/form/action?feid=${FEID}`, '200 · HX-Location');
         await c.wait(400);
-        net('GET', '/admin/appointments/create', '200 · morph #content');
+        net('GET', '/admin/appointments', '200 · morph #content');
         formReset(); ['footer', 'title', 'switch', 'type'].forEach(f => field(f).removeAttribute('data-mock-off'));
         flashContent(); cursorHide();
         await c.wait(1600);
@@ -509,7 +528,7 @@
   // Ir-01: the compiler checks your admin
   (() => {
     const src = $('#tySrc'); if (!src) return;
-    const lines = ['IconFn(func(ctx TableCellContext) *icon.Icon {', '    if ctx.Model.Role == "admin" {', '        return icons.UserLock', '    }', '    return icons.User', '})'];
+    const lines = ['IconFn(func(ctx *ctxdriver.TableCell[User]) *icon.Icon {', '    if ctx.Model.Role == "admin" {', '        return icons.UserLock', '    }', '    return icons.User', '})'];
     src.innerHTML = lines.map(l => `<span class="ln">${hl(l).replace('Model.Role', 'Model.<span class="fld" id="fld">Role</span>')}</span>`).join('');
     const fld = $('#fld'), out = $('#tyOut'), err = $('#tyErr');
     const ok = () => { out.innerHTML = '<span class="okc">✓ ok</span>'; err.classList.remove('show'); };
@@ -605,6 +624,33 @@
     });
   })();
 
+  // Ir-05: user attributes are copied over Iridium's live defaults (core/field/attributes/live.go)
+  (() => {
+    const src = $('#atSrc'), out = $('#atOut'); if (!src) return;
+    const BASE = ['FormInput("SKU").', '    Live(),'];
+    const OVER = [['FormInput("SKU").'], ['    Live().'],
+      ['    Attributes(templ.Attributes{', 'add'], ['        "hx-trigger":   "keyup[key==\'Enter\']",', 'add'],
+      ['        "autocomplete": "off",', 'add'], ['    }),', 'add']];
+    const HTML_DEF = [['<input name="SKU"'], ['  hx-post="/admin/products/form/live"'], ['  hx-trigger="input changed delay:500ms"'],
+      ['  hx-target="closest form"'], ['  hx-swap="outerMorph">']];
+    const HTML_OVER = [['<input name="SKU"'], ['  hx-post="/admin/products/form/live"'], ['  hx-trigger="input changed delay:500ms"', 'del'],
+      ['  hx-trigger="keyup[key==\'Enter\']"', 'add'], ['  hx-target="closest form"'], ['  hx-swap="outerMorph"'], ['  autocomplete="off">', 'add']];
+    const ln = (f, [t, c]) => `<span class="ln${c ? ' ' + c : ''}">${f(t)}</span>`;
+    const paintOut = rows => { out.innerHTML = rows.map(r => ln(hlHtml, r)).join(''); };
+    const base = () => { src.innerHTML = BASE.map(t => ln(hl, [t])).join(''); paintOut(HTML_DEF); };
+    const over = () => { src.innerHTML = OVER.map(r => ln(hl, r)).join(''); paintOut(HTML_OVER); };
+    onVisible($('#spAttr'), async still => {
+      if (still) { over(); return; }
+      for (;;) {
+        base(); await sleep(1800);
+        src.innerHTML = OVER.slice(0, 2).map(r => ln(hl, r)).join('');
+        for (const r of OVER.slice(2)) { src.insertAdjacentHTML('beforeend', ln(hl, r)); await sleep(220); }
+        await sleep(450);
+        over(); await sleep(4200);
+      }
+    });
+  })();
+
   // 02: swapping a view in the bootstrap registry
   (() => {
     const codeEl = $('#swapCode'); if (!codeEl) return;
@@ -633,6 +679,50 @@
         for (const s of slots) { await sleep(150); s.innerHTML = pill(s); s.classList.add('swapflash'); setTimeout(() => s.classList.remove('swapflash'), 700); }
         st.innerHTML = 'views.FormSwitch → <b>ui.PillSwitch</b> · 4 switches on 3 pages';
         await sleep(3800);
+      }
+    });
+  })();
+
+  // 06 B: per-row attributes. RowAttributesFn's map is applied after Iridium's row
+  // attributes (core/table/table_row.go), and a "class" replaces "ir-table-row".
+  (() => {
+    const codeEl = $('#rowCode'), out = $('#rowOut'); if (!codeEl) return;
+    const rows = $$('.inv-r');
+    const SRC = [
+      'Table(getDriver()).',
+      '    RowAttributesFn(overdueRow)',
+      ' ',
+      'func overdueRow(ctx *TableRowAction[Invoice]) templ.Attributes {',
+      '    inv := ctx.Model',
+      '    if !inv.Overdue() {',
+      '        return nil',
+      '    }',
+      '    return templ.Attributes{',
+      '        "class":      "ir-table-row bg-destructive/10",',
+      '        "title":      "Overdue since " + inv.Due.Format("2 Jan"),',
+      '        "hx-get":     "/admin/invoices/" + inv.Ref + "/remind",',
+      '        "hx-trigger": "dblclick",',
+      '        "hx-target":  "#content",',
+      '    }',
+      '}',
+    ];
+    const DEF = [['<tr class="ir-table-row"'], ['    data-row-id="1042">']];
+    const OVER = [['<tr class="ir-table-row"', 'del'], ['<tr class="ir-table-row bg-destructive/10"', 'add'], ['    data-row-id="1042"'],
+      ['    title="Overdue since 14 Nov"', 'add'], ['    hx-get="/admin/invoices/INV-1042/remind"', 'add'],
+      ['    hx-trigger="dblclick"', 'add'], ['    hx-target="#content">', 'add']];
+    const ln = ([t, c]) => `<span class="ln${c ? ' ' + c : ''}">${hlHtml(t)}</span>`;
+    const paint = (rs, on) => { out.innerHTML = rs.map(ln).join(''); rows.forEach(r => r.classList.toggle('late', on && r.dataset.late === '1')); };
+    const full = () => SRC.map(l => `<span class="ln">${hl(l)}</span>`).join('');
+    onVisible($('#rowDemo'), async still => {
+      if (still) { codeEl.innerHTML = full(); paint(OVER, true); return; }
+      for (;;) {
+        codeEl.innerHTML = ''; paint(DEF, false);
+        await sleep(1500);
+        for (const l of SRC) { codeEl.insertAdjacentHTML('beforeend', `<span class="ln">${hl(l)}</span>`); await sleep(140); }
+        await sleep(400);
+        paint(OVER, false);
+        for (const r of rows) { if (r.dataset.late === '1') { r.classList.add('late'); await sleep(260); } }
+        await sleep(4500);
       }
     });
   })();
@@ -702,11 +792,18 @@
       } catch (e) { /* not loaded yet */ }
     }
     // Size the frame to the panel page, so the table sits at the height Iridium gives it.
+    // SLACK leaves room below the table, so a row of active filters appearing (or
+    // going) fits without resizing the frame and shifting the page under the visitor.
+    const SLACK = 72;
     let ro = null;
     function fit() {
       const D = frame.contentDocument, content = D && D.getElementById('content');
       if (!content) return;
-      const apply = () => { frame.style.height = Math.max(480, Math.ceil(content.getBoundingClientRect().bottom) + 4) + 'px'; };
+      const apply = () => {
+        const need = Math.ceil(content.getBoundingClientRect().bottom) + 4, cur = frame.offsetHeight;
+        if (need <= cur && need >= cur - 2 * SLACK) return;
+        frame.style.height = Math.max(480, need + SLACK) + 'px';
+      };
       ro?.disconnect();
       ro = new ResizeObserver(apply);
       ro.observe(content.firstElementChild || content);
@@ -758,74 +855,14 @@
     return { sync };
   })();
 
-  // 03: htmx attributes, default debounce vs blur
-  (() => {
-    const hxCode = $('#hxCode'); if (!hxCode) return;
-    const CODE = ['FormInput("Email").Live().', '    Attributes(templ.Attributes{', '        "hx-trigger": "blur",', '    }),'];
-    hxCode.innerHTML = CODE.map(l => `<span class="ln">${hl(l)}</span>`).join('');
-    const OUT = [
-      '<input type="text" name="Email" class="ir-input"',
-      '  data-iridium-live-field="Email"',
-      '  data-iridium-live-policy="replace"',
-      '  hx-post="/admin/users/create/form/live?feid=…"',
-      '  hx-trigger="blur"',
-      '  hx-target="closest form"',
-      '  hx-swap="outerMorph">',
-    ];
-    $('#hxOut').innerHTML = OUT.map((l, i) => `<span class="ln${i === 4 ? ' won' : ''}">${hlHtml(l)}</span>`).join('');
-    const lanes = ['#laneA', '#laneB'].map(s => {
-      const el = $(s);
-      return { el, val: $('.val', el), input: $('.lane-in', el), track: $('.track', el), cnt: $('.cnt b', el), n: 0 };
-    });
-    const TEXT = 'ada@acme.dev', WINDOW = 4600;
-    // keystroke times: "ada@" then a pause, then "acme.dev", then the field loses focus
-    const times = []; let t = 250;
-    for (let i = 0; i < TEXT.length; i++) { times.push(t); t += i === 3 ? 900 : 120; }
-    const blurAt = times[times.length - 1] + 900;
-    const pos = ms => (ms / WINDOW * 100).toFixed(2) + '%';
-    function reset() { lanes.forEach(l => { l.val.textContent = ''; l.track.innerHTML = ''; l.n = 0; l.cnt.textContent = '0'; l.input.classList.remove('focus'); }); }
-    function req(l, at) { l.n++; l.cnt.textContent = String(l.n); l.track.insertAdjacentHTML('beforeend', `<span class="req" style="left:${pos(at)}">POST</span>`); }
-    function finalState() {
-      lanes.forEach(l => { l.val.textContent = TEXT; times.forEach(k => l.track.insertAdjacentHTML('beforeend', `<i class="kst" style="left:${pos(k)}"></i>`)); });
-      req(lanes[0], times[3] + 500); req(lanes[0], times[times.length - 1] + 500);
-      lanes[1].track.insertAdjacentHTML('beforeend', `<i class="blur" style="left:${pos(blurAt)}"></i>`); req(lanes[1], blurAt);
-    }
-    onVisible($('#hxDemo'), async still => {
-      if (still) { finalState(); return; }
-      for (;;) {
-        reset();
-        lanes.forEach(l => l.input.classList.add('focus'));
-        const t0 = performance.now(), fired = new Set();
-        const debounceAt = [times[3] + 500, times[times.length - 1] + 500];
-        let k = 0;
-        while (performance.now() - t0 < blurAt + 500) {
-          const now = performance.now() - t0;
-          while (k < times.length && now >= times[k]) {
-            lanes.forEach(l => { l.val.textContent = TEXT.slice(0, k + 1); l.track.insertAdjacentHTML('beforeend', `<i class="kst" style="left:${pos(times[k])}"></i>`); });
-            k++;
-          }
-          debounceAt.forEach(d => { if (now >= d && !fired.has(d)) { fired.add(d); req(lanes[0], d); } });
-          if (now >= blurAt && !fired.has('blur')) {
-            fired.add('blur');
-            lanes.forEach(l => l.input.classList.remove('focus'));
-            lanes[1].track.insertAdjacentHTML('beforeend', `<i class="blur" style="left:${pos(blurAt)}"></i>`);
-            req(lanes[1], blurAt);
-          }
-          await sleep(30);
-        }
-        await sleep(2600);
-      }
-    });
-  })();
-
   // 04: live tables, one UpdateByFEID call and every open copy refreshes over SSE
   const Live = (() => {
     const demo = $('#liveDemo'); if (!demo) return { sync() {} };
     const codeEl = $('#liveCode'), lines = $('#liveLines');
     const CODE = [
       ['func GetOrdersTable() *OrderTable {'],
-      ['    return Table(gormdriver.Get[Order]()).'],
-      ['        FEID("orders").'],
+      ['    return Table(gormdriver.New[Order]()).'],
+      ['        ID("orders").'],
       ['        Live().', 'live'],
       ['        Columns('],
       ['            TextColumn("Customer"),'],
@@ -856,6 +893,7 @@
       { id: 1040, name: 'Alan Turing', status: 'shipped', total: '$96.50' },
     ];
     let rows = [], changed = null;
+    const MAX_ROWS = 4; // START plus the order the job adds
 
     const viewers = $$('.browser', demo).map(b => ({ who: b.dataset.who, frame: $('iframe', b), body: $('.browser-body', b), mark: $('.mark', b), st: $('[data-st]', b), D: null, scale: 1, paused: false }));
     const attach = v => new Promise(res => {
@@ -875,7 +913,9 @@
       if (W <= 0) return;
       const vw = Math.max(440, W), s = W / vw;
       v.frame.style.width = vw + 'px';
-      const h = Math.ceil(v.D.querySelector('.mock-page').getBoundingClientRect().height);
+      // size for the most rows the story ever shows, so the frame never grows or shrinks mid-loop
+      const trs = v.D.querySelectorAll('#table-body-orders tr'), rh = trs.length ? trs[0].getBoundingClientRect().height : 0;
+      const h = Math.ceil(v.D.querySelector('.mock-page').getBoundingClientRect().height + Math.max(0, MAX_ROWS - trs.length) * rh);
       Object.assign(v.frame.style, { height: h + 'px', transform: s === 1 ? 'none' : `scale(${s})` });
       v.body.style.height = Math.round(h * s) + 'px';
       v.scale = s;

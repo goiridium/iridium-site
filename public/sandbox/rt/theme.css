@@ -1,18 +1,18 @@
-/* The site's cobalt accent for the live table, added the way an app adds its
+/* The site's teal accent for the live table, added the way an app adds its
    own theme (asset.Register in sandbox/main.go). Iridium's default is orange. */
 :root {
-  --primary: oklch(0.55 0.21 264);
+  --primary: oklch(0.54 0.1 222);
   --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.62 0.18 264);
-  --sidebar-primary: oklch(0.55 0.21 264);
-  --chart-1: oklch(0.55 0.21 264);
+  --ring: oklch(0.62 0.1 222);
+  --sidebar-primary: oklch(0.54 0.1 222);
+  --chart-1: oklch(0.54 0.1 222);
 }
 .dark {
-  --primary: oklch(0.63 0.19 262);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.63 0.19 262);
-  --sidebar-primary: oklch(0.63 0.19 262);
-  --chart-1: oklch(0.63 0.19 262);
+  --primary: oklch(0.69 0.13 222);
+  --primary-foreground: oklch(0.2 0.03 222);
+  --ring: oklch(0.69 0.13 222);
+  --sidebar-primary: oklch(0.69 0.13 222);
+  --chart-1: oklch(0.69 0.13 222);
 }
 
 /* Framing for the embed: the panel's page without its navigation. The table
