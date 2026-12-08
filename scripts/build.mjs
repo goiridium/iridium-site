@@ -2,6 +2,7 @@
 //
 //   site/pages/home.html      home page body
 //   site/pages/ideas.html     /ideas body
+//   site/pages/contact.html   /contact body
 //   site/assets/*             css/js, fingerprinted into dist/assets/
 //   public/*                  copied as-is (sponsor logos, demo panel, scraped plugin images)
 //   data/generated/*.json     plugin + author data written by `npm run fetch`
@@ -24,6 +25,7 @@ export const SITE = {
   demo: 'https://demo.goiridium.dev/admin/login',
   github: 'https://github.com/goiridium/iridium',
   discussions: 'https://github.com/goiridium/iridium/discussions',
+  issues: 'https://github.com/goiridium/iridium/issues',
   sponsor: 'https://github.com/sponsors/asosick',
   pluginGuide: 'https://docs.goiridium.dev/v1/plugins/',
   install: 'go get github.com/goiridium/iridium',
@@ -160,7 +162,7 @@ function footer() {
     </div>
     <div class="foot-cols">
       <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a><a href="/ideas">Ideas</a></div>
-      <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discussions}">Discussions</a><a href="${SITE.sponsor}">Sponsor</a></div>
+      <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discussions}">Discussions</a><a href="${SITE.sponsor}">Sponsor</a><a href="/contact">Contact</a></div>
     </div>
   </div>
   <div class="wrap foot-base"><span>© ${new Date().getUTCFullYear()} <a href="https://sosick.ca">August Sosick</a> · Iridium is MIT licensed</span><span>Built in Toronto <span role="img" aria-label="Canada">🇨🇦</span> · goiridium.dev</span></div>
@@ -361,6 +363,14 @@ export async function build({ quiet = false } = {}) {
     urlPath: '/ideas', active: 'ideas',
   }, ideasBody, assets));
 
+  const contactBody = (await fs.readFile(path.join(ROOT, 'site/pages/contact.html'), 'utf8'))
+    .replaceAll('{{email}}', SITE.email).replaceAll('{{discussions}}', SITE.discussions).replaceAll('{{issues}}', SITE.issues);
+  await write('contact.html', layout({
+    title: 'Contact — Iridium',
+    description: 'Get in touch about Iridium by email, GitHub Discussions or GitHub Issues.',
+    urlPath: '/contact', active: 'contact',
+  }, contactBody, assets));
+
   for (const [i, p] of plugins.entries()) {
     await write(`plugins/${p.authorId}/${p.id}.html`, layout({
       title: `${p.name} — Iridium plugins`,
@@ -371,7 +381,7 @@ export async function build({ quiet = false } = {}) {
 
   await write('404.html', layout({ title: 'Page not found — Iridium', description: SITE.description, urlPath: '/404', noindex: true }, notFound(), assets));
 
-  const urls = ['/', '/plugins', '/ideas', ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
+  const urls = ['/', '/plugins', '/ideas', '/contact', ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
   await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
@@ -379,7 +389,7 @@ ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
 `);
   await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
   // canonical URLs have no trailing slash
-  await write('_redirects', `/plugins/ /plugins 301\n/ideas/ /ideas 301\n/plugins/:author/:id/ /plugins/:author/:id 301\n`);
+  await write('_redirects', `/plugins/ /plugins 301\n/ideas/ /ideas 301\n/contact/ /contact 301\n/plugins/:author/:id/ /plugins/:author/:id 301\n`);
   await write('_headers', `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
