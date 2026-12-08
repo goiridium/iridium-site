@@ -195,8 +195,18 @@
       return { id, instant, wait };
     }
     const route = r => { $('#route').textContent = r; };
-    const term = $('#edTerm');
-    function termShow(lines) { term.innerHTML = lines; term.hidden = !lines; }
+    const term = $('#edTerm'), editor = code.parentElement;
+    // the terminal sits over the bottom of the editor, so the code gets that much room to scroll past it
+    function termShow(lines) {
+      term.innerHTML = lines; term.hidden = !lines;
+      editor.style.paddingBottom = lines ? term.offsetHeight + 16 + 'px' : '';
+    }
+    // keep the line being typed in view, scrolling the editor only, never the page
+    function follow(ln) {
+      const pad = parseFloat(getComputedStyle(editor).paddingBottom) || 0;
+      const over = ln.getBoundingClientRect().bottom - (editor.getBoundingClientRect().bottom - pad);
+      if (over > 0) editor.scrollTop += over;
+    }
     async function runGen(type, c) {
       // shown at once and left on screen while the demo carries on, so it doesn't read as lag
       termShow(`<div><span class="p">$</span> go generate ./...</div><div class="o">Generated resource aliases for ${type} in ${GEN_OUT[type]}</div>`);
@@ -213,7 +223,7 @@
     }
 
     async function typeAll(lines, actions, c) {
-      code.innerHTML = ''; gutter.innerHTML = '';
+      code.innerHTML = ''; gutter.innerHTML = ''; editor.scrollTop = 0;
       for (let i = 0; i < lines.length; i++) {
         const [raw, act] = lines[i];
         const src = narrowCode() ? raw.replace(/^ +/, m => ' '.repeat(m.length / 2)) : raw;
@@ -229,6 +239,7 @@
         ln.innerHTML = h;
         if (raw.startsWith('//go:generate')) ln.classList.add('wrap');
         gutter.lastElementChild.style.height = ln.offsetHeight + 'px';
+        follow(ln);
         progress((i + 1) / lines.length);
         if (act && actions[act]) await actions[act](c);
         await c.wait(110);
