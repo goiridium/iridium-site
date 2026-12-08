@@ -153,10 +153,11 @@ nav.site { height: 64px; display: flex; align-items: center; justify-content: sp
 .code { position: relative; display: flex; flex-direction: column; background: var(--ed-bg); border-right: 1px solid var(--line); min-width: 0; }
 .code .pane-h { border-bottom-color: var(--ed-line); color: var(--ed-mute); }
 .code .pane-h .fname { color: var(--ed-ink); }
-.editor { flex: 1 1 0; min-height: 400px; display: flex; overflow: hidden; padding: 16px 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.8; color: var(--ed-ink); }
+.editor { flex: 1 1 0; min-height: 400px; display: flex; align-items: flex-start; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; padding: 16px 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.8; color: var(--ed-ink); }
 .gutter { width: 42px; flex-shrink: 0; text-align: right; padding-right: 12px; color: var(--ed-gutter); user-select: none; }
 .gutter span, .src .ln { display: block; }
-.src { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.src { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.editor::-webkit-scrollbar, .src::-webkit-scrollbar { display: none; }
 .src > .ln:not(.wrap) { min-width: max-content; }
 .src .ln { white-space: pre; padding: 0 14px 0 10px; transition: background .4s; min-height: 1.8em; }
 .src .ln.wrap { white-space: pre-wrap; word-break: break-all; }
