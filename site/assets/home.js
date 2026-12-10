@@ -602,38 +602,7 @@
     });
   })();
 
-  // Ir-03: same table, any driver
-  (() => {
-    const root = $('#spData .sd'); if (!root) return;
-    const svg = $('#sdLines'), pulse = $('#sdPulse'), lab = $('#sdSrc');
-    const srcs = $$('.dsrc', root), rows = $$('.sd-r', root);
-    let geo = [], cur = 0;
-    function layout() {
-      const R = root.getBoundingClientRect(), T = $('#sdTbl').getBoundingClientRect();
-      const tx = T.left - R.left + T.width / 2, ty = T.top - R.top;
-      geo = srcs.map(s => { const S = s.getBoundingClientRect(); const x = S.left - R.left + S.width / 2, y = S.bottom - R.top; return { x, y, tx, ty, my: (y + ty) / 2 }; });
-      svg.innerHTML = geo.map((p, i) => `<path class="${i === cur ? 'on' : ''}" d="M${p.x},${p.y} C${p.x},${p.my} ${p.tx},${p.my} ${p.tx},${p.ty}"/>`).join('');
-    }
-    const bez = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
-    function set(i) { cur = i; srcs.forEach((s, j) => s.classList.toggle('on', j === i)); $$('path', svg).forEach((p, j) => p.classList.toggle('on', j === i)); }
-    layout(); set(0);
-    addEventListener('resize', layout);
-    onVisible($('#spData'), async still => {
-      layout(); if (still) return;
-      for (;;) {
-        await sleep(1500);
-        set((cur + 1) % srcs.length);
-        const p = geo[cur], kf = [];
-        for (let k = 0; k <= 16; k++) { const t = k / 16; kf.push({ transform: `translate(${bez(p.x, p.x, p.tx, p.tx, t)}px, ${bez(p.y, p.my, p.my, p.ty, t)}px)`, opacity: k === 0 ? 0 : 1 }); }
-        await pulse.animate(kf, { duration: 650, easing: 'ease-in-out' }).finished.catch(() => {});
-        lab.textContent = srcs[cur].textContent;
-        for (const r of rows) { r.classList.add('flash'); await sleep(80); }
-        await sleep(260); rows.forEach(r => r.classList.remove('flash'));
-      }
-    });
-  })();
-
-  // Ir-04: themes + plugins (sunset is Iridium's out-of-the-box theme)
+  // Ir-03: themes + plugins (sunset is Iridium's out-of-the-box theme)
   (() => {
     const ui = $('#soUi'); if (!ui) return;
     const name = $('#soTheme');
@@ -655,7 +624,7 @@
     });
   })();
 
-  // Ir-05: user attributes are copied over Iridium's live defaults (core/field/attributes/live.go)
+  // Ir-04: user attributes are copied over Iridium's live defaults (core/field/attributes/live.go)
   (() => {
     const src = $('#atSrc'), out = $('#atOut'); if (!src) return;
     const BASE = ['FormInput("SKU").', '    Live(),'];

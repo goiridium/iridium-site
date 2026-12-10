@@ -90,26 +90,7 @@
       </article>
 
       <article class="spec reveal">
-        <div class="id">Ir-03 · agnostic</div>
-        <div><h3>Any data source</h3><p>A table or form reads and writes its records through a driver: GORM for a database, plain Go slices for data in memory or in files, or your own for anything else, such as a REST API. A form can also edit a single struct with no driver at all, which makes a settings page a few lines of code.</p></div>
-        <div class="sp" id="spData" aria-hidden="true">
-          <div class="sp-bar"><span>one table, any data source</span><span class="sp-live">live</span></div>
-          <div class="sd">
-            <div class="sd-srcs"><span class="dsrc">gormdriver</span><span class="dsrc">slicedriver</span><span class="dsrc">REST · custom</span><span class="dsrc">sqlc · custom</span></div>
-            <svg class="sd-lines" id="sdLines"></svg>
-            <i class="sd-pulse" id="sdPulse"></i>
-            <div class="sd-tbl" id="sdTbl">
-              <div class="sd-h"><span>Users</span><span id="sdSrc">gormdriver</span></div>
-              <div class="sd-r"><i style="width:30%"></i><i style="width:44%"></i></div>
-              <div class="sd-r"><i style="width:36%"></i><i style="width:38%"></i></div>
-              <div class="sd-r"><i style="width:26%"></i><i style="width:46%"></i></div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="spec reveal">
-        <div class="id">Ir-04 · themeable</div>
+        <div class="id">Ir-03 · themeable</div>
         <div><h3>Any shadcn theme, plus plugins</h3><p>Iridium's look is shadcn tokens: drop in a theme, or register several and let users switch at runtime. Plugins are plain Go modules — fields, pages, widgets or drivers you <code>go get</code>. <a href="/plugins" style="color:var(--acc-text)">Browse plugins →</a></p></div>
         <div class="sp" id="spOpen" aria-hidden="true">
           <div class="sp-bar"><span>themes + plugins</span><span class="sp-live">live</span></div>
@@ -127,7 +108,7 @@
       </article>
 
       <article class="spec reveal">
-        <div class="id">Ir-05 · overridable</div>
+        <div class="id">Ir-04 · overridable</div>
         <div><h3>Extend any component in place</h3><p>When you need behaviour Iridium doesn't ship, add it in place: your own classes, styles, Alpine.js and <code>hx-*</code> attributes go straight onto any field, column, row, action or page. Where yours and Iridium's clash, yours wins. <a href="#swap" style="color:var(--acc-text)">Replace whole components →</a></p></div>
         <div class="sp sp-typed sp-attr" id="spAttr" aria-hidden="true">
           <div class="sp-bar"><span>product_form.go</span><span class="sp-live">live</span></div>
@@ -175,58 +156,17 @@
   </div>
 </section>
 
-<!-- ============ 03 SHIP ============ -->
-<section class="section" id="ship" aria-labelledby="ship-h">
+<!-- ============ 03 DATA ============ -->
+<section class="section" id="data" aria-labelledby="data-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Give customers a binary <span class="mute">not your source code.</span></h2><p class="sec-lede">An admin panel in PHP, Python or Node runs from its source, so installing it at a customer's site hands them your code. Iridium compiles to one file with its templates, CSS and JS inside. Copy it to their box and run it, behind a firewall or fully air-gapped.</p></div></div>
-    <div class="ship reveal" id="shipDemo">
-      <div class="term" id="term">
-        <div><span class="p">$</span> GOOS=linux GOARCH=arm64 go build -o admin ./cmd/admin</div>
-        <div class="o">  # templates, CSS and JS are embedded in the binary</div>
-        <div class="g">  ✓ built ./admin</div>
-        <div><span class="p">$</span> scp admin plant-07:/opt/</div>
-        <div class="o">  admin                       100%</div>
-        <div><span class="p">$</span> ssh plant-07 /opt/admin</div>
-        <div class="g">  ✓ listening on :3333</div>
-      </div>
-      <div class="stage" id="stage" aria-hidden="true">
-        <div class="bin" id="bin"><div><b>admin</b>1 file · linux/arm64</div></div>
-        <div class="server"><div class="srv-h"><span>plant-07</span><i class="led" id="led"></i></div><div class="srv-slot"></div><div class="srv-slot"></div><div class="srv-port" id="port">:3333 —</div></div>
-      </div>
+    <div class="sec-h reveal"><div class="sec-n">03 / Your data</div><div><h2 class="h2" id="data-h">Any data source. <span class="mute">No database required.</span></h2><p class="sec-lede">Tables and forms read and write through a driver. Iridium ships drivers for Go slices and GORM.</p></div></div>
+    <div class="box reveal">
+      <div><h3>Swap drivers per request</h3><p><code>DriverFn</code> picks the driver from each request, so every tenant or user can get their own data source.</p></div>
+      <div><h3>Or no driver at all</h3><p>A form can read and write a Go struct in memory directly, such as your app's settings.</p></div>
+      <div><h3>Write your own driver</h3><p>Implement six methods to serve records from an API, files or a serial port.</p></div>
+      <div><h3>Go slices</h3><p>Keep records in memory, with nothing to set up or migrate.</p></div>
     </div>
-    <div class="targets reveal">
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">on-prem</span><span class="tg-st ok">Ready</span></div>
-        <h3>Customer sites</h3>
-        <p>Cross-compiled for whatever they run: a Windows PC, a Linux rack server or an ARM box.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">hosted</span><span class="tg-st ok">Ready</span></div>
-        <h3>SaaS and internal tools</h3>
-        <p>Mount the panel in a Go service you already run, behind your own auth and middleware.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">browser</span><span class="tg-st ok">Live on this page</span></div>
-        <h3>The browser</h3>
-        <p>No server at all. The <a href="#try">table above</a> is this build.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">desktop</span><span class="tg-st">In progress</span></div>
-        <h3>Desktop apps</h3>
-        <p>The panel in a native window through Wails.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">mobile</span><span class="tg-st">Experimental</span></div>
-        <h3>iOS and Android</h3>
-        <p>Go compiled with gomobile, shown in a native web view. Works offline.</p>
-      </div>
-      <div class="tg">
-        <div class="tg-h"><span class="tg-k">edge</span><span class="tg-st">Experimental</span></div>
-        <h3>Edge runtimes</h3>
-        <p>The same WebAssembly build on edge platforms that run Wasm.</p>
-      </div>
-    </div>
-    <p class="ideas-foot reveal"><a href="/ideas">Other things you can build with Iridium →</a></p>
+    <p class="ideas-foot reveal" style="max-width:640px"><a href="https://docs.goiridium.dev/v1/docs/drivers/data/">How drivers work →</a></p>
   </div>
 </section>
 
@@ -338,10 +278,65 @@
   </div>
 </section>
 
-<!-- ============ 07 BOX ============ -->
+<!-- ============ 07 SHIP ============ -->
+<section class="section" id="ship" aria-labelledby="ship-h">
+  <div class="wrap">
+    <div class="sec-h reveal"><div class="sec-n">07 / On site</div><div><h2 class="h2" id="ship-h">Give customers a binary <span class="mute">not your source code.</span></h2><p class="sec-lede">An admin panel in PHP, Python or Node runs from its source, so installing it at a customer's site hands them your code. Iridium compiles to one file with its templates, CSS and JS inside. Copy it to their box and run it, behind a firewall or fully air-gapped.</p></div></div>
+    <div class="ship reveal" id="shipDemo">
+      <div class="term" id="term">
+        <div><span class="p">$</span> GOOS=linux GOARCH=arm64 go build -o admin ./cmd/admin</div>
+        <div class="o">  # templates, CSS and JS are embedded in the binary</div>
+        <div class="g">  ✓ built ./admin</div>
+        <div><span class="p">$</span> scp admin plant-07:/opt/</div>
+        <div class="o">  admin                       100%</div>
+        <div><span class="p">$</span> ssh plant-07 /opt/admin</div>
+        <div class="g">  ✓ listening on :3333</div>
+      </div>
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="bin" id="bin"><div><b>admin</b>1 file · linux/arm64</div></div>
+        <div class="server"><div class="srv-h"><span>plant-07</span><i class="led" id="led"></i></div><div class="srv-slot"></div><div class="srv-slot"></div><div class="srv-port" id="port">:3333 —</div></div>
+      </div>
+    </div>
+    <div class="targets reveal">
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">on-prem</span><span class="tg-st ok">Ready</span></div>
+        <h3>Customer sites</h3>
+        <p>Cross-compiled for whatever they run: a Windows PC, a Linux rack server or an ARM box.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">hosted</span><span class="tg-st ok">Ready</span></div>
+        <h3>SaaS and internal tools</h3>
+        <p>Mount the panel in a Go service you already run, behind your own auth and middleware.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">browser</span><span class="tg-st ok">Live on this page</span></div>
+        <h3>The browser</h3>
+        <p>No server at all. The <a href="#try">table above</a> is this build.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">desktop</span><span class="tg-st">In progress</span></div>
+        <h3>Desktop apps</h3>
+        <p>The panel in a native window through Wails.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">mobile</span><span class="tg-st">Experimental</span></div>
+        <h3>iOS and Android</h3>
+        <p>Go compiled with gomobile, shown in a native web view. Works offline.</p>
+      </div>
+      <div class="tg">
+        <div class="tg-h"><span class="tg-k">edge</span><span class="tg-st">Experimental</span></div>
+        <h3>Edge runtimes</h3>
+        <p>The same WebAssembly build on edge platforms that run Wasm.</p>
+      </div>
+    </div>
+    <p class="ideas-foot reveal"><a href="/ideas">Other things you can build with Iridium →</a></p>
+  </div>
+</section>
+
+<!-- ============ 08 BOX ============ -->
 <section class="section" id="box" aria-labelledby="box-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">07 / In the box</div><h2 class="h2" id="box-h">Already included. <span class="mute">No extra packages.</span></h2></div>
+    <div class="sec-h reveal"><div class="sec-n">08 / In the box</div><h2 class="h2" id="box-h">Already included. <span class="mute">No extra packages.</span></h2></div>
     <div class="box reveal">
       <div><div class="bi">validation</div><h3>~40 server-side rules</h3><p>Validated once in Go; errors come back as a 422 and morph into the form.</p></div>
       <div><div class="bi">actions</div><h3>Header, row and bulk actions</h3><p>With confirmations, modal forms and keyboard shortcuts.</p></div>
@@ -355,10 +350,10 @@
   </div>
 </section>
 
-<!-- ============ 08 SPONSORS ============ -->
+<!-- ============ 09 SPONSORS ============ -->
 <section class="section" id="sponsors" aria-labelledby="sponsors-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">08 / Sponsors</div><div><h2 class="h2" id="sponsors-h">MIT licensed.</h2><p class="sec-lede">Sponsorships fund Iridium's development. Sponsors are listed here.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">09 / Sponsors</div><div><h2 class="h2" id="sponsors-h">MIT licensed.</h2><p class="sec-lede">Sponsorships fund Iridium's development. Sponsors are listed here.</p></div></div>
     <div class="reveal">
       <div class="tier">
         <div class="tier-h"><span>Company sponsors</span><a href="https://github.com/sponsors/asosick">Become a sponsor →</a></div>
@@ -381,10 +376,10 @@
   </div>
 </section>
 
-<!-- ============ 09 FAQ ============ -->
+<!-- ============ 10 FAQ ============ -->
 <section class="section" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">09 / FAQ</div><h2 class="h2" id="faq-h">FAQ</h2></div>
+    <div class="sec-h reveal"><div class="sec-n">10 / FAQ</div><h2 class="h2" id="faq-h">FAQ</h2></div>
     <div class="faq reveal">
       <details>
         <summary>How is it different from other admin panel builders?</summary>
