@@ -90,7 +90,7 @@ const ICON = {
 
 /* ---------------- layout ---------------- */
 
-const THEME_INIT = "(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('ir-theme')}catch(e){}d.setAttribute('data-theme',t==='light'?'light':'dark');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('js')})();";
+const THEME_INIT = "(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('ir-theme')}catch(e){}d.setAttribute('data-theme',t==='dark'?'dark':'light');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('js')})();";
 
 function head({ title, description, urlPath, type = 'website', noindex = false }, assets) {
   const url = SITE.url + (urlPath === '/' ? '/' : urlPath);
@@ -102,7 +102,7 @@ function head({ title, description, urlPath, type = 'website', noindex = false }
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
-<meta name="theme-color" content="#07080a">
+<meta name="theme-color" content="#eceef1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
