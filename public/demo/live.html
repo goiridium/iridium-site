@@ -22,7 +22,7 @@
   html, body { background: var(--background); }
   .mock-page { padding: 12px; }
   .ir-table-live-update-tooltip { position: relative; }
-  .mock-tip { position: absolute; left: -4px; bottom: calc(100% + 8px); }
+  .mock-tip { position: absolute; top: auto; left: -4px; bottom: calc(100% + 8px); } /* Iridium's .ir-tooltip sets top: 0 */
   .mock-tip[hidden] { display: none; }
   .mock-in { animation: mock-in .42s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes mock-in { from { opacity: 0; transform: translateY(-4px); } }
