@@ -1,4 +1,4 @@
-/* Iridium site styles. Dark ("Obsidian") is the default; <html data-theme="light"> switches to Platinum. */
+/* Iridium site styles. Light ("Platinum") is the default; <html data-theme="dark"> switches to Obsidian. */
 :root {
   --bg: #eceef1; --bg-2: #f9fafb; --bg-3: #e0e3e8;
   --line: #d9dde3; --line-2: #c2c8d1;
