@@ -252,21 +252,6 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
 .sr-k { font-size: 10px; color: var(--ed-mute); }
 .r-val { color: var(--kw); font-weight: 500; transition: background .3s; }
 .r-val.flash { background: color-mix(in srgb, var(--ed-acc) 35%, transparent); }
-.sd { position: relative; flex: 1; display: flex; flex-direction: column; padding: 14px; }
-.sd-srcs { position: relative; z-index: 1; display: flex; gap: 6px; }
-.dsrc { flex: 1; min-width: 0; text-align: center; padding: 6px 4px; border: 1px solid var(--line-2); background: var(--bg); font-family: var(--mono); font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .3s, border-color .3s, background .3s; }
-.dsrc.on { color: var(--acc-text); border-color: var(--acc); background: var(--glow); }
-.sd-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.sd-lines path { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 4; transition: stroke .3s; }
-.sd-lines path.on { stroke: var(--acc); stroke-dasharray: none; }
-.sd-pulse { position: absolute; left: 0; top: 0; z-index: 2; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 10px var(--acc); opacity: 0; }
-.sd-tbl { position: relative; z-index: 1; margin-top: 40px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg); overflow: hidden; font-family: var(--sys); }
-.sd-h { display: flex; justify-content: space-between; padding: 7px 10px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
-.sd-h span:last-child { font-family: var(--mono); font-weight: 400; font-size: 11px; color: var(--acc-text); }
-.sd-r { display: flex; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); transition: background .3s; }
-.sd-r:last-child { border-bottom: 0; }
-.sd-r i { display: block; height: 6px; border-radius: 3px; background: var(--line-2); }
-.sd-r.flash { background: var(--glow); }
 .so { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px 14px; }
 .so-ui { --acc-t: #c94a1c; --acc-t-ink: #fff; --r: 10px; border: 1px solid var(--line-2); background: var(--bg); border-radius: var(--r); overflow: hidden; transition: border-radius .5s; font-family: var(--sys); }
 .so-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
@@ -740,7 +725,7 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
 .ship { border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: none; }
 .ship-stats { border-radius: 0 0 var(--r-lg) var(--r-lg); }
 .tier + .tier { margin-top: 16px; border-top: 1px solid var(--line-2); }
-.icon-btn, .nav-cta, .dsrc, .sr-go, .server, .slot, .p-search, .p-select, .markdown-body pre { border-radius: var(--r-sm); }
+.icon-btn, .nav-cta, .sr-go, .server, .slot, .p-search, .p-select, .markdown-body pre { border-radius: var(--r-sm); }
 .plug, .attr-list span, .chip-s, .chip-sm, .tag-btn, .pcard .feat { border-radius: 999px; }
 .pkt, .track .req, .file, .srv-slot, .markdown-body code, .markdown-body kbd { border-radius: 5px; }
 .bin { border-radius: 20px; }
