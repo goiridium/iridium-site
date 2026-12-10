@@ -4,7 +4,7 @@
     <div class="hero-grid">
       <div>
         <div class="eyebrow rise" style="--d:0ms"><span class="dot"></span>Admin UI framework for Go <span class="sep">/</span> SaaS or on-prem <span class="sep">/</span> MIT <span class="tag">alpha</span></div>
-        <h1><span class="line rise" style="--d:60ms">Admin panels,</span><span class="line hot rise" style="--d:140ms">in plain Go.</span></h1>
+        <h1><span class="line rise" style="--d:60ms">Admin panels</span><span class="line hot rise" style="--d:140ms">in plain Go.</span></h1>
         <p class="lede rise" style="--d:220ms">Write a reactive front-end directly in Go, built on htmx and Alpine.js: forms, tables and pages, compiled with the rest of your app into a single binary. <b>No JavaScript to write, no SPA, no node_modules, nothing fetched from the internet.</b> Ship it as a hosted SaaS or install it on a customer's own machine.</p>
         <div class="ctas rise" style="--d:300ms">
           <a class="btn primary" href="https://docs.goiridium.dev">Get started →</a>
@@ -57,7 +57,7 @@
 <!-- ============ 01 WHY ============ -->
 <section class="section" id="why" aria-labelledby="why-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">01 / Why Iridium</div><div><h2 class="h2" id="why-h">Admin UI as Go code, <span class="mute">rendered on the server.</span></h2><p class="sec-lede">Your admin UI lives in the same Go code as the rest of your app, so there's no API between them to design, version and keep in sync.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">01 / Why Iridium</div><div><h2 class="h2" id="why-h">Admin UI as Go code <span class="mute">rendered on the server.</span></h2><p class="sec-lede">Your admin UI lives in the same Go code as the rest of your app, so there's no API between them to design, version and keep in sync.</p></div></div>
     <div class="specs">
 
       <article class="spec reveal">
@@ -178,7 +178,7 @@
 <!-- ============ 03 SHIP ============ -->
 <section class="section" id="ship" aria-labelledby="ship-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Give customers a binary, <span class="mute">not your source code.</span></h2><p class="sec-lede">An admin panel in PHP, Python or Node runs from its source, so installing it at a customer's site hands them your code. Iridium compiles to one file with its templates, CSS and JS inside. Copy it to their box and run it, behind a firewall or fully air-gapped.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">03 / On site</div><div><h2 class="h2" id="ship-h">Give customers a binary <span class="mute">not your source code.</span></h2><p class="sec-lede">An admin panel in PHP, Python or Node runs from its source, so installing it at a customer's site hands them your code. Iridium compiles to one file with its templates, CSS and JS inside. Copy it to their box and run it, behind a firewall or fully air-gapped.</p></div></div>
     <div class="ship reveal" id="shipDemo">
       <div class="term" id="term">
         <div><span class="p">$</span> GOOS=linux GOARCH=arm64 go build -o admin ./cmd/admin</div>
@@ -233,7 +233,7 @@
 <!-- ============ 04 AGENTS ============ -->
 <section class="section" id="agents" aria-labelledby="agents-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">04 / Reviewable</div><div><h2 class="h2" id="agents-h">Small diffs, <span class="mute">easy to review.</span></h2><p class="sec-lede">A screen is a few lines of typed Go that say what's on the page; the framework renders it the same way every time. Whether a teammate or a coding agent wrote the change, there's no component, state or styling code to review, so review time goes to data, integrations and business rules.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">04 / Reviewable</div><div><h2 class="h2" id="agents-h">Small diffs <span class="mute">easy to review.</span></h2><p class="sec-lede">A screen is a few lines of typed Go that say what's on the page; the framework renders it the same way every time. Whether a teammate or a coding agent wrote the change, there's no component, state or styling code to review, so review time goes to data, integrations and business rules.</p></div></div>
     <div class="ag reveal">
       <div class="ag-pr">
         <div class="ag-pr-h"><span class="ag-title">Add plan column and filter to users</span><span class="ag-meta"><span class="ag-file">users_table.go</span><span class="ag-add">+4</span><span class="ag-del">−0</span></span></div>
@@ -270,7 +270,7 @@
 <!-- ============ 05 LIVE ============ -->
 <section class="section" id="live" aria-labelledby="live-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">05 / Live</div><div><h2 class="h2" id="live-h">Live tables, <span class="mute">updated from Go.</span></h2><p class="sec-lede">Update your tables over server-sent events from anywhere in your Go code: a webhook, a background job or another user's save. Every open copy of a <code>Live()</code> table refreshes in place, and each viewer keeps their own search, filters and scroll position.</p></div></div>
+    <div class="sec-h reveal"><div class="sec-n">05 / Live</div><div><h2 class="h2" id="live-h">Live tables <span class="mute">updated from Go.</span></h2><p class="sec-lede">Update your tables over server-sent events from anywhere in your Go code: a webhook, a background job or another user's save. Every open copy of a <code>Live()</code> table refreshes in place, and each viewer keeps their own search, filters and scroll position.</p></div></div>
     <div class="live reveal">
       <div class="live-side">
         <div class="code-card"><div class="cc-h"><span>orders.go</span><span>go</span></div><div class="cc-src live-code" id="liveCode"></div></div>
