@@ -12,7 +12,7 @@
 
   /* ---------------- tiny Go highlighter ---------------- */
   const KW = new Set(['func', 'return', 'if', 'else', 'bool', 'string', 'error', 'map', 'var', 'nil', 'true', 'false', 'range', 'for', 'type']);
-  const TY = new Set(['ServeMux', 'Panel', 'Field', 'TableCell', 'Appointment', 'TableCellContext', 'FieldContext', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order', 'ShipmentTable', 'Shipment', 'TableBulkAction', 'TableRowAction', 'Invoice']);
+  const TY = new Set(['ServeMux', 'Panel', 'Field', 'TableCell', 'Appointment', 'Icon', 'UserTable', 'AppointmentForm', 'User', 'SwitchConcrete', 'Component', 'Attributes', 'OrderTable', 'Order', 'ShipmentTable', 'Shipment', 'TableBulkAction', 'TableRowAction', 'Invoice']);
   function hl(src) {
     const re = /("[^"]*")|(\/\/.*$)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_"]+)/g;
     let out = '', m;
@@ -112,7 +112,7 @@
       ['            TextColumn("Name").Searchable(),', 'c1'],
       ['            TextColumn("Email").Searchable(),', 'c2'],
       ['            IconColumn("Role").'],
-      ['                IconFn(func(ctx TableCellContext) *icon.Icon {'],
+      ['                IconFn(func(ctx *ctxdriver.TableCell[User]) *icon.Icon {'],
       ['                    if ctx.Model.Role == "admin" {'],
       ['                        return icons.UserLock'],
       ['                    }'],
@@ -131,7 +131,7 @@
       ['        FormInput("Title").Required(),', 'title'],
       ['        FormSwitch("HasTime").Label("Has time").Live(),', 'switch'],
       ['        FormTime("StartsAt").Label("Starts at").'],
-      ['            VisibleFn(func(ctx FieldContext) bool {'],
+      ['            VisibleFn(func(ctx *ctxform.Field[Appointment]) bool {'],
       ['                v, _ := ctx.GetAs[bool]("HasTime")'],
       ['                return v'],
       ['            }),'],
