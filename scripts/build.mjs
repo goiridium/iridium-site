@@ -131,7 +131,6 @@ function nav(active) {
     { label: 'Docs', href: SITE.docs },
     { label: 'Demo', href: SITE.demo },
     { label: 'Plugins', href: '/plugins', key: 'plugins' },
-    { label: 'Ideas', href: '/ideas', key: 'ideas' },
     { label: 'Sponsors', href: '/#sponsors' },
     { label: 'GitHub', href: SITE.github },
     { label: 'Contact', href: '/contact', key: 'contact' },
@@ -162,7 +161,7 @@ function footer() {
       <p>Admin panels in plain Go.<br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
     </div>
     <div class="foot-cols">
-      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a><a href="/ideas">Ideas</a></div>
+      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a></div>
       <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discussions}">Discussions</a><a href="${SITE.sponsor}">Sponsor</a><a href="/contact">Contact</a></div>
     </div>
   </div>
@@ -361,7 +360,7 @@ export async function build({ quiet = false } = {}) {
   await write('ideas.html', layout({
     title: 'Ideas — Iridium',
     description: 'Things you could build with Iridium beyond admin panels: CLI GUIs, offline apps, machine control screens, agent approval queues and more, all in Go.',
-    urlPath: '/ideas', active: 'ideas',
+    urlPath: '/ideas', active: 'ideas', noindex: true, // unlisted: no links, not in sitemap
   }, ideasBody, assets));
 
   const contactBody = (await fs.readFile(path.join(ROOT, 'site/pages/contact.html'), 'utf8'))
@@ -382,7 +381,7 @@ export async function build({ quiet = false } = {}) {
 
   await write('404.html', layout({ title: 'Page not found — Iridium', description: SITE.description, urlPath: '/404', noindex: true }, notFound(), assets));
 
-  const urls = ['/', '/plugins', '/ideas', '/contact', ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
+  const urls = ['/', '/plugins', '/contact', ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
   await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
