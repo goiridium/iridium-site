@@ -168,3 +168,5 @@ We also haven't yet provided as many hooks and integrations for users as we coul
 **JS SPAs are cleaner to build with, but what are library designers optimizing for? Their own library being easy to develop, or their users' apps being easy to build and break out of when we get things wrong or leave out special cases?**
 
 [Try the Import hosts page in the demo](https://demo.goiridium.dev/ops/import)
+
+[Discuss this post on GitHub](https://github.com/goiridium/iridium/discussions/88)
