@@ -110,6 +110,9 @@ func GetShipmentsTable() *ShipmentTable {
 				Options(carrierOptions()).
 				Sortable().
 				Toggleable().
+				// The sandbox has no users or policies, and Iridium's default asks
+				// the model's "update" policy, so allow the edit here.
+				AuthorizeUsing(func(*ctxtable.InlineEdit[Shipment]) bool { return true }).
 				UpdateUsing(func(state string, ctx *ctxtable.InlineEdit[Shipment]) error {
 					if err := updateByID(ctx.Model.ID, func(s *Shipment) { s.Carrier = state }); err != nil {
 						return err

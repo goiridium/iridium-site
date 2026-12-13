@@ -3,6 +3,7 @@
 //   site/pages/home.html      home page body
 //   site/pages/ideas.html     /ideas body
 //   site/pages/contact.html   /contact body
+//   site/blog/<slug>.md       /blog/<slug> posts (front matter + Markdown), listed at /blog with an RSS feed
 //   site/assets/*             css/js, fingerprinted into dist/assets/
 //   public/*                  copied as-is (sponsor logos, demo panel, scraped plugin images)
 //   data/generated/*.json     plugin + author data written by `npm run fetch`
@@ -92,7 +93,7 @@ const ICON = {
 
 const THEME_INIT = "(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('ir-theme')}catch(e){}d.setAttribute('data-theme',t==='dark'?'dark':'light');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('js')})();";
 
-function head({ title, description, urlPath, type = 'website', noindex = false }, assets) {
+function head({ title, description, urlPath, type = 'website', noindex = false, feed = false }, assets) {
   const url = SITE.url + (urlPath === '/' ? '/' : urlPath);
   return `<!doctype html>
 <html lang="en">
@@ -102,7 +103,7 @@ function head({ title, description, urlPath, type = 'website', noindex = false }
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
-<meta name="theme-color" content="#eceef1">
+${feed ? `<link rel="alternate" type="application/rss+xml" title="Iridium blog" href="${SITE.url}/blog/feed.xml">\n` : ''}<meta name="theme-color" content="#eceef1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -131,6 +132,7 @@ function nav(active) {
     { label: 'Docs', href: SITE.docs },
     { label: 'Demo', href: SITE.demo },
     { label: 'Plugins', href: '/plugins', key: 'plugins' },
+    { label: 'Blog', href: '/blog', key: 'blog' },
     { label: 'Sponsors', href: '/#sponsors' },
     { label: 'GitHub', href: SITE.github },
     { label: 'Contact', href: '/contact', key: 'contact' },
@@ -161,7 +163,7 @@ function footer() {
       <p>Admin panels in plain Go.<br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
     </div>
     <div class="foot-cols">
-      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a></div>
+      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a><a href="/blog">Blog</a></div>
       <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discussions}">Discussions</a><a href="${SITE.sponsor}">Sponsor</a><a href="/contact">Contact</a></div>
     </div>
   </div>
@@ -313,6 +315,106 @@ async function detail(p, index) {
 </div>`;
 }
 
+/* ---------------- blog ---------------- */
+
+// site/blog/<slug>.md: a front-matter block (title, date, description, author, draft), then Markdown.
+// Code blocks are highlighted here, at build time, so the browser doesn't need highlight.js.
+async function loadPosts() {
+  const dir = path.join(ROOT, 'site/blog');
+  let files = [];
+  try { files = (await fs.readdir(dir)).filter(f => f.endsWith('.md')); } catch { return []; }
+  if (!files.length) return [];
+  const { Marked } = await import('marked');
+  const { default: hljs } = await import('highlight.js');
+  const slugify = s => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const marked = new Marked({
+    renderer: {
+      code({ text, lang }) {
+        const language = (lang || '').split(/\s/)[0];
+        const known = language && hljs.getLanguage(language);
+        const html = known ? hljs.highlight(text, { language, ignoreIllegals: true }).value : esc(text);
+        return `<pre><code class="hljs${language ? ` language-${esc(language)}` : ''}">${html}</code></pre>\n`;
+      },
+      heading({ tokens, depth }) {
+        const inner = this.parser.parseInline(tokens);
+        return `<h${depth} id="${slugify(inner)}">${inner}</h${depth}>\n`;
+      },
+    },
+  });
+  const posts = [];
+  for (const file of files) {
+    const src = await fs.readFile(path.join(dir, file), 'utf8');
+    const m = src.match(/^---\n([\s\S]*?)\n---\n/);
+    const meta = {};
+    if (m) for (const line of m[1].split('\n')) {
+      const i = line.indexOf(':');
+      if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^"(.*)"$/, '$1');
+    }
+    if (!meta.title || !meta.date) throw new Error(`site/blog/${file}: front matter needs a title and a date`);
+    if (meta.draft === 'true') continue;
+    posts.push({ ...meta, slug: path.basename(file, '.md'), html: marked.parse(m ? src.slice(m[0].length) : src) });
+  }
+  return posts.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function blogIndex(posts) {
+  return `<header class="page-hero">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Blog <span class="sep">/</span> <a href="/blog/feed.xml">RSS</a></div>
+    <h1 class="page-title">Blog</h1>
+    <p class="lede">Announcements and write-ups about Iridium.</p>
+  </div>
+</header>
+<div class="wrap">
+  <ol class="post-list">
+${posts.map(p => `    <li><article>
+      <time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>
+      <h2><a href="/blog/${esc(p.slug)}">${esc(p.title)}</a></h2>
+      ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+    </article></li>`).join('\n')}
+  </ol>
+</div>`;
+}
+
+function blogPost(p) {
+  return `<header class="page-hero post-hero">
+  <div class="grid-bg"></div>
+  <div class="wrap post-wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.title)}</span></nav>
+    <h1 class="post-title">${esc(p.title)}</h1>
+    <div class="post-meta"><time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>${p.author ? `<span>${esc(p.author)}</span>` : ''}</div>
+  </div>
+</header>
+<div class="wrap post-wrap">
+  <article class="post markdown-body">
+${p.html}
+  </article>
+  <p class="post-back"><a href="/blog">← All posts</a></p>
+</div>`;
+}
+
+function rss(posts) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Iridium blog</title>
+  <link>${SITE.url}/blog</link>
+  <atom:link href="${SITE.url}/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Announcements and write-ups about Iridium.</description>
+  <language>en</language>
+${posts.map(p => `  <item>
+    <title>${esc(p.title)}</title>
+    <link>${SITE.url}/blog/${esc(p.slug)}</link>
+    <guid>${SITE.url}/blog/${esc(p.slug)}</guid>
+    <pubDate>${new Date(p.date + 'T12:00:00Z').toUTCString()}</pubDate>
+    ${p.description ? `<description>${esc(p.description)}</description>` : ''}
+  </item>`).join('\n')}
+</channel>
+</rss>
+`;
+}
+
 function notFound() {
   return `<div class="nf">
   <div class="grid-bg"></div>
@@ -379,9 +481,24 @@ export async function build({ quiet = false } = {}) {
     }, await detail(p, i), assets));
   }
 
+  const posts = await loadPosts();
+  await write('blog.html', layout({
+    title: 'Blog — Iridium',
+    description: 'Announcements and write-ups about Iridium, the Go admin panel framework.',
+    urlPath: '/blog', active: 'blog', feed: true,
+  }, blogIndex(posts), assets));
+  for (const p of posts) {
+    await write(`blog/${p.slug}.html`, layout({
+      title: `${p.title} — Iridium`,
+      description: p.description || SITE.description,
+      urlPath: `/blog/${p.slug}`, active: 'blog', type: 'article', feed: true,
+    }, blogPost(p), assets, p.html.includes('class="sb-embed"') ? ['sandbox-embed.js'] : []));
+  }
+  await write('blog/feed.xml', rss(posts));
+
   await write('404.html', layout({ title: 'Page not found — Iridium', description: SITE.description, urlPath: '/404', noindex: true }, notFound(), assets));
 
-  const urls = ['/', '/plugins', '/contact', ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
+  const urls = ['/', '/plugins', '/blog', '/contact', ...posts.map(p => `/blog/${p.slug}`), ...plugins.map(p => `/plugins/${p.authorId}/${p.id}`)];
   await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
@@ -389,7 +506,7 @@ ${urls.map(u => `  <url><loc>${SITE.url}${u}</loc></url>`).join('\n')}
 `);
   await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
   // canonical URLs have no trailing slash
-  await write('_redirects', `/plugins/ /plugins 301\n/ideas/ /ideas 301\n/contact/ /contact 301\n/plugins/:author/:id/ /plugins/:author/:id 301\n`);
+  await write('_redirects', `/plugins/ /plugins 301\n/ideas/ /ideas 301\n/contact/ /contact 301\n/blog/ /blog 301\n/blog/:slug/ /blog/:slug 301\n/plugins/:author/:id/ /plugins/:author/:id 301\n`);
   await write('_headers', `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

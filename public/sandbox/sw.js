@@ -81,12 +81,13 @@ async function handle(e) {
   const body = req.method === 'GET' || req.method === 'HEAD' ? null : new Uint8Array(await req.arrayBuffer());
   const r = await self.irHandle(req.method, req.url, [...req.headers], body);
   const sse = r.headers.some(([k, v]) => k.toLowerCase() === 'content-type' && v.includes('text/event-stream'));
-  e.waitUntil(report(req, r.status, performance.now() - t0, sse));
+  const trigger = r.headers.find(([k]) => k.toLowerCase() === 'hx-trigger')?.[1] ?? '';
+  e.waitUntil(report(req, r.status, performance.now() - t0, sse, trigger));
   return new Response([101, 204, 205, 304].includes(r.status) ? null : r.body, { status: r.status, headers: r.headers });
 }
 
 // tell the home page which requests the table made, for its request log
-async function report(req, status, ms, stream) {
+async function report(req, status, ms, stream, trigger) {
   const url = new URL(req.url);
   const msg = {
     type: 'iridium-request',
@@ -95,6 +96,7 @@ async function report(req, status, ms, stream) {
     status,
     ms: Math.max(1, Math.round(ms)),
     stream, // an event stream (SSE) stays open after its first bytes
+    trigger, // the response's HX-Trigger header: the events the server sent
   };
   for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage(msg);
 }
