@@ -15,6 +15,7 @@ import (
 	"github.com/goiridium/iridium/core/panel"
 	"github.com/goiridium/iridium/network/middleware"
 
+	"github.com/goiridium/iridium-site/sandbox/importpage"
 	"github.com/goiridium/iridium-site/sandbox/shipments"
 )
 
@@ -50,6 +51,8 @@ func newHandler() http.Handler {
 					Description("").
 					NoVerticalPadding().
 					ContentSize(enum.PageSize12Xl),
+				// The CSV import from the blog post on events and custom routes.
+				importpage.NewImportPage(),
 			).
 			HideTopBar().
 			PanelMiddleware(middleware.Spa)).

@@ -17,9 +17,16 @@
 
 /* Framing for the embed: the panel's page without its navigation. The table
    itself is untouched. */
-#sidebar, .ir-nav-header, .ir-panel-page-header { display: none !important; }
+#sidebar, .ir-nav-header, body:not(:has(#import-form)) .ir-panel-page-header { display: none !important; }
 /* the space the hidden sidebar would take on wide screens */
 [data-main] { margin-left: 0 !important; margin-inline-start: 0 !important; }
 #content { padding: 0 !important; }
 .ir-panel-page { max-width: none !important; margin: 0 !important; padding: 12px !important; }
 .ir-panel-page-widgets:not(:has(*)) { display: none !important; }
+
+/* The import page's status badges (sandbox/inventory/table.go). */
+.sb-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sb-badge { display: inline-flex; gap: 6px; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 12px;
+  border: 1px solid color-mix(in oklab, var(--c, var(--muted-foreground)) 35%, transparent);
+  background: color-mix(in oklab, var(--c, var(--muted-foreground)) 10%, transparent); color: var(--foreground); }
+.sb-badge b { font-weight: 600; color: var(--c, inherit); }
