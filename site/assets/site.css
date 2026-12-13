@@ -702,6 +702,40 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
 .hljs-addition { color: #aff5b4; background-color: #033a16; }
 .hljs-deletion { color: #ffdcd7; background-color: #67060c; }
 
+/* blog */
+.post-list { list-style: none; padding: 0; margin: 0 0 96px; max-width: 760px; }
+.post-list li { border-bottom: 1px solid var(--line); }
+.post-list article { padding: 32px 0; }
+.post-list time, .post-meta { font-family: var(--mono); font-size: 13px; color: var(--ink-3); }
+.post-list h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; font-weight: 700; margin: 8px 0 10px; }
+.post-list h2 a { transition: color .2s; }
+.post-list h2 a:hover { color: var(--acc-text); }
+.post-list p { color: var(--ink-2); font-size: 16px; line-height: 1.6; max-width: 640px; }
+.post-wrap { max-width: 800px; }
+.post-hero { padding-bottom: 40px; }
+.post-title { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.05; letter-spacing: -.03em; font-weight: 700; margin: 20px 0 16px; }
+.post-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.post { padding: 48px 0 24px; font-size: 17px; line-height: 1.7; }
+.post h2 { margin-top: 48px; }
+.post pre { border-radius: var(--r, 8px); }
+/* a live sandbox page in a post: wider than the text column */
+.post .sb-embed { position: relative; left: 50%; width: min(1120px, calc(100vw - 48px)); transform: translateX(-50%); margin: 28px 0 32px; display: grid; gap: 14px; font-size: 15px; line-height: 1.5; }
+.post .sb-embed .try-stage { min-height: 420px; }
+.post .sb-embed .try-stage iframe { height: 640px; }
+.post .sb-embed .live-log ol { height: 190px; }
+.post .sb-embed .live-log li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.post .sb-embed .sb-logs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.post .sb-embed .sb-events li { grid-template-columns: 40px minmax(0, 1fr) auto; white-space: normal; }
+.post .sb-embed .sb-events .v { white-space: normal; overflow-wrap: anywhere; }
+.post .sb-embed .sb-events .sb-ev { color: var(--acc-text); font-weight: 600; }
+.post .sb-embed .sb-events .sb-hidden .ms { color: var(--warn); }
+.post .sb-embed .sb-events .sb-hint { display: block; white-space: normal; }
+@media (max-width: 760px) { .post .sb-embed .sb-logs { grid-template-columns: minmax(0, 1fr); } }
+.post .sb-embed .ms { color: var(--ink-3); }
+.post .sb-embed .try-poster p { margin: 0; }
+.post-back { margin: 0 0 96px; font-size: 15px; }
+.post-back a { color: var(--acc-text); }
+
 /* 404 */
 .nf { position: relative; display: grid; place-items: center; min-height: calc(100vh - 64px - 180px); padding: 80px 0; overflow: hidden; }
 .nf .grid-bg { background: radial-gradient(ellipse 60% 60% at 50% 50%, var(--light), transparent 75%); }
