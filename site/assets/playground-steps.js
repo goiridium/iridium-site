@@ -23,9 +23,9 @@
   const invoice = [
     '\t\t\tFormSwitch("Invoiced").Label("Pay by invoice").Live(),',
     '\t\t\tFormInput("BillingEmail").Email().',
-    '\t\t\t\tVisibleFn(func(ctx *ctxform.Field[Customer]) bool {',
+    '\t\t\t\tVisibleFn(func(ctx *ctxform.Field[Customer]) (bool, error) {',
     '\t\t\t\t\tinvoiced, _ := ctx.Get("Invoiced")',
-    '\t\t\t\t\treturn invoiced == "true"',
+    '\t\t\t\t\treturn invoiced == "true", nil',
     '\t\t\t\t}),',
   ];
   // laid out: the name and the billing email take the full width, so the
@@ -61,8 +61,8 @@
   const cols2 = [
     '\t\t\tTextColumn("Name").Searchable().Sortable(),',
     '\t\t\tBadgeColumn("Plan").',
-    '\t\t\t\tCustomColorFn(func(ctx *ctxdriver.TableCell[Customer]) string {',
-    '\t\t\t\t\treturn PlanColor(ctx.Model.Plan)',
+    '\t\t\t\tCustomColorFn(func(ctx *ctxdriver.TableCell[Customer]) (string, error) {',
+    '\t\t\t\t\treturn PlanColor(ctx.Model.Plan), nil',
     '\t\t\t\t}),',
     '\t\t\tTextColumn("SignedUpAt").Label("Signed up").Date().Sortable(),',
     '\t\t\tTextColumn("Seats").Suffix(" seats").Sortable(),',
@@ -135,11 +135,11 @@
     { file: 'table', id: 'icon', label: 'Icon from each row', hint: 'a closure per cell',
       fn: L((ls, c) => has(c, 'IconColumn("Invoiced")') ? null : after(ls, /TextColumn\("Name"\)/, [
         '\t\t\tIconColumn("Invoiced").Label("Pays by").',
-        '\t\t\t\tIconFn(func(ctx *ctxdriver.TableCell[Customer]) *icon.Icon {',
+        '\t\t\t\tIconFn(func(ctx *ctxdriver.TableCell[Customer]) (*icon.Icon, error) {',
         '\t\t\t\t\tif ctx.Model.Invoiced {',
-        '\t\t\t\t\t\treturn icons.ReceiptText',
+        '\t\t\t\t\t\treturn icons.ReceiptText, nil',
         '\t\t\t\t\t}',
-        '\t\t\t\t\treturn icons.CreditCard',
+        '\t\t\t\t\treturn icons.CreditCard, nil',
         '\t\t\t\t}),',
       ])) },
     { file: 'table', id: 'hide', label: 'Hide Seats', hint: 'toggleable, off by default',

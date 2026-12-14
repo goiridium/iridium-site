@@ -112,11 +112,11 @@
       ['            TextColumn("Name").Searchable(),', 'c1'],
       ['            TextColumn("Email").Searchable(),', 'c2'],
       ['            IconColumn("Role").'],
-      ['                IconFn(func(ctx *ctxdriver.TableCell[User]) *icon.Icon {'],
+      ['                IconFn(func(ctx *ctxdriver.TableCell[User]) (*icon.Icon, error) {'],
       ['                    if ctx.Model.Role == "admin" {'],
-      ['                        return icons.UserLock'],
+      ['                        return icons.UserLock, nil'],
       ['                    }'],
-      ['                    return icons.User'],
+      ['                    return icons.User, nil'],
       ['                }),', 'c3'],
       ['        ).'],
       ['        Filters('],
@@ -131,9 +131,9 @@
       ['        FormInput("Title").Required(),', 'title'],
       ['        FormSwitch("HasTime").Label("Has time").Live(),', 'switch'],
       ['        FormTime("StartsAt").Label("Starts at").'],
-      ['            VisibleFn(func(ctx *ctxform.Field[Appointment]) bool {'],
+      ['            VisibleFn(func(ctx *ctxform.Field[Appointment]) (bool, error) {'],
       ['                v, _ := ctx.GetAs[bool]("HasTime")'],
-      ['                return v'],
+      ['                return v, nil'],
       ['            }),'],
       ['        FormSelect("Type").Searchable().', 'type'],
       ['            OptionsUnordered(appointmentTypes),'],
@@ -559,7 +559,7 @@
   // Ir-01: the compiler checks your admin
   (() => {
     const src = $('#tySrc'); if (!src) return;
-    const lines = ['IconFn(func(ctx *ctxdriver.TableCell[User]) *icon.Icon {', '    if ctx.Model.Role == "admin" {', '        return icons.UserLock', '    }', '    return icons.User', '})'];
+    const lines = ['IconFn(func(ctx *ctxdriver.TableCell[User]) (*icon.Icon, error) {', '    if ctx.Model.Role == "admin" {', '        return icons.UserLock, nil', '    }', '    return icons.User, nil', '})'];
     src.innerHTML = lines.map(l => `<span class="ln">${hl(l).replace('Model.Role', 'Model.<span class="fld" id="fld">Role</span>')}</span>`).join('');
     const fld = $('#fld'), out = $('#tyOut'), err = $('#tyErr');
     const ok = () => { out.innerHTML = '<span class="okc">✓ ok</span>'; err.classList.remove('show'); };

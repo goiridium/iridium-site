@@ -103,8 +103,8 @@ func GetShipmentsTable() *ShipmentTable {
 				Sortable().
 				Resizable().
 				Toggleable().
-				StateFn(func(_ string, ctx *ctxdriver.TableCell[Shipment]) string {
-					return ctx.Model.Origin + " → " + ctx.Model.Destination
+				StateFn(func(_ string, ctx *ctxdriver.TableCell[Shipment]) (string, error) {
+					return ctx.Model.Origin + " → " + ctx.Model.Destination, nil
 				}),
 			SelectColumn("Carrier").
 				Options(carrierOptions()).
@@ -123,21 +123,21 @@ func GetShipmentsTable() *ShipmentTable {
 			BadgeColumn("Status").
 				Sortable().
 				Toggleable().
-				CustomColorFn(func(ctx *ctxdriver.TableCell[Shipment]) string { return statusColors[ctx.Model.Status] }).
-				StateFn(func(v string, _ *ctxdriver.TableCell[Shipment]) string { return statusLabels[v] }),
+				CustomColorFn(func(ctx *ctxdriver.TableCell[Shipment]) (string, error) { return statusColors[ctx.Model.Status], nil }).
+				StateFn(func(v string, _ *ctxdriver.TableCell[Shipment]) (string, error) { return statusLabels[v], nil }),
 			IconColumn("Priority").
 				Sortable().
 				Toggleable().
-				IconFn(func(ctx *ctxdriver.TableCell[Shipment]) *icon.Icon {
+				IconFn(func(ctx *ctxdriver.TableCell[Shipment]) (*icon.Icon, error) {
 					switch ctx.Model.Priority {
 					case "high":
-						return icons.ChevronsUp
+						return icons.ChevronsUp, nil
 					case "low":
-						return icons.ChevronDown
+						return icons.ChevronDown, nil
 					}
-					return icons.Minus
+					return icons.Minus, nil
 				}).
-				CellTooltipFn(func(ctx *ctxdriver.TableCell[Shipment]) string { return ctx.Model.Priority + " priority" }),
+				CellTooltipFn(func(ctx *ctxdriver.TableCell[Shipment]) (string, error) { return ctx.Model.Priority + " priority", nil }),
 			TextColumn("Packages").
 				Label("Pkgs").
 				Sortable().
@@ -145,17 +145,17 @@ func GetShipmentsTable() *ShipmentTable {
 			TextColumn("Weight").
 				Sortable().
 				Toggleable().
-				StateFn(func(_ string, ctx *ctxdriver.TableCell[Shipment]) string {
-					return fmt.Sprintf("%.1f kg", ctx.Model.Weight)
+				StateFn(func(_ string, ctx *ctxdriver.TableCell[Shipment]) (string, error) {
+					return fmt.Sprintf("%.1f kg", ctx.Model.Weight), nil
 				}),
 			TextColumn("ETA").
 				Sortable().
 				Toggleable().
-				StateFn(func(_ string, ctx *ctxdriver.TableCell[Shipment]) string {
-					return ctx.Model.ETA.Format("Jan 2 · 15:04")
+				StateFn(func(_ string, ctx *ctxdriver.TableCell[Shipment]) (string, error) {
+					return ctx.Model.ETA.Format("Jan 2 · 15:04"), nil
 				}).
-				CellTooltipFn(func(ctx *ctxdriver.TableCell[Shipment]) string {
-					return ctx.Model.ETA.Format("Monday, January 2, 2006 at 15:04 MST")
+				CellTooltipFn(func(ctx *ctxdriver.TableCell[Shipment]) (string, error) {
+					return ctx.Model.ETA.Format("Monday, January 2, 2006 at 15:04 MST"), nil
 				}),
 		).
 		Filters(
@@ -192,8 +192,8 @@ func GetShipmentsTable() *ShipmentTable {
 					MenuAction("Hold").
 						GroupName("Shipment").
 						Icon(icons.Pause).
-						HiddenFn(func(ctx *ctxtable.TableRowAction[Shipment]) bool {
-							return ctx.Model.Status == OnHold || ctx.Model.Status == Delivered
+						HiddenFn(func(ctx *ctxtable.TableRowAction[Shipment]) (bool, error) {
+							return ctx.Model.Status == OnHold || ctx.Model.Status == Delivered, nil
 						}).
 						Callback(func(ctx *ctxtable.TableRowAction[Shipment]) error {
 							return setStatus(ctx, []Shipment{*ctx.Model}, OnHold, "held")
@@ -201,7 +201,7 @@ func GetShipmentsTable() *ShipmentTable {
 					MenuAction("Release").
 						GroupName("Shipment").
 						Icon(icons.Play).
-						HiddenFn(func(ctx *ctxtable.TableRowAction[Shipment]) bool { return ctx.Model.Status != OnHold }).
+						HiddenFn(func(ctx *ctxtable.TableRowAction[Shipment]) (bool, error) { return ctx.Model.Status != OnHold, nil }).
 						Callback(func(ctx *ctxtable.TableRowAction[Shipment]) error {
 							return setStatus(ctx, []Shipment{*ctx.Model}, InTransit, "released")
 						}),
@@ -209,7 +209,7 @@ func GetShipmentsTable() *ShipmentTable {
 						Label("Mark delivered").
 						GroupName("Shipment").
 						Icon(icons.PackageCheck).
-						HiddenFn(func(ctx *ctxtable.TableRowAction[Shipment]) bool { return ctx.Model.Status == Delivered }).
+						HiddenFn(func(ctx *ctxtable.TableRowAction[Shipment]) (bool, error) { return ctx.Model.Status == Delivered, nil }).
 						Callback(func(ctx *ctxtable.TableRowAction[Shipment]) error {
 							return setStatus(ctx, []Shipment{*ctx.Model}, Delivered, "marked delivered")
 						}),

@@ -52,7 +52,7 @@ func baseForm(create bool) *ShipmentForm {
 		Required().
 		ColumnSpanFull()
 	if create {
-		ref.DefaultValueFn(func(*ctxform.Field[Shipment]) string { return nextRef() })
+		ref.DefaultValueFn(func(*ctxform.Field[Shipment]) (string, error) { return nextRef(), nil })
 		customer.DefaultValue("Acme Tools")
 		origin.DefaultValue("Toronto")
 		destination.DefaultValue("Chicago")
@@ -60,9 +60,9 @@ func baseForm(create bool) *ShipmentForm {
 		status.DefaultValue(Pending)
 		priority.DefaultValue("normal")
 		packages.DefaultValueAs(4)
-		eta.DefaultValueFn(func(*ctxform.Field[Shipment]) time.Time {
+		eta.DefaultValueFn(func(*ctxform.Field[Shipment]) (time.Time, error) {
 			d := time.Now().AddDate(0, 0, 3)
-			return time.Date(d.Year(), d.Month(), d.Day(), 9, 0, 0, 0, time.UTC)
+			return time.Date(d.Year(), d.Month(), d.Day(), 9, 0, 0, 0, time.UTC), nil
 		})
 	}
 	return Form(getDriver()).
@@ -131,9 +131,9 @@ func GetReassignForm() *ShipmentForm {
 				Multiple().
 				ReadOnly().
 				NoImplicitRules().
-				OptionsFn(func(ctx *ctxform.Field[Shipment]) []Pair {
+				OptionsFn(func(ctx *ctxform.Field[Shipment]) ([]Pair, error) {
 					ids, _ := ctx.GetAs[[]string]("IDs")
-					return refOptions(ids)
+					return refOptions(ids), nil
 				}),
 		).
 		Action(func(ctx *ctxform.FormSubmit[Shipment]) error {

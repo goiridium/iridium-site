@@ -998,7 +998,7 @@
   const unnamed = t => /\b(?!(?:time|icon|icons|notification|fmt|strings)\.)[a-z]\w*\.[A-Z]/.test(t.replace(CTX, ''));
   function zero(t, params) {
     const same = params.find(p => p.type === t && !/^\*ctx/.test(t));
-    if (same) return same.name; // StateFn(func(value string, …) string) → return value
+    if (same) return same.name; // StateFn(func(value string, …) (string, error)) → return value, nil
     if (t === 'string') return '""';
     if (t === 'bool') return 'false';
     if (t === 'error' || t === 'any' || /^(\*|\[\]|map\[|func\(|chan )/.test(t)) return 'nil';

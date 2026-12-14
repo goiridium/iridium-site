@@ -80,8 +80,8 @@ func InventoryTable() *HostTable {
 		TitleDescription("Change role or rack in the cells. Click a host to edit the rest.").
 		EmptyMessage("Upload an inventory file or load the sample to list its hosts here.").
 		ClickModalForm(hostForm()).
-		ClickModalTitleFn(func(ctx *ctxtable.TableRowAction[Host]) string {
-			return "Edit " + ctx.Model.Name
+		ClickModalTitleFn(func(ctx *ctxtable.TableRowAction[Host]) (string, error) {
+			return "Edit " + ctx.Model.Name, nil
 		}).
 		ClickModalSubmitLabel("Save host").
 		Columns(
@@ -106,18 +106,18 @@ func InventoryTable() *HostTable {
 				}),
 			TextColumn("Address"),
 			BadgeColumn("Status").
-				StateFn(func(v string, _ *ctxdriver.TableCell[Host]) string {
-					return map[string]string{Ready: "Ready", Skipped: "Skipped"}[v]
+				StateFn(func(v string, _ *ctxdriver.TableCell[Host]) (string, error) {
+					return map[string]string{Ready: "Ready", Skipped: "Skipped"}[v], nil
 				}).
-				CustomColorFn(func(ctx *ctxdriver.TableCell[Host]) string {
-					return statusColours[ctx.Model.Status]
+				CustomColorFn(func(ctx *ctxdriver.TableCell[Host]) (string, error) {
+					return statusColours[ctx.Model.Status], nil
 				}),
 			TextColumn("Note").
 				Placeholder("—"),
 		).
 		// The counts sit at the start of the table's toolbar.
-		ViewHookFn(irtable.HookToolbarStart, func(*ctxdriver.Column) templ.Component {
-			return Status()
+		ViewHookFn(irtable.HookToolbarStart, func(*ctxdriver.Column) (templ.Component, error) {
+			return Status(), nil
 		}).
 		Filters(
 			TabFilter("Status").
