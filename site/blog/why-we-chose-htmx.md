@@ -165,7 +165,7 @@ The other shortcoming is some inconsistency where htmx and Alpine.js fight each 
 
 We also haven't yet provided as many hooks and integrations for users as we could, or clear guides and docs on this pathway to customization, but we're in alpha, so those will come with time. The intention was still to keep things open through locality of behaviour and plain attributes with exceptions like these rather than accept a model that obscures behaviour as a default.
 
-JS SPAs are cleaner to build with, and for an app you own that's probably the right call. For a framework I'd rather users can break out easily when we get things wrong or miss their special case, even if that makes our side messier.
+JS SPAs can be cleaner to build with, and for an app you own that can be the right approach. However, for a framework I'd rather users can break out easily when we get things wrong or miss their special case, even if that makes our side messier.
 
 [Try the Import hosts page in the demo](https://demo.goiridium.dev/ops/import)
 
