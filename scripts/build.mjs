@@ -131,14 +131,14 @@ ${feed ? `<link rel="alternate" type="application/rss+xml" title="Iridium blog" 
 function nav(active) {
   const items = [
     { label: 'Docs', href: SITE.docs },
-    { label: 'Demo', href: SITE.demo },
+    { label: 'Demo', href: SITE.demo, newTab: true },
     { label: 'Plugins', href: '/plugins', key: 'plugins' },
     { label: 'Blog', href: '/blog', key: 'blog' },
     { label: 'Sponsors', href: '/#sponsors' },
     { label: 'GitHub', href: SITE.github },
     { label: 'Contact', href: '/contact', key: 'contact' },
   ];
-  const link = i => `<a href="${i.href}"${i.key && i.key === active ? ' aria-current="page"' : ''}>${i.label}</a>`;
+  const link = i => `<a href="${i.href}"${i.key && i.key === active ? ' aria-current="page"' : ''}${i.newTab ? ' target="_blank" rel="noopener"' : ''}>${i.label}</a>`;
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="wrap">
@@ -164,7 +164,7 @@ function footer() {
       <p>Admin panels in plain Go.<br><a href="mailto:${SITE.email}">${SITE.email}</a></p>
     </div>
     <div class="foot-cols">
-      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}">Live demo</a><a href="/plugins">Plugins</a><a href="/blog">Blog</a></div>
+      <div><h2>Product</h2><a href="${SITE.docs}">Docs</a><a href="${SITE.demo}" target="_blank" rel="noopener">Live demo</a><a href="/plugins">Plugins</a><a href="/blog">Blog</a></div>
       <div><h2>Community</h2><a href="${SITE.github}">GitHub</a><a href="${SITE.discussions}">Discussions</a><a href="${SITE.sponsor}">Sponsor</a><a href="/contact">Contact</a></div>
     </div>
   </div>
@@ -335,6 +335,12 @@ async function loadPosts() {
         const known = language && hljs.getLanguage(language);
         const html = known ? hljs.highlight(text, { language, ignoreIllegals: true }).value : esc(text);
         return `<pre><code class="hljs${language ? ` language-${esc(language)}` : ''}">${html}</code></pre>\n`;
+      },
+      link({ href, title, tokens }) {
+        // Links to the live demo open in a new tab; everything else renders as usual.
+        if (!/^https:\/\/demo\.goiridium\.dev(\/|$)/.test(href)) return false;
+        const inner = this.parser.parseInline(tokens);
+        return `<a href="${esc(href)}"${title ? ` title="${esc(title)}"` : ''} target="_blank" rel="noopener">${inner}</a>`;
       },
       heading({ tokens, depth }) {
         const inner = this.parser.parseInline(tokens);
