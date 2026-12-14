@@ -34,6 +34,11 @@ func newHandler() http.Handler {
 	// dev server's. Secure buys nothing there, so leave it off.
 	insecure := false
 	cfg.CookieSecure = &insecure
+	// The live-update stream runs through the service worker, and its first
+	// connection can drop while the worker finishes starting. There's no
+	// network to lose here, so the "connection lost / restored" toasts only
+	// confuse.
+	cfg.HideConnectionNotifications = true
 
 	// The site's accent, added the way an app adds its own theme.
 	asset.Register(asset.CSSURL("site-theme", "/sandbox/rt/theme.css"))
