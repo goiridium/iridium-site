@@ -1,0 +1,24 @@
+/* The site's teal accent for the playground panel, added the way an app adds
+   its own theme (asset.Register in playground/runner). Iridium's default is orange. */
+:root {
+  --primary: oklch(0.54 0.1 222);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.62 0.1 222);
+  --sidebar-primary: oklch(0.54 0.1 222);
+}
+.dark {
+  --primary: oklch(0.69 0.13 222);
+  --primary-foreground: oklch(0.2 0.03 222);
+  --ring: oklch(0.69 0.13 222);
+  --sidebar-primary: oklch(0.69 0.13 222);
+}
+/* Framing for the embed: tighter padding, no empty widget row. The sidebar
+   stays, as in the site's demo: navigation and the theme switcher work. */
+.ir-panel-page { max-width: none !important; padding: 18px 20px !important; }
+.ir-panel-page-widgets:not(:has(*)) { display: none !important; }
+/* the playground's pointer, while the build plays */
+#pg-cursor { position: fixed; left: 0; top: 0; z-index: 99999; width: 18px; height: 18px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+#pg-cursor svg { display: block; transform-origin: 2px 2px; }
+#pg-cursor.show { opacity: 1; }
+/* it moves and presses by script (playground.js): Iridium's CSS turns
+   transitions off in places */

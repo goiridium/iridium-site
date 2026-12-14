@@ -1,0 +1,79 @@
+<link rel="stylesheet" href="{{playground.css}}">
+<section class="section pg-page" aria-labelledby="pg-h">
+  <div class="wrap">
+    <div class="sec-h"><div class="sec-n">Playground</div><div><h1 class="h2" id="pg-h">Build a form and a table in Go <span class="mute">and watch Iridium render them.</span></h1><p class="sec-lede">The code on the left runs in your browser: a Go interpreter reads it, and Iridium, compiled to WebAssembly, serves the pages on the right from a service worker. Watch a form and a table get built, then change anything: the editor completes Iridium's API as you type. Every click in the panel makes the same request it would make to a Go server.</p></div></div>
+
+    <!-- pg:start (also the landing page's hero, see scripts/build.mjs) -->
+    <div class="pg-callout" id="pgCallout">
+      <div>
+        <p class="pg-kick"><i class="dot" aria-hidden="true"></i>Live Go editor<span class="pg-exp" title="Go runs through an interpreter and Iridium is compiled to WebAssembly, so some Go that builds normally may not run here.">experimental</span></p>
+        <p class="pg-lede"><b>Watch it build, then change anything.</b> The code compiles and the panel re-renders as you type, with completions for Iridium's API.</p>
+      </div>
+      <button class="btn" type="button" id="pgTypeNow">Write your own code <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="forge pg" id="pg">
+      <div class="steps pg-steps" id="pgSteps" role="tablist" aria-label="Build steps"></div>
+      <div class="code">
+        <div class="pane-h pg-files-h">
+          <span class="pg-files" id="pgFiles" role="tablist" aria-label="Files">
+            <button type="button" role="tab" data-file="form" aria-selected="true">customer_form.go</button>
+            <button type="button" role="tab" data-file="table" aria-selected="false">customer_table.go</button>
+          </span>
+          <span class="pg-mode" id="pgMode">watching the build</span>
+        </div>
+        <div class="editor pg-editor" id="pgEditor">
+          <div class="gutter" id="pgGutter" aria-hidden="true"></div>
+          <div class="pg-stack">
+            <pre class="src pg-hl" id="pgHl" aria-hidden="true"></pre>
+            <div class="pg-ac" id="pgAc" hidden></div>
+            <textarea id="pgTa" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Go code for the form" readonly></textarea>
+          </div>
+        </div>
+        <div class="ed-term pg-term" id="pgTerm" aria-live="polite" hidden></div>
+        <button class="pg-chip" type="button" id="pgChip"><span aria-hidden="true">✎</span> <span id="pgChipT">Click to write your own code</span></button>
+      </div>
+      <div class="ui">
+        <div class="pane-h">
+          <span class="addr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>service worker · /playground/<b id="pgRoute">customers/create</b></span>
+          <span class="real" id="pgVer" title="Iridium compiled to WebAssembly, running in this tab">iridium</span>
+        </div>
+        <div class="pg-stage">
+          <iframe id="pgFrame" title="The pages your code builds, served by Iridium in your browser"></iframe>
+          <div class="pg-boot" id="pgBoot">
+            <div class="pg-boot-bar"><i id="pgBootBar"></i></div>
+            <p id="pgBootMsg">Downloading Iridium…</p>
+            <p class="pg-boot-sub" id="pgBootSub">Iridium and a Go interpreter, compiled to WebAssembly. It's cached after the first visit.</p>
+            <p class="try-err" id="pgErr" hidden></p>
+          </div>
+        </div>
+        <div class="pg-got" id="pgGot">
+          <div class="pg-got-h"><span>what your Go code received</span><span id="pgGotN"></span></div>
+          <pre class="sp-src" id="pgGotSrc"><span class="c">// Save the form: the slice driver stores an customers.Customer, shown here.</span></pre>
+        </div>
+      </div>
+      <div class="pg-pop" id="pgPop" role="dialog" aria-modal="false" aria-labelledby="pgPopH" hidden>
+        <p class="pg-pop-h" id="pgPopH">Make this editor live?</p>
+        <p>This is a recording of real Iridium. To change the code yourself, your browser downloads Iridium and a Go interpreter compiled to WebAssembly (<b id="pgPopSize">8 MB</b>, cached after the first time). It all runs on this page: nothing is sent anywhere.</p>
+        <p class="pg-pop-tip">It works here, but it's better on a desktop: a keyboard for the code, and room for the editor and the panel side by side.</p>
+        <div class="pg-pop-bar"><i id="pgPopBar"></i></div>
+        <p class="pg-pop-msg" id="pgPopMsg"></p>
+        <div class="pg-pop-btns">
+          <button class="btn primary" type="button" id="pgPopGo">Download and edit</button>
+          <button class="btn" type="button" id="pgPopNo">Keep watching</button>
+        </div>
+      </div>
+      <div class="forge-foot"><i class="prog" id="pgProg"></i><span class="forge-status" id="pgStatus">waiting…</span><span class="net" id="pgNet"></span></div>
+    </div>
+
+    <div class="pg-play" id="pgPlay" hidden>
+      <div class="pg-tries" id="pgTries" role="group" aria-label="Changes to try"><span class="pg-try-l">Try</span></div>
+      <div class="pg-btns">
+        <button class="btn sm" type="button" id="pgReplay">Replay the build</button>
+        <button class="btn sm" type="button" id="pgReset">Reset the code</button>
+      </div>
+    </div>
+    <!-- pg:end -->
+    <details class="code-card try-code pg-model"><summary class="cc-h"><span>customers/customer.go <span class="try-code-tag">the model</span></span><span class="try-code-toggle"><span class="show">Show the fields you can bind</span><span class="hide">Hide the model</span></span></summary><div class="cc-src" id="pgModel"></div></details>
+    <p class="forge-note"><span>Edits rebuild as you type (<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> at once). Type a <kbd>.</kbd> or press <kbd>Ctrl</kbd> + <kbd>Space</kbd> for completions.</span><span>The pages are fixed: the table is the list page, the form the create and edit pages. <code>Form</code>, <code>TextColumn</code> and the rest are the typed helpers Iridium generates for <code>customers.Customer</code>.</span></p>
+  </div>
+</section>

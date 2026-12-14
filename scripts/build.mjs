@@ -3,6 +3,7 @@
 //   site/pages/home.html      home page body
 //   site/pages/ideas.html     /ideas body
 //   site/pages/contact.html   /contact body
+//   site/pages/playground.html /playground body (playground.js, playground-steps.js)
 //   site/blog/<slug>.md       /blog/<slug> posts (front matter + Markdown), listed at /blog with an RSS feed
 //   site/assets/*             css/js, fingerprinted into dist/assets/
 //   public/*                  copied as-is (sponsor logos, demo panel, scraped plugin images)
@@ -464,6 +465,24 @@ export async function build({ quiet = false } = {}) {
     description: 'Things you could build with Iridium beyond admin panels: CLI GUIs, offline apps, machine control screens, agent approval queues and more, all in Go.',
     urlPath: '/ideas', active: 'ideas', noindex: true, // unlisted: no links, not in sitemap
   }, ideasBody, assets));
+
+  // /playground: the live form editor (unlisted while it's being tried out)
+  const playgroundBody = (await fs.readFile(path.join(ROOT, 'site/pages/playground.html'), 'utf8')).replaceAll('{{playground.css}}', assets['playground.css']);
+  await write('playground.html', layout({
+    title: 'Playground — Iridium',
+    description: 'Write an Iridium form in Go and watch it render, live in your browser.',
+    urlPath: '/playground', active: 'playground', noindex: true,
+  }, playgroundBody, assets, ['playground-steps.js', 'playground.js']));
+
+  // /home-playground: a preview of the landing page with the playground's
+  // recorded build in place of the animated code; the visitor can make it live
+  // (playground.js, replay mode). Unlisted while it's tried out.
+  const pgBlock = playgroundBody.slice(playgroundBody.indexOf('<!-- pg:start'), playgroundBody.indexOf('<!-- pg:end -->'));
+  const heroFrom = homeBody.indexOf('    <!-- The live demo'), heroTo = homeBody.indexOf('</p>', homeBody.indexOf('class="forge-note')) + 4;
+  if (heroFrom < 0 || heroTo < 4 || !pgBlock) throw new Error('home-playground: markers not found');
+  const homePg = `<link rel="stylesheet" href="${assets['playground.css']}">\n` + homeBody.slice(0, heroFrom)
+    + `<div class="pg-host" data-pg-mode="replay">${pgBlock}</div>` + homeBody.slice(heroTo);
+  await write('home-playground.html', layout({ title: SITE.title, description: SITE.description, urlPath: '/home-playground', active: 'home', noindex: true }, homePg, assets, ['home.js', 'playground-steps.js', 'playground.js']));
 
   const contactBody = (await fs.readFile(path.join(ROOT, 'site/pages/contact.html'), 'utf8'))
     .replaceAll('{{email}}', SITE.email).replaceAll('{{discussions}}', SITE.discussions).replaceAll('{{issues}}', SITE.issues);
