@@ -12,7 +12,10 @@
     "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs",
     "fetch": "node scripts/fetch-plugin-data.ts",
-    "sandbox": "node scripts/sandbox.mjs"
+    "sandbox": "node scripts/sandbox.mjs",
+    "playground": "node scripts/playground.mjs",
+    "playground:check": "node scripts/playground-check.mjs",
+    "playground:record": "node scripts/playground-record.mjs"
   },
   "devDependencies": {
     "highlight.js": "^11.11.1",

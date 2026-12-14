@@ -59,4 +59,5 @@ if (DEV) {
   const rebuild = () => { clearTimeout(timer); timer = setTimeout(() => build().catch(e => console.error(e.message)), 120); };
   for (const dir of ['site', 'public', 'data']) watch(path.join(ROOT, dir), { recursive: true }, rebuild);
 }
-server.listen(PORT, () => console.log(`→ http://localhost:${PORT}${DEV ? '  (rebuilding on change)' : ''}`));
+const HOST = process.env.HOST; // e.g. a Tailscale IP, to open it from a phone
+server.listen(PORT, HOST, () => console.log(`→ http://${HOST || "localhost"}:${PORT}${DEV ? "  (rebuilding on change)" : ""}`));

@@ -854,3 +854,14 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Iris: iridium is named for the goddess of the rainbow, its salts come in
+   every colour. One gradient, teal to iris to ember, used as an accent. */
+:root { --foil-line: linear-gradient(90deg, #00add8, #6e56f7 50%, #ff9f43); }
+::selection { background: #6e56f7; color: #fff; }
+.step .bar, .prog { background: var(--foil-line); }
+.datasheet { position: relative; }
+.datasheet::before, .forge.pg::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 3px; background: var(--foil-line); }
+.forge.pg { position: relative; }
+.btn.primary:hover, .btn.primary:focus-visible { background: linear-gradient(var(--btn), var(--btn)) padding-box, var(--foil-line) border-box; border-color: transparent; color: var(--btn-ink); }
+.pg-kick .dot { background: var(--foil-line); }
