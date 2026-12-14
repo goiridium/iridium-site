@@ -54,7 +54,7 @@ Live fields have no hidden library routes or JSON intermediaries that obscure ho
 
 While you can pass props, classes, or styles to a JS component through an attribute-like syntax, you can only change its behaviour through what its author chose to expose. In Iridium the exposed surface is the behaviour itself: the htmx attributes that define it. If Iridium were a JS SPA, overriding behaviour would usually mean swapping the whole component for your own, instead of changing one attribute.
 
-You could fairly point out that an upgrade can still break your overrides if we change our API, and that's true. But most overrides in Iridium change htmx's attributes, like `hx-trigger`, rather than our own components you'd have to read the source of to understand, so we're dependent on a far more mature, stable API for our behaviour, and so are you when you make changes.
+You could fairly point out that an upgrade can still break your overrides if we change our API, and that's true. Headless libraries and copy-in component kits like shadcn/ui avoid the full swap by handing you the component's source, but once your copy diverges, keeping it in step with the original library's fixes and changes becomes your job. Most overrides in Iridium instead change htmx's attributes, like `hx-trigger`, rather than our own components you'd have to read the source of to understand, so we're dependent on a far more mature, stable, and simple API for our behaviour, and so are you when you make changes.
 
 ## An example
 
