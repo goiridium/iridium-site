@@ -859,7 +859,7 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
    every colour. One gradient, teal to iris to ember, used as an accent. */
 :root { --foil-line: linear-gradient(90deg, #00add8, #6e56f7 50%, #ff9f43); }
 ::selection { background: #6e56f7; color: #fff; }
-.step .bar, .prog { background: var(--foil-line); }
+.prog { background: var(--foil-line); }
 .datasheet { position: relative; }
 .datasheet::before, .forge.pg::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 3px; background: var(--foil-line); }
 .forge.pg { position: relative; }

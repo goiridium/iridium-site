@@ -102,13 +102,26 @@
   }
 
   /* ---------------- cancellable timing (as the hero's) ---------------- */
+  // The build holds still while the playground is off screen: someone reading
+  // further down shouldn't have it change the page under them.
+  const pgEl = $('#pg');
+  const held = () => {
+    if (MODE === 'record') return false;
+    const r = pgEl.getBoundingClientRect();
+    return r.bottom <= 0 || r.top >= innerHeight;
+  };
   let gen = 0;
   function mk(instant = REDUCED) {
     const id = ++gen;
     const wait = ms => new Promise((res, rej) => {
       if (id !== gen) return rej(CANCEL);
       if (instant) return res();
-      setTimeout(() => (id === gen ? res() : rej(CANCEL)), ms);
+      const go = () => {
+        if (id !== gen) return rej(CANCEL);
+        if (held()) return setTimeout(go, 250);
+        res();
+      };
+      setTimeout(go, ms);
     });
     return { id, instant, wait, live: () => id === gen };
   }
