@@ -54,13 +54,13 @@ Live fields have no hidden library routes or JSON intermediaries that obscure ho
 
 While you can pass props, classes, or styles to a JS component through an attribute-like syntax, you can only change its behaviour through what its author chose to expose. In Iridium the exposed surface is the behaviour itself: the htmx attributes that define it. If Iridium were a JS SPA, overriding behaviour would usually mean swapping the whole component for your own, instead of changing one attribute.
 
-You could fairly point out that an upgrade can still break your overrides if we change our API, and that's true. Headless libraries and copy-in component kits like shadcn/ui avoid the full swap by handing you the component's source, but once your copy diverges, keeping it in step with the original library's fixes and changes becomes your job. Most overrides in Iridium instead change htmx's attributes, like `hx-trigger`, rather than our own components you'd have to read the source of to understand, so we're dependent on a far more mature, stable, and simple API for our behaviour, and so are you when you make changes.
+An upgrade can still break your overrides if we change our API. Headless libraries and copy-in component kits like shadcn/ui avoid the full swap by handing you the component's source, but once your copy diverges, keeping it in step with the original library's fixes and changes becomes your job. Most overrides in Iridium instead change htmx's attributes, like `hx-trigger`, rather than our own components you'd have to read the source of to understand, so we're dependent on a far more mature, stable, and simple API for our behaviour, and so are you when you make changes.
 
 ## An example
 
-The live field shows the attributes system, but the events deserve a special mention as well.
+That covers attributes. The other half is events.
 
-One of my favourite demonstration pages is the table preview from an uploaded file on our [demo site](https://demo.goiridium.dev). That page is a collage of some of the library's best features: attributes, events, custom routes, and our orthogonal drivers. It shows how easy it is to break out of Iridium, because it tries to keep high-level abstractions that descend down to basic web fundamentals.
+One of my favourite demonstration pages is the table preview from an uploaded file on our [demo site](https://demo.goiridium.dev). That page uses most of what I like about the library: attributes, events, custom routes, and swappable data drivers. It shows how easy it is to break out of Iridium, because it tries to keep high-level abstractions that descend down to basic web fundamentals.
 
 Say your PM wants users importing machine configurations to preview their CSV in a table on the same page, edit it, and then submit it. To do this, you need to create a basic form page with a file uploader, and make the uploader live so the server hears about the file as soon as it lands.
 
@@ -129,7 +129,7 @@ func InventoryTable() *CandidateTable {
 
 The table reloads when it hears `refresh-table`. Users fix a host's rack or role in the cell, or click the row to edit the rest in a modal. Each edit re-checks the draft and sends the same two events, and the status tabs move a fixed host out of "Skipped" as soon as the table reloads.
 
-This is where events and custom routes come in. The PM also wants a summary of how many hosts are ready. That isn't an Iridium component. It's a row of badges we wrote by hand and dropped into the table's toolbar through a view hook. It listens for the event with plain htmx and fetches a fresh copy from a custom route on the page:
+The PM also wants a count of how many hosts are ready. Iridium has no component for that, so we wrote a row of badges by hand and put it in the table's toolbar with a view hook. It listens for the event with plain htmx and fetches a fresh copy from a custom route on the page:
 
 ```go
 CustomRoutes(func(mux wrapper.IMux) {
@@ -150,7 +150,7 @@ CustomRoutes(func(mux wrapper.IMux) {
 
 Iridium's own table and our custom badges both respond to events sent from the same server handler. When the user submits, the form's action reads the slice, adds the hosts that passed their checks, and redirects to the hosts page.
 
-None of these pieces needed a special integration point. The upload is a live field, the preview is a table on a different driver, and the summary is HTML with two htmx attributes, placed in the table's toolbar with a view hook. If the PM asks for something we never planned for, there's an obvious place to put it.
+The upload is a live field, the preview is a table on a different driver, and the summary is some HTML with two htmx attributes sitting in the table's toolbar. None of it needed a special integration point.
 
 > **Try it yourself:** start the live page below, press **Load sample**, then change a host's rack in the table. On the left you'll see each event the server sends and what on the page listens for it, outlined in the page as it fires. On the right are the requests those listeners make. The full app is in [the demo](https://demo.goiridium.dev/ops/import) under **Import hosts**.
 
@@ -165,7 +165,7 @@ The other shortcoming is some inconsistency where htmx and Alpine.js fight each 
 
 We also haven't yet provided as many hooks and integrations for users as we could, or clear guides and docs on this pathway to customization, but we're in alpha, so those will come with time. The intention was still to keep things open through locality of behaviour and plain attributes with exceptions like these rather than accept a model that obscures behaviour as a default.
 
-**JS SPAs are cleaner to build with, but what are library designers optimizing for? Their own library being easy to develop, or their users' apps being easy to build and break out of when we get things wrong or leave out special cases?**
+JS SPAs are cleaner to build with, and for an app you own that's probably the right call. For a framework I'd rather users can break out easily when we get things wrong or miss their special case, even if that makes our side messier.
 
 [Try the Import hosts page in the demo](https://demo.goiridium.dev/ops/import)
 
