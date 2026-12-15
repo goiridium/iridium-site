@@ -3,6 +3,7 @@
 package symbols
 
 import (
+	"context"
 	"github.com/goiridium/iridium/core/auth/user"
 	"github.com/goiridium/iridium/core/notification"
 	"go/constant"
@@ -17,6 +18,7 @@ func init() {
 		"Bottom":                            reflect.ValueOf(notification.Bottom),
 		"BottomLeft":                        reflect.ValueOf(notification.BottomLeft),
 		"BottomRight":                       reflect.ValueOf(notification.BottomRight),
+		"CentreFrom":                        reflect.ValueOf(notification.CentreFrom),
 		"Danger":                            reflect.ValueOf(notification.Danger),
 		"DefaultPersistedLimit":             reflect.ValueOf(constant.MakeFromLiteral("50", token.INT, 0)),
 		"DefaultPositionEvent":              reflect.ValueOf(constant.MakeFromLiteral("\"notify-default-position\"", token.STRING, 0)),
@@ -27,13 +29,12 @@ func init() {
 		"ErrPersistedNotificationsDisabled": reflect.ValueOf(&notification.ErrPersistedNotificationsDisabled).Elem(),
 		"GenerateNotifyCmd":                 reflect.ValueOf(notification.GenerateNotifyCmd),
 		"GenerateNotifyCmdWithContext":      reflect.ValueOf(notification.GenerateNotifyCmdWithContext),
-		"GetPersistedCentre":                reflect.ValueOf(notification.GetPersistedCentre),
 		"Info":                              reflect.ValueOf(notification.Info),
 		"Invoke":                            reflect.ValueOf(notification.Invoke),
 		"New":                               reflect.ValueOf(notification.New),
+		"NewCentreContext":                  reflect.ValueOf(notification.NewCentreContext),
 		"RegisterActionRoutes":              reflect.ValueOf(notification.RegisterActionRoutes),
 		"ResolvePersistedActions":           reflect.ValueOf(notification.ResolvePersistedActions),
-		"SetPersistedCentre":                reflect.ValueOf(notification.SetPersistedCentre),
 		"Success":                           reflect.ValueOf(notification.Success),
 		"SyncDefaultPosition":               reflect.ValueOf(notification.SyncDefaultPosition),
 		"Top":                               reflect.ValueOf(notification.Top),
@@ -78,47 +79,47 @@ func (W _github_com_goiridium_iridium_core_notification_IAction) Invocation(payl
 // _github_com_goiridium_iridium_core_notification_PersistedCentre is an interface wrapper for PersistedCentre type
 type _github_com_goiridium_iridium_core_notification_PersistedCentre struct {
 	IValue       interface{}
-	WCount       func(userID uint) (int64, error)
-	WDelete      func(userID uint, id string) error
-	WDeleteAll   func(userID uint) error
-	WGet         func(userID uint, id string) (notification.PersistedModel, error)
-	WList        func(userID uint, limit int) ([]notification.PersistedModel, error)
-	WMarkAllRead func(userID uint) error
-	WMarkRead    func(userID uint, id string) error
-	WPersist     func(value *notification.Notification, recipient user.IUser) error
-	WPersistAll  func(value *notification.Notification, recipients ...user.IUser) error
-	WUnreadCount func(userID uint) (int64, error)
+	WCount       func(ctx context.Context, userID string) (int64, error)
+	WDelete      func(ctx context.Context, userID string, id string) error
+	WDeleteAll   func(ctx context.Context, userID string) error
+	WGet         func(ctx context.Context, userID string, id string) (notification.PersistedModel, error)
+	WList        func(ctx context.Context, userID string, limit int) ([]notification.PersistedModel, error)
+	WMarkAllRead func(ctx context.Context, userID string) error
+	WMarkRead    func(ctx context.Context, userID string, id string) error
+	WPersist     func(ctx context.Context, value *notification.Notification, recipient user.IUser) error
+	WPersistAll  func(ctx context.Context, value *notification.Notification, recipients ...user.IUser) error
+	WUnreadCount func(ctx context.Context, userID string) (int64, error)
 }
 
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) Count(userID uint) (int64, error) {
-	return W.WCount(userID)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) Count(ctx context.Context, userID string) (int64, error) {
+	return W.WCount(ctx, userID)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) Delete(userID uint, id string) error {
-	return W.WDelete(userID, id)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) Delete(ctx context.Context, userID string, id string) error {
+	return W.WDelete(ctx, userID, id)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) DeleteAll(userID uint) error {
-	return W.WDeleteAll(userID)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) DeleteAll(ctx context.Context, userID string) error {
+	return W.WDeleteAll(ctx, userID)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) Get(userID uint, id string) (notification.PersistedModel, error) {
-	return W.WGet(userID, id)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) Get(ctx context.Context, userID string, id string) (notification.PersistedModel, error) {
+	return W.WGet(ctx, userID, id)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) List(userID uint, limit int) ([]notification.PersistedModel, error) {
-	return W.WList(userID, limit)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) List(ctx context.Context, userID string, limit int) ([]notification.PersistedModel, error) {
+	return W.WList(ctx, userID, limit)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) MarkAllRead(userID uint) error {
-	return W.WMarkAllRead(userID)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) MarkAllRead(ctx context.Context, userID string) error {
+	return W.WMarkAllRead(ctx, userID)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) MarkRead(userID uint, id string) error {
-	return W.WMarkRead(userID, id)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) MarkRead(ctx context.Context, userID string, id string) error {
+	return W.WMarkRead(ctx, userID, id)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) Persist(value *notification.Notification, recipient user.IUser) error {
-	return W.WPersist(value, recipient)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) Persist(ctx context.Context, value *notification.Notification, recipient user.IUser) error {
+	return W.WPersist(ctx, value, recipient)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) PersistAll(value *notification.Notification, recipients ...user.IUser) error {
-	return W.WPersistAll(value, recipients...)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) PersistAll(ctx context.Context, value *notification.Notification, recipients ...user.IUser) error {
+	return W.WPersistAll(ctx, value, recipients...)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) UnreadCount(userID uint) (int64, error) {
-	return W.WUnreadCount(userID)
+func (W _github_com_goiridium_iridium_core_notification_PersistedCentre) UnreadCount(ctx context.Context, userID string) (int64, error) {
+	return W.WUnreadCount(ctx, userID)
 }
 
 // _github_com_goiridium_iridium_core_notification_PersistedModel is an interface wrapper for PersistedModel type
@@ -131,7 +132,7 @@ type _github_com_goiridium_iridium_core_notification_PersistedModel struct {
 	WGetNotificationReadAt      func() *time.Time
 	WGetNotificationTitle       func() string
 	WGetNotificationType        func() string
-	WGetNotificationUserID      func() uint
+	WGetNotificationUserID      func() string
 	WSetNotificationActions     func(a0 []notification.ActionInvocation)
 	WSetNotificationCreatedAt   func(a0 time.Time)
 	WSetNotificationDescription func(a0 string)
@@ -139,7 +140,7 @@ type _github_com_goiridium_iridium_core_notification_PersistedModel struct {
 	WSetNotificationReadAt      func(a0 *time.Time)
 	WSetNotificationTitle       func(a0 string)
 	WSetNotificationType        func(a0 string)
-	WSetNotificationUserID      func(a0 uint)
+	WSetNotificationUserID      func(a0 string)
 }
 
 func (W _github_com_goiridium_iridium_core_notification_PersistedModel) GetNotificationActions() []notification.ActionInvocation {
@@ -163,7 +164,7 @@ func (W _github_com_goiridium_iridium_core_notification_PersistedModel) GetNotif
 func (W _github_com_goiridium_iridium_core_notification_PersistedModel) GetNotificationType() string {
 	return W.WGetNotificationType()
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedModel) GetNotificationUserID() uint {
+func (W _github_com_goiridium_iridium_core_notification_PersistedModel) GetNotificationUserID() string {
 	return W.WGetNotificationUserID()
 }
 func (W _github_com_goiridium_iridium_core_notification_PersistedModel) SetNotificationActions(a0 []notification.ActionInvocation) {
@@ -187,6 +188,6 @@ func (W _github_com_goiridium_iridium_core_notification_PersistedModel) SetNotif
 func (W _github_com_goiridium_iridium_core_notification_PersistedModel) SetNotificationType(a0 string) {
 	W.WSetNotificationType(a0)
 }
-func (W _github_com_goiridium_iridium_core_notification_PersistedModel) SetNotificationUserID(a0 uint) {
+func (W _github_com_goiridium_iridium_core_notification_PersistedModel) SetNotificationUserID(a0 string) {
 	W.WSetNotificationUserID(a0)
 }
