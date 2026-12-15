@@ -2,9 +2,11 @@
 // them, and keeps the filters in the URL (?q=&v=&tags=) so a filtered view can be shared.
 (() => {
   'use strict';
-  const grid = document.getElementById('pgrid');
-  if (!grid) return;
-  const cards = Array.from(grid.querySelectorAll('.pcard'));
+  const groups = Array.from(document.querySelectorAll('.pgroup')).map(el => ({
+    el, key: el.dataset.group, n: el.querySelector('[data-group-n]'), cards: Array.from(el.querySelectorAll('.pcard')),
+  }));
+  if (!groups.length) return;
+  const cards = groups.flatMap(g => g.cards);
   const q = document.getElementById('q');
   const ver = document.getElementById('ver');
   const tagBtns = Array.from(document.querySelectorAll('[data-tag]'));
@@ -27,15 +29,26 @@
   function apply(keepUrl) {
     const term = q.value.trim().toLowerCase();
     const v = ver.value;
-    const matches = cards.filter(c =>
+    const match = c =>
       (!term || c.dataset.search.includes(term)) &&
       (v === 'all' || c.dataset.versions.split(',').includes(v)) &&
-      Array.from(selected).every(t => c.dataset.tags.split(',').includes(t)));
-    cards.forEach(c => { c.hidden = true; });
-    matches.forEach((c, i) => { c.hidden = i >= limit; });
-    more.hidden = matches.length <= limit;
-    empty.hidden = matches.length > 0;
-    count.textContent = `${matches.length} plugin${matches.length === 1 ? '' : 's'}`;
+      Array.from(selected).every(t => c.dataset.tags.split(',').includes(t));
+    let total = 0;
+    let overflow = false;
+    groups.forEach(g => {
+      const matches = g.cards.filter(match);
+      g.cards.forEach(c => { c.hidden = true; });
+      // official plugins always show in full; "Show more" pages the community list
+      const cap = g.key === 'official' ? Infinity : limit;
+      matches.forEach((c, i) => { c.hidden = i >= cap; });
+      if (matches.length > cap) overflow = true;
+      g.el.hidden = matches.length === 0;
+      g.n.textContent = matches.length;
+      total += matches.length;
+    });
+    more.hidden = !overflow;
+    empty.hidden = total > 0;
+    count.textContent = `${total} plugin${total === 1 ? '' : 's'}`;
     const active = Boolean(term || v !== 'all' || selected.size);
     clear.hidden = !active;
     tagBtns.forEach(b => b.setAttribute('aria-pressed', String(selected.has(b.dataset.tag))));

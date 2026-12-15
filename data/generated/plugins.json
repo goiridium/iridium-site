@@ -12,7 +12,7 @@
     ],
     "createdAt": "2026-06-28",
     "supportedVersions": [
-      1
+      "alpha"
     ],
     "previewImage": "/generated/plugins/previews/iridium-layout-manager.png",
     "previewImageDark": null,
@@ -33,7 +33,7 @@
     ],
     "createdAt": "2026-09-24",
     "supportedVersions": [
-      1
+      "alpha"
     ],
     "previewImage": "/generated/plugins/previews/iridium-logger.png",
     "previewImageDark": "/generated/plugins/previews/iridium-logger-dark.png",
@@ -55,7 +55,7 @@
     ],
     "createdAt": "2026-11-05",
     "supportedVersions": [
-      1
+      "alpha"
     ],
     "previewImage": "/generated/plugins/previews/widget-gallery-overview-light.png",
     "previewImageDark": "/generated/plugins/previews/widget-gallery-overview-dark.png",

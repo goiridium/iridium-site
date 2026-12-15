@@ -204,7 +204,9 @@ function preview(p, index, alt = '') {
   return `<div class="pv-fallback" aria-hidden="true"><div class="tile"><span class="z">${String(index + 1).padStart(2, '0')}</span><span class="sym">${esc(symbolFor(p.name))}</span><span class="nm">${esc(p.id)}</span></div></div>`;
 }
 
-const versionLabel = p => (p.supportedVersions?.length ? `Iridium v${p.supportedVersions.join(', v')}` : '');
+// numbered releases read "v1"; pre-releases are named as they are ("alpha")
+const verName = v => (/^\d/.test(String(v)) ? `v${v}` : String(v));
+const versionLabel = p => (p.supportedVersions?.length ? `Iridium ${p.supportedVersions.map(verName).join(', ')}` : '');
 
 function card(p, index) {
   const search = [p.name, p.description, p.author.name, p.authorId, ...(p.tags || [])].join(' ').toLowerCase();
@@ -220,31 +222,45 @@ function card(p, index) {
 </article>`;
 }
 
+// First-party plugins are the ones published under the Iridium author, not personal ones.
+const isOfficial = p => p.authorId === 'iridium';
+
 function directory(list) {
   const tagCounts = new Map();
   list.forEach(p => (p.tags || []).forEach(t => tagCounts.set(t, (tagCounts.get(t) || 0) + 1)));
   const tags = [...tagCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const versions = [...new Set(list.flatMap(p => p.supportedVersions || []))].sort((a, b) => b - a);
+  const versions = [...new Set(list.flatMap(p => p.supportedVersions || []))].sort((a, b) => String(b).localeCompare(String(a), undefined, { numeric: true }));
   const n = list.length;
-  return `<header class="page-hero">
+  const official = list.filter(isOfficial);
+  const community = list.filter(p => !isOfficial(p));
+  const groups = [
+    { key: 'official', title: 'Official', note: 'Maintained by Iridium.', list: official },
+    { key: 'community', title: 'Community', note: 'Built and maintained by developers.', list: community },
+  ].filter(g => g.list.length);
+  return `<header class="page-hero compact">
   <div class="grid-bg"></div>
   <div class="wrap">
-    <div class="eyebrow"><span class="dot"></span>Plugin directory <span class="sep">/</span> ${n} plugin${n === 1 ? '' : 's'}</div>
-    <h1 class="page-title">Plugins</h1>
-    <p class="lede">Fields, pages, widgets and drivers built for Iridium. Plugins are plain Go modules: <b>go get one and drop it into your panel.</b></p>
+    <div>
+      <div class="eyebrow"><span class="dot"></span>Plugin directory <span class="sep">/</span> ${n} plugin${n === 1 ? '' : 's'}</div>
+      <h1 class="page-title">Plugins</h1>
+      <p class="lede">Fields, pages, widgets and drivers built for Iridium. Plugins are plain Go modules: <b>go get one and drop it into your panel.</b></p>
+    </div>
     <div class="ctas"><a class="btn primary" href="${SITE.pluginGuide}">Write a plugin →</a><a class="btn" href="${SITE.discussions}">Share yours in Discussions</a></div>
   </div>
 </header>
 <div class="wrap">
   <div class="filters" data-enhance hidden>
     <label class="p-search">${ICON.search}<span class="sr-only">Search plugins</span><input id="q" type="search" placeholder="Search plugins  ( / )" autocomplete="off" spellcheck="false"></label>
-    <label><span class="sr-only">Iridium version</span><select class="p-select" id="ver"><option value="all">All versions</option>${versions.map(v => `<option value="${v}">Iridium v${v}</option>`).join('')}</select></label>
+    <label><span class="sr-only">Iridium version</span><select class="p-select" id="ver"><option value="all">All versions</option>${versions.map(v => `<option value="${esc(v)}">Iridium ${esc(verName(v))}</option>`).join('')}</select></label>
   </div>
   <div class="tagbar" data-enhance hidden><span class="lbl">Tags</span>${tags.map(([t, c]) => `<button type="button" class="tag-btn" data-tag="${esc(t)}" aria-pressed="false">${esc(t)}<span class="n">${c}</span></button>`).join('')}<button type="button" class="clear-btn" id="clear" hidden>clear filters</button></div>
   <p class="result-n" id="result-n" aria-live="polite">${n} plugin${n === 1 ? '' : 's'}</p>
-  <div class="pgrid" id="pgrid">
-${list.map(card).join('\n')}
-  </div>
+${groups.map(g => `  <section class="pgroup" data-group="${g.key}" aria-labelledby="pg-${g.key}">
+    <div class="pgroup-head"><h2 id="pg-${g.key}">${g.title}</h2><span class="pgroup-n" data-group-n>${g.list.length}</span><p>${g.note}</p></div>
+    <div class="pgrid">
+${g.list.map(p => card(p, list.indexOf(p))).join('\n')}
+    </div>
+  </section>`).join('\n')}
   <div class="empty" id="empty" hidden><h2>No plugins match</h2><p>Try another search or <button type="button" data-clear>clear the filters</button>, or <a href="${SITE.pluginGuide}">write the plugin you're looking for</a>.</p></div>
   <button class="btn more-btn" type="button" id="more" hidden>Show more</button>
   <section class="submit-band" aria-labelledby="submit-h">
