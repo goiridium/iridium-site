@@ -55,10 +55,13 @@ Cloudflare serves clean URLs (`/plugins` is `dist/plugins.html`) and `dist/404.h
 
 ## Social image and icons
 
-`public/og-image.png` is rendered from `scripts/og/og.html`:
+`public/og-image.png` is rendered from `scripts/og/og.html`. The card embeds the demo panel (`public/demo/app.html`) in an iframe, so serve the repo root over http first (from `file://` the panel comes out blank):
 
 ```
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=10000 --window-size=1200,630 --screenshot="$PWD/public/og-image.png" "file://$PWD/scripts/og/og.html"
+python3 -m http.server 4317 --bind 127.0.0.1
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=10000 --window-size=1200,630 --screenshot="$PWD/public/og-image.png" "http://127.0.0.1:4317/scripts/og/og.html"
 ```
+
+`scripts/og/og-light.html` is the earlier light card, and `og-dark-a.html` / `og-dark-b.html` are dark drafts without the panel.
 
 `public/favicon.svg` is the source for `favicon-32.png` and `apple-touch-icon.png`.
