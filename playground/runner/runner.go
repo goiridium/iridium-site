@@ -172,7 +172,10 @@ func Build(f Files) (h http.Handler, t Timings, berr *Error) {
 	}
 	t2 := time.Now()
 	t.Eval = t2.Sub(t1)
-	h = mount(fd, td)
+	h, err := mount(fd, td)
+	if err != nil {
+		return nil, t, &Error{Msg: err.Error()}
+	}
 	t.Mount = time.Since(t2)
 	return h, t, nil
 }
@@ -195,7 +198,7 @@ func entry[F any](i *interp.Interpreter, file, name, want string) (F, *Error) {
 var theme sync.Once
 
 // mount builds the fixed pages around the visitor's form and table.
-func mount(f *customers.CustomerForm, t *customers.CustomerTable) http.Handler {
+func mount(f *customers.CustomerForm, t *customers.CustomerTable) (http.Handler, error) {
 	theme.Do(func() { asset.Register(asset.CSSURL("playground-theme", "/playground/rt/theme.css")) })
 	cfg := iridiumconfig.New()
 	cfg.AppName = "Playground"
@@ -212,17 +215,20 @@ func mount(f *customers.CustomerForm, t *customers.CustomerTable) http.Handler {
 		customers.CreatePage(f).Title("New customer").Description(""),
 		customers.EditPage(f).Title("Edit customer").Description(""),
 	)
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		return nil, err
+	}
 	mux := http.NewServeMux()
-	iridium.NewApp(cfg).
-		RegisterPanels(panel.New(mux).
-			ID("playground").
-			Path("playground").
-			PanelItems(r).
-			HideTopBar().
-			// the modern sidebar, as in the site's demo: a rail of icons
-			// that opens on hover, with navigation and the theme switcher
-			SidebarStyle(panel.SidebarModern).
-			PanelMiddleware(middleware.Spa)).
+	app.RegisterPanels(panel.New(mux).
+		ID("playground").
+		Path("playground").
+		PanelItems(r).
+		HideTopBar().
+		// the modern sidebar, as in the site's demo: a rail of icons
+		// that opens on hover, with navigation and the theme switcher
+		SidebarStyle(panel.SidebarModern).
+		PanelMiddleware(middleware.Spa)).
 		Initialize(mux)
 	// what the form last saved, for the page's "what your Go code received" pane
 	mux.HandleFunc("GET /playground/_last", func(w http.ResponseWriter, _ *http.Request) {
@@ -235,5 +241,8 @@ func mount(f *customers.CustomerForm, t *customers.CustomerTable) http.Handler {
 		customers.Reset()
 		w.WriteHeader(http.StatusNoContent)
 	})
-	return mux
+	// The service worker serves the mux itself rather than through
+	// app.Serve, so give every request the app (its config, broker and
+	// callback errors).
+	return app.Middleware(mux), nil
 }
