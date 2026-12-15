@@ -697,10 +697,10 @@
       'Table(getDriver()).',
       '    RowAttributesFn(overdueRow)',
       ' ',
-      'func overdueRow(ctx *TableRowAction[Invoice]) templ.Attributes {',
+      'func overdueRow(ctx *TableRowAction[Invoice]) (templ.Attributes, error) {',
       '    inv := ctx.Model',
       '    if !inv.Overdue() {',
-      '        return nil',
+      '        return nil, nil',
       '    }',
       '    return templ.Attributes{',
       '        "class":      "ir-table-row bg-destructive/10",',
@@ -708,7 +708,7 @@
       '        "hx-get":     "/admin/invoices/" + inv.Ref + "/remind",',
       '        "hx-trigger": "dblclick",',
       '        "hx-target":  "#content",',
-      '    }',
+      '    }, nil',
       '}',
     ];
     const DEF = [['<tr class="ir-table-row"'], ['    data-row-id="1042">']];
@@ -868,7 +868,7 @@
     const codeEl = $('#liveCode'), lines = $('#liveLines');
     const CODE = [
       ['func GetOrdersTable() *OrderTable {'],
-      ['    return Table(gormdriver.New[Order]()).'],
+      ['    return Table(gormdriver.New[Order](db)).'],
       ['        ID("orders").'],
       ['        Live().', 'live'],
       ['        Columns('],
@@ -881,7 +881,7 @@
       ["// a webhook, a job, another user's save"],
       ['func markPaid(order *Order) {'],
       ['    db.Model(order).Update("Status", "paid")'],
-      ['    sse.GlobalBroker.UpdateByFEID("orders")', 'push'],
+      ['    app.Broker().UpdateByFEID("orders")', 'push'],
       ['}'],
     ];
     codeEl.innerHTML = CODE.map(([l, k]) => `<span class="ln"${k ? ` data-k="${k}"` : ''}>${hl(l) || ' '}</span>`).join('');
@@ -1002,7 +1002,7 @@
       await sleep(420);
       mutate();
       hot('push', true);
-      log('go', 'go', esc('sse.GlobalBroker.UpdateByFEID("orders")'));
+      log('go', 'go', esc('app.Broker().UpdateByFEID("orders")'));
       await sleep(320);
       viewers.forEach(v => log('sse', '→ ' + v.who, esc(FRAME)));
       await sleep(260);
@@ -1035,7 +1035,7 @@
       setStatus(1042, 'paid'); setStatus(1041, 'shipped'); changed = null;
       lines.innerHTML = '';
       log('ev', 'webhook', 'stripe · payment.succeeded · order 1042');
-      log('go', 'go', esc('sse.GlobalBroker.UpdateByFEID("orders")'));
+      log('go', 'go', esc('app.Broker().UpdateByFEID("orders")'));
       viewers.forEach(v => log('sse', '→ ' + v.who, esc(FRAME)));
       viewers.forEach(v => { log('get', v.who, `${esc(GET)} <b>200</b>`); render(v); });
     }

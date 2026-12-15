@@ -97,7 +97,7 @@ When the upload finishes, the live field posts the form. The `AfterStateUpdatedA
 The preview is a normal Iridium table under the form. Instead of a database driver it uses the slice driver, so it reads, filters, and edits that in-memory slice directly:
 
 ```go
-func Driver(userID uint) *slicedriver.SliceDriver[Candidate] {
+func Driver(userID string) *slicedriver.SliceDriver[Candidate] {
     d := For(userID) // this user's draft: its own Lines and lock
     return slicedriver.New(&d.Lines, &d.Mu).
         WithFilter("Status", func(c *Candidate, f driver.Filter) bool {
