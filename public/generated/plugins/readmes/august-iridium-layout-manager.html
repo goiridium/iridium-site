@@ -12,7 +12,7 @@ plugin to Iridium&#39;s HTMX + Alpine + templ stack.</p>
 The beauty of Go is its duck typing lets you mix and match your custom code into Iridium fairly easily.</p>
 <h2 id="heading-install">Install</h2>
 <pre><code class="hljs language-bash">go get github.com/goiridium/iridium-layout-manager@latest</code></pre>
-<p>This version needs Go 1.27 and Iridium v0.2.0-alpha.9 or newer. Iridium is in alpha, so
+<p>This version needs Go 1.27 and Iridium v0.4.0-alpha.1 or newer. Iridium is in alpha, so
 the plugin&#39;s API may change with it.</p>
 <h2 id="heading-quick-start">Quick start</h2>
 <pre><code class="hljs language-go"><span class="hljs-keyword">package</span> main
@@ -120,9 +120,9 @@ through its request and to an Iridium widget through its context&#39;s:</p>
 })
 
 chart.New[*ctxwidget.Widget](<span class="hljs-string">&quot;traffic&quot;</span>).
-    ChartDataFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxwidget.Widget)</span></span> <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]any {
+    ChartDataFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxwidget.Widget)</span></span> (<span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]any, <span class="hljs-type">error</span>) {
         <span class="hljs-keyword">if</span> layoutmgr.IsPreview(ctx.GetRequest()) {
-            <span class="hljs-keyword">return</span> sampleTraffic <span class="hljs-comment">// no query for the gallery</span>
+            <span class="hljs-keyword">return</span> sampleTraffic, <span class="hljs-literal">nil</span> <span class="hljs-comment">// no query for the gallery</span>
         }
         <span class="hljs-keyword">return</span> queryTraffic(ctx.GetRequest())
     })</code></pre>
@@ -158,7 +158,8 @@ block ID (<code>ctxkeys.FEIDOverride</code>), so a block can keep settings per i
     Reorderable(<span class="hljs-literal">true</span>).         <span class="hljs-comment">// enable drag-to-reorder</span>
     Resizable(<span class="hljs-literal">true</span>).           <span class="hljs-comment">// enable resize controls</span>
     SaveHook(myDBSave).        <span class="hljs-comment">// optional — persist to DB when Done is clicked</span>
-    LoadHook(myDBLoad)         <span class="hljs-comment">// optional — read the committed layout from DB</span></code></pre>
+    LoadHook(myDBLoad).        <span class="hljs-comment">// optional — read the committed layout from DB</span>
+    Authorize(auth.AllowWhen(isAdmin)) <span class="hljs-comment">// optional — an access check, as on any Iridium page</span></code></pre>
 <p>The toolbar (the page buttons, then Edit, or the edit controls) sits in the
 page header, at the right beside the title. When it wraps onto two rows, both
 keep to the right edge. A page with no title (<code>Title(&quot;&quot;)</code>, and no description)
@@ -262,10 +263,10 @@ not offered, and stored ones are ignored.</p>
 <h3 id="heading-persistence">Persistence</h3>
 <p>The plugin keeps each user&#39;s layouts in the server&#39;s memory, per page: the
 working draft that edits change, and the arrangement Done committed. Signed-in
-users are keyed by their user ID, so their layouts follow them from browser to
-browser; visitors who are not signed in get a key cookie (with Iridium&#39;s cookie
-options). There is no size limit, and one user&#39;s edits apply one after another,
-so edits sent at once all land.</p>
+users (whom the app&#39;s guard names) are keyed by their user ID, so their layouts
+follow them from browser to browser; visitors who are not signed in get a key
+cookie (with the app&#39;s cookie options). There is no size limit, and one user&#39;s
+edits apply one after another, so edits sent at once all land.</p>
 <p>Memory does not survive a restart, and is not shared between instances. To keep
 committed layouts, provide both hooks:</p>
 <pre><code class="hljs language-go"><span class="hljs-keyword">type</span> LoadHook <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(r *http.Request)</span></span> (LayoutState, <span class="hljs-type">error</span>)

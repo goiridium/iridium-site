@@ -24,7 +24,7 @@ configuration in your app.</li>
 <h2 id="heading-requirements">Requirements</h2>
 <ul>
 <li>Go 1.27 or newer</li>
-<li>Iridium v0.2.0-alpha.9 or newer. Iridium is in alpha, so the gallery&#39;s API may change with it.</li>
+<li>Iridium v0.4.0-alpha.1 or newer. Iridium is in alpha, so the gallery&#39;s API may change with it.</li>
 </ul>
 <h2 id="heading-install">Install</h2>
 <pre><code class="hljs language-sh">go get github.com/goiridium/iridium-widget-gallery</code></pre>
@@ -192,7 +192,7 @@ StatusBoard services, Checklist tasks, Timeline events, BarList rows and Stepper
 		gallery.NewAction(<span class="hljs-string">&quot;restart&quot;</span>).Icon(icons.RotateCw).Tooltip(<span class="hljs-string">&quot;Restart&quot;</span>).Ghost().IconOnly().
 			Confirm(<span class="hljs-string">&quot;Restart this service?&quot;</span>, <span class="hljs-string">&quot;Requests to it fail for a few seconds.&quot;</span>).
 			Can(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *gallery.ActionCtx)</span></span> <span class="hljs-type">bool</span> { <span class="hljs-keyword">return</span> isAdmin(ctx) }).
-			HiddenFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *gallery.ActionCtx)</span></span> <span class="hljs-type">bool</span> { <span class="hljs-keyword">return</span> ctx.Item() == <span class="hljs-string">&quot;Database&quot;</span> }).
+			HiddenFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *gallery.ActionCtx)</span></span> (<span class="hljs-type">bool</span>, <span class="hljs-type">error</span>) { <span class="hljs-keyword">return</span> ctx.Item() == <span class="hljs-string">&quot;Database&quot;</span>, <span class="hljs-literal">nil</span> }).
 			Callback(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *gallery.ActionCtx)</span></span> <span class="hljs-type">error</span> {
 				<span class="hljs-keyword">if</span> err := restartService(ctx.Item()); err != <span class="hljs-literal">nil</span> {
 					<span class="hljs-keyword">return</span> err
@@ -235,7 +235,7 @@ StatusBoard services, Checklist tasks, Timeline events, BarList rows and Stepper
 </tr>
 <tr>
 <td>returns an error</td>
-<td>shows Iridium&#39;s error toast; the error is logged, never shown to the user</td>
+<td>shows Iridium&#39;s error toast; the error is logged and reaches the app&#39;s <code>ErrorReporter</code>, never the user</td>
 </tr>
 </tbody></table>
 <p><code>ActionCtx</code> is Iridium&#39;s widget context (the request, the user, the panel path, <code>Redirect</code>, <code>Reload</code>,

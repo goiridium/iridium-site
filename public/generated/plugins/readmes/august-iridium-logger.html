@@ -26,7 +26,7 @@
 <p>The browser bundle is framework-light. It does not require React, an iframe, a separate application, or a CDN dependency.</p>
 <h2 id="heading-installation">Installation</h2>
 <pre><code class="hljs language-sh">go get github.com/goiridium/iridium-logger</code></pre>
-<p>This version needs Go 1.27 and Iridium <code>v0.2.0-alpha.9</code> or newer, which ships HTMX 4.</p>
+<p>This version needs Go 1.27 and Iridium <code>v0.4.0-alpha.1</code> or newer.</p>
 <p>The compiled JavaScript and CSS are embedded in the Go package. Applications using the plugin do not need to run npm. npm is only required when developing the plugin&#39;s frontend assets.</p>
 <h2 id="heading-basic-usage">Basic usage</h2>
 <p>Create a handler with server-owned log sources, add the field to an Iridium form, and register the stream route on the page&#39;s scoped mux:</p>
@@ -79,9 +79,8 @@ page := pages.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <p>Use <code>Directory</code> and <code>SourceFn</code> on the field to resolve the selected filename from the current form request:</p>
 <pre><code class="hljs language-go">iridiumlogs.New[Model](<span class="hljs-string">&quot;RuntimeLogs&quot;</span>, <span class="hljs-string">&quot;/admin/logs/stream&quot;</span>).
 	Directory(<span class="hljs-string">&quot;logs&quot;</span>).
-	SourceFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxform.Field[Model])</span></span> <span class="hljs-type">string</span> {
-		filename, _ := ctx.Get(<span class="hljs-string">&quot;File&quot;</span>)
-		<span class="hljs-keyword">return</span> filename
+	SourceFn(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxform.Field[Model])</span></span> (<span class="hljs-type">string</span>, <span class="hljs-type">error</span>) {
+		<span class="hljs-keyword">return</span> ctx.Get(<span class="hljs-string">&quot;File&quot;</span>)
 	})</code></pre>
 <p>Directory selection is intentionally narrow. Only regular direct children are accepted. Nested paths, <code>..</code>, missing files, directories, and symbolic links are rejected.</p>
 <h3 id="heading-handler-limits">Handler limits</h3>
@@ -154,11 +153,12 @@ page := pages.NewPanelFormPage[LogPage](<span class="hljs-string">&quot;Logs&quo
 <li><code>WithoutANSI()</code> strips ANSI sequences and renders plain text.</li>
 <li><code>Label(label)</code>, <code>Description(description)</code>, <code>ColumnSpan(columns)</code>, and <code>HiddenFn(fn)</code> use the normal Iridium field behaviour.</li>
 </ul>
+<p>Every <code>Fn</code> callback returns its value and an error, as Iridium&#39;s own field callbacks do: <code>SourceFn(func(ctx *ctxform.Field[T]) (string, error))</code>. An error fails the request, which answers with Iridium&#39;s error page or toast instead of rendering the viewer.</p>
 <p>The viewer does not render a submitted input and never writes log entries to the form model.</p>
 <h2 id="heading-run-the-demo">Run the demo</h2>
 <p>The repository includes a small showcase application in <code>demo/</code>. It creates a temporary log file, appends sample output, and serves the viewer at <code>http://localhost:8899/demo/logs</code>:</p>
 <pre><code class="hljs language-sh">go run ./demo</code></pre>
-<p>The demo is intended for local evaluation and screenshots. Its authentication middleware is deliberately permissive and must not be used as an application security example.</p>
+<p>The demo is intended for local evaluation and screenshots. Its guard signs every request in as a demo user, which is deliberately permissive and must not be used as an application security example.</p>
 <h2 id="heading-log-rendering">Log rendering</h2>
 <p>Each incoming line is retained as raw text and as a plain-text version with ANSI sequences removed. Lines containing key/value fields are inspected for common logging fields:</p>
 <pre><code class="hljs language-text">time=2026-07-24T15:04:05Z level=INFO msg=&quot;worker started&quot;</code></pre>
