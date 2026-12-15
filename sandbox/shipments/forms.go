@@ -101,7 +101,7 @@ func GetCreateForm() *ShipmentForm {
 			data = append([]Shipment{*m}, data...)
 			mu.Unlock()
 			notification.New("Shipment created").Description(m.Ref + " is at the top of the table.").Success().Send(ctx)
-			changed()
+			changed(ctx)
 			return nil
 		})
 }
@@ -143,7 +143,7 @@ func GetReassignForm() *ShipmentForm {
 				_ = updateByID(id, func(s *Shipment) { s.Carrier = carrier })
 			}
 			notification.New(plural(len(ids)) + " moved").Description("Now shipping with " + carrier + ".").Icon(icons.Check).Success().Send(ctx)
-			changed()
+			changed(ctx)
 			return nil
 		})
 }

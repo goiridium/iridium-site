@@ -5,6 +5,7 @@
 package main
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/goiridium/iridium-icons/icon/icons"
@@ -19,7 +20,7 @@ import (
 	"github.com/goiridium/iridium-site/sandbox/shipments"
 )
 
-func newHandler() http.Handler {
+func newHandler() (http.Handler, error) {
 	cfg := iridiumconfig.New()
 	cfg.AppName = "Iridium"
 	cfg.InternalLogLevel = iridiumconfig.LogLevelError
@@ -43,26 +44,37 @@ func newHandler() http.Handler {
 	// The site's accent, added the way an app adds its own theme.
 	asset.Register(asset.CSSURL("site-theme", "/sandbox/rt/theme.css"))
 
+	app, err := iridium.NewApp(cfg)
+	if err != nil {
+		return nil, err
+	}
 	mux := http.NewServeMux()
-	iridium.NewApp(cfg).
-		RegisterPanels(panel.New(mux).
-			ID("sandbox").
-			Path("sandbox").
-			PanelItems(
-				shipments.PanelTablePage("shipments", shipments.GetShipmentsTable()).
-					NavLabel("Shipments").
-					NavIcon(icons.Truck).
-					Title("").
-					Description("").
-					NoVerticalPadding().
-					ContentSize(enum.PageSize12Xl),
-				// The CSV import from the blog post on events and custom routes.
-				importpage.NewImportPage(),
-			).
-			HideTopBar().
-			PanelMiddleware(middleware.Spa)).
+	app.RegisterPanels(panel.New(mux).
+		ID("sandbox").
+		Path("sandbox").
+		PanelItems(
+			shipments.PanelTablePage("shipments", shipments.GetShipmentsTable()).
+				NavLabel("Shipments").
+				NavIcon(icons.Truck).
+				Title("").
+				Description("").
+				NoVerticalPadding().
+				ContentSize(enum.PageSize12Xl),
+			// The CSV import from the blog post on events and custom routes.
+			importpage.NewImportPage(),
+		).
+		HideTopBar().
+		PanelMiddleware(middleware.Spa)).
 		Initialize(mux)
-	return mux
+	// The bridge serves the mux itself rather than through app.Serve, so give
+	// every request the app (its config, broker and callback errors).
+	return app.Middleware(mux), nil
 }
 
-func main() { serve(newHandler()) }
+func main() {
+	h, err := newHandler()
+	if err != nil {
+		log.Fatal(err)
+	}
+	serve(h)
+}

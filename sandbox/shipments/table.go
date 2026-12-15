@@ -81,7 +81,7 @@ func GetShipmentsTable() *ShipmentTable {
 				ConfirmationMessage("Puts back the 400 generated shipments.").
 				Callback(func(ctx *ctxtable.Table[Shipment]) error {
 					Reset()
-					changed()
+					changed(ctx)
 					notification.New("Demo reset").Description("400 shipments, as new.").Success().Send(ctx)
 					return nil
 				}),
@@ -286,7 +286,7 @@ func setStatus(ctx ctxbase.CustomContext, rows []Shipment, status, verb string) 
 		}
 	}
 	notification.New(plural(len(rows)) + " " + verb).Icon(icons.Check).Success().Send(ctx)
-	changed()
+	changed(ctx)
 	return nil
 }
 
@@ -299,13 +299,16 @@ func remove(ctx ctxbase.CustomContext, rows []Shipment) error {
 	data = slices.DeleteFunc(data, func(s Shipment) bool { return ids[s.ID] })
 	mu.Unlock()
 	notification.New(plural(len(rows)) + " deleted").Icon(icons.Trash2).Danger().Send(ctx)
-	changed()
+	changed(ctx)
 	return nil
 }
 
 // changed refreshes every open copy of the live table, keeping each one's
-// scroll position, search and filters.
-func changed() { sse.GlobalBroker.UpdateByFEID(FEID) }
+// scroll position, search and filters. The broker is the app's, which the
+// request carries.
+func changed(ctx ctxbase.CustomContext) {
+	sse.From(ctxbase.RequestContext(ctx)).UpdateByFEID(FEID)
+}
 
 func updateByID(id string, fn func(*Shipment)) error {
 	mu.Lock()
