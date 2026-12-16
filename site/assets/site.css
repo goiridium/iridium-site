@@ -109,8 +109,7 @@ nav.site { height: 64px; display: flex; align-items: center; justify-content: sp
 .hero h1 { font-size: clamp(44px, 6.6vw, 92px); line-height: 1; letter-spacing: -.035em; font-weight: 500; margin: 26px 0 28px; }
 .hero h1 .line { display: block; padding-bottom: .04em; }
 /* the facts under the editor */
-.hero-since { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 20px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
-.hero-since b { color: var(--ink); font-weight: 600; } .hero-since i { color: var(--ink-3); margin: 0 4px; font-style: normal; }
+.hero-since { margin-top: 20px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
 /* under "Get started": what it needs and what it's built on */
 .reqs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; margin-top: 40px; }
 .reqs div { padding: 12px 0; border-top: 1px solid var(--line-2); }
