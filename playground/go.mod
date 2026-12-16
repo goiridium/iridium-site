@@ -3,7 +3,7 @@ module github.com/goiridium/iridium-site/playground
 go 1.27.2
 
 require (
-	github.com/goiridium/iridium v0.4.0-alpha.1
+	github.com/goiridium/iridium v0.4.0-alpha.2
 	github.com/goiridium/iridium-icons v1.2.0
 	github.com/traefik/yaegi v0.16.3
 	golang.org/x/tools v0.52.0
