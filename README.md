@@ -62,6 +62,8 @@ python3 -m http.server 4317 --bind 127.0.0.1
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=10000 --window-size=1200,630 --screenshot="$PWD/public/og-image.png" "http://127.0.0.1:4317/scripts/og/og.html"
 ```
 
-`scripts/og/og-light.html` is the earlier light card, and `og-dark-a.html` / `og-dark-b.html` are dark drafts without the panel.
+`scripts/og/og-light.html` is the earlier light card, and `og-dark-a.html` / `og-dark-b.html` are dark drafts without the panel; `og-dark-c.html` is the teal card used before the black-and-white redesign.
+
+`public/shipments-dark.webp` and `shipments-light.webp`, shown behind "Open the shipments table", are stills of the real table: `npm run build && node scripts/shipments-poster.mjs` retakes them (needs Playwright and `cwebp`).
 
 `public/favicon.svg` is the source for `favicon-32.png` and `apple-touch-icon.png`.

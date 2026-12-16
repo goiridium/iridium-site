@@ -1,16 +1,10 @@
 <link rel="stylesheet" href="{{playground.css}}">
 <section class="section pg-page" aria-labelledby="pg-h">
   <div class="wrap">
-    <div class="sec-h"><div class="sec-n">Playground</div><div><h1 class="h2" id="pg-h">Build a form and a table in Go <span class="mute">and watch Iridium render them.</span></h1><p class="sec-lede">The code on the left runs in your browser: a Go interpreter reads it, and Iridium, compiled to WebAssembly, serves the pages on the right from a service worker. Watch a form and a table get built, then change anything: the editor completes Iridium's API as you type. Every click in the panel makes the same request it would make to a Go server.</p></div></div>
+    <div class="sec-h"><h1 class="h2" id="pg-h">Build a form and a table in Go and watch Iridium render them.</h1><p class="sec-lede">The code on the left runs in your browser: a Go interpreter reads it, and Iridium, compiled to WebAssembly, serves the pages on the right from a service worker. Watch a form and a table get built, then change anything: the editor completes Iridium's API as you type. Every click in the panel makes the same request it would make to a Go server.</p></div>
 
     <!-- pg:start (also the landing page's hero, see scripts/build.mjs) -->
-    <div class="pg-callout" id="pgCallout">
-      <div>
-        <p class="pg-kick"><i class="dot" aria-hidden="true"></i>Live Go editor<span class="pg-exp" title="Go runs through an interpreter and Iridium is compiled to WebAssembly, so some Go that builds normally may not run here.">experimental</span></p>
-        <p class="pg-lede"><b>Watch it build, then change anything.</b> The code compiles and the panel re-renders as you type, with completions for Iridium's API.</p>
-      </div>
-      <button class="btn" type="button" id="pgTypeNow">Write your own code <span aria-hidden="true">→</span></button>
-    </div>
+    <p class="pg-kick">Live Go editor<span class="pg-exp" title="Go runs through an interpreter and Iridium is compiled to WebAssembly, so some Go that builds normally may not run here.">experimental</span></p>
     <div class="forge pg" id="pg">
       <div class="steps pg-steps" id="pgSteps" role="tablist" aria-label="Build steps"></div>
       <div class="code">
@@ -30,7 +24,6 @@
           </div>
         </div>
         <div class="ed-term pg-term" id="pgTerm" aria-live="polite" hidden></div>
-        <button class="pg-chip" type="button" id="pgChip"><span aria-hidden="true">✎</span> <span id="pgChipT">Click to write your own code</span></button>
       </div>
       <div class="ui">
         <div class="pane-h">
@@ -38,7 +31,7 @@
           <span class="real" id="pgVer" title="Iridium compiled to WebAssembly, running in this tab">iridium</span>
         </div>
         <div class="pg-stage">
-          <iframe id="pgFrame" title="The pages your code builds, served by Iridium in your browser"></iframe>
+          <div class="pg-fit"><iframe id="pgFrame" title="The pages your code builds, served by Iridium in your browser"></iframe></div>
           <div class="pg-boot" id="pgBoot">
             <div class="pg-boot-bar"><i id="pgBootBar"></i></div>
             <p id="pgBootMsg">Downloading Iridium…</p>

@@ -4,7 +4,7 @@
   const html = document.documentElement;
   const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
 
-  // theme: light by default, <html data-theme="dark"> when the visitor picks dark
+  // theme: dark by default, <html data-theme="light"> when the visitor picks light
   document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
     const next = html.dataset.theme === 'light' ? 'dark' : 'light';
     html.dataset.theme = next;

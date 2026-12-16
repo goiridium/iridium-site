@@ -1,7 +1,7 @@
 /* /playground: the editor, the live form and the changes to try. Builds on the
    home page's forge (site.css): .forge, .steps, .code, .editor, .ui, .forge-foot. */
 .pg-page { padding-top: 56px; }
-.pg { margin-top: 36px; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.pg { margin-top: 16px; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
 .pg-steps { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .pg-steps .step { cursor: pointer; padding-left: 12px; padding-right: 10px; column-gap: 7px; }
 .pg-steps .step .what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -31,13 +31,17 @@
 .pg-term .ok { color: #7dd3a0; }
 
 /* The live form */
-.pg-stage { position: relative; flex: 1; min-height: 420px; background: var(--bg); overflow: clip; }
+/* a fixed height: the pages it shows differ in height, and following them would move
+   everything below while someone reads it. Taller ones scroll in here. */
+.pg-stage { position: relative; flex: 1 0 auto; height: 540px; background: var(--bg); overflow: hidden auto; scrollbar-width: none; }
 /* clip, not hidden: focus inside the scaled frame would scroll a hidden box sideways */
 .forge.pg { overflow: clip; }
 #pgFrame { transform-origin: 0 0; max-width: none; }
-.pg-stage iframe { display: block; width: 100%; height: 560px; border: 0; background: var(--bg); }
+/* the size the scaled-down frame shows at, so the pane has nothing more to scroll */
+.pg-fit { min-height: 100%; overflow: clip; }
+.pg-stage iframe { display: block; width: 100%; height: 540px; border: 0; background: var(--bg); }
 .pg-boot { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center;
-  background: radial-gradient(ellipse 70% 70% at 50% 0%, var(--light), transparent 70%), var(--bg-3); transition: opacity .4s; }
+  background: var(--bg-3); transition: opacity .4s; }
 .pg-boot.gone { opacity: 0; pointer-events: none; }
 .pg-boot p { margin: 0; max-width: 360px; color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
 .pg-boot #pgBootMsg { color: var(--ink); font-weight: 600; font-family: var(--mono); font-size: 12.5px; }
@@ -48,13 +52,15 @@
 /* What the form saved, as the Go value */
 .pg-got { border-top: 1px solid var(--line); background: var(--ed-bg); color: var(--ed-ink); font-family: var(--mono); font-size: 12px; }
 .pg-got-h { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--ed-line); color: var(--ed-mute); font-size: 11.5px; }
-.pg-got-h #pgGotN { color: var(--ed-acc); }
-.pg-got .sp-src { margin: 0; padding: 10px 14px; line-height: 1.7; min-height: 5.6em; max-height: 220px; overflow: auto; white-space: pre; tab-size: 4; }
+.pg-got-h span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* one line, so the count appearing moves nothing */
+.pg-got-h #pgGotN { color: var(--ed-acc); flex: none; }
+.pg-got .sp-src { margin: 0; padding: 10px 14px; line-height: 1.7; height: 112px; overflow: auto; white-space: pre; tab-size: 4; }
 .pg-got.flash .sp-src { animation: pg-flash 1.2s ease-out; }
 @keyframes pg-flash { from { background: color-mix(in srgb, var(--ed-acc) 16%, transparent); } }
 
 /* Changes to try */
 .pg-play { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-top: 18px; }
+.pg-play[inert] { opacity: .5; }
 .pg-tries { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pg-try-l { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-right: 4px; }
 .pg-try { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 12px; border: 1px solid var(--line-2); border-radius: 9px;
@@ -115,29 +121,11 @@ kbd { font-family: var(--mono); font-size: .85em; padding: 1px 5px; border: 1px 
 .pg-ac .doc code { display: block; white-space: pre-wrap; word-break: break-word; color: var(--ed-ink); }
 .pg-ac .doc p { margin: 4px 0 0; font-family: var(--sans, system-ui); color: var(--ed-mute); }
 
-/* above the editor: what it is, and the way in */
-.pg-callout { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin: 0 0 18px; }
-.pg-kick { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--acc-text); }
-.pg-kick .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); }
-.pg-lede { margin: 0; max-width: 64ch; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); }
-.pg-lede b { color: var(--ink); font-weight: 600; }
-.pg-callout .btn { flex: none; }
+/* above the editor: what it is */
+.pg-kick { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 16px; font: 600 15px/1.2 var(--sans); color: var(--acc-text); }
 .pg .code { position: relative; }
-.pg-chip { position: absolute; right: 16px; bottom: 16px; z-index: 5; display: inline-flex; gap: 6px; align-items: center; padding: 7px 12px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--ed-acc); background: color-mix(in srgb, var(--ed-acc) 18%, var(--ed-bg)); color: var(--ed-ink); font: 600 12.5px/1 var(--mono);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ed-acc) 60%, transparent); animation: pg-pulse 2.2s ease-out infinite; }
-.pg-chip[hidden] { display: none; }
-.pg-chip:hover { background: color-mix(in srgb, var(--ed-acc) 30%, var(--ed-bg)); }
-@keyframes pg-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ed-acc) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px transparent; } }
-@media (prefers-reduced-motion: reduce) { .pg-chip { animation: none; } }
-@media (max-width: 700px) {
-  .pg-callout { flex-direction: column; align-items: stretch; gap: 16px; }
-  .pg-callout .btn { justify-content: center; }
-}
-
 /* as the landing page's hero */
-.hero .pg-callout { margin-top: 28px; }
-.pg-exp { margin-left: 2px; padding: 3px 6px; border: 1px solid var(--line-2); border-radius: 4px; color: var(--ink-3); font-size: 10.5px; letter-spacing: .06em; cursor: help; }
+.pg-exp { margin-left: 2px; padding: 3px 6px; border: 1px solid var(--line-2); border-radius: 4px; color: var(--ink-3); font: 500 12.5px/1 var(--sans); cursor: help; }
 
 /* the landing page: make the recording live */
 .pg-pop { position: absolute; z-index: 30; left: 50%; top: 96px; transform: translateX(-50%); width: min(440px, calc(100% - 32px)); padding: 18px 18px 16px;
@@ -158,12 +146,12 @@ kbd { font-family: var(--mono); font-size: .85em; padding: 1px 5px; border: 1px 
 .pg-pop[data-state="loading"] .pg-pop-btns { display: none; }
 @keyframes pg-pop-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .pg-pop { animation: none; } }
-/* the hero: the replay starts right under the datasheet */
+/* the hero: the replay starts right under the buttons */
 .pg-host { margin-top: 56px; }
 /* wider than the page's column when the screen has room: the code and the
    panel both get space, the rest of the page keeps its width */
 @media (min-width: 1240px) {
-  .pg-callout, .forge.pg, .pg-play {
+  .forge.pg, .pg-play {
     width: min(1720px, calc(100vw - 64px));
     margin-left: calc(50% - min(860px, 50vw - 32px));
   }

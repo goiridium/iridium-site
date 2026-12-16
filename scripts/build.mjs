@@ -92,7 +92,7 @@ const ICON = {
 
 /* ---------------- layout ---------------- */
 
-const THEME_INIT = "(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('ir-theme')}catch(e){}d.setAttribute('data-theme',t==='dark'?'dark':'light');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('js')})();";
+const THEME_INIT = "(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('ir-theme')}catch(e){}d.setAttribute('data-theme',t==='light'?'light':'dark');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('js')})();";
 
 function head({ title, description, urlPath, type = 'website', noindex = false, feed = false }, assets) {
   const url = SITE.url + (urlPath === '/' ? '/' : urlPath);
@@ -104,7 +104,7 @@ function head({ title, description, urlPath, type = 'website', noindex = false, 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
-${feed ? `<link rel="alternate" type="application/rss+xml" title="Iridium blog" href="${SITE.url}/blog/feed.xml">\n` : ''}<meta name="theme-color" content="#eceef1">
+${feed ? `<link rel="alternate" type="application/rss+xml" title="Iridium blog" href="${SITE.url}/blog/feed.xml">\n` : ''}<meta name="theme-color" content="#080808">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -123,7 +123,7 @@ ${feed ? `<link rel="alternate" type="application/rss+xml" title="Iridium blog" 
 <script>${THEME_INIT}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..700&amp;display=swap">
 <link rel="stylesheet" href="${assets['site.css']}">
 </head>`;
 }
@@ -238,10 +238,9 @@ function directory(list) {
     { key: 'community', title: 'Community', note: 'Built and maintained by developers.', list: community },
   ].filter(g => g.list.length);
   return `<header class="page-hero compact">
-  <div class="grid-bg"></div>
   <div class="wrap">
     <div>
-      <div class="eyebrow"><span class="dot"></span>Plugin directory <span class="sep">/</span> ${n} plugin${n === 1 ? '' : 's'}</div>
+      <div class="eyebrow">Plugin directory <span class="sep">/</span> ${n} plugin${n === 1 ? '' : 's'}</div>
       <h1 class="page-title">Plugins</h1>
       <p class="lede">Fields, pages, widgets and drivers built for Iridium. Plugins are plain Go modules: <b>go get one and drop it into your panel.</b></p>
     </div>
@@ -290,7 +289,6 @@ async function detail(p, index) {
   const links = authorLinks(p.author);
   const hasShot = p.previewImage || p.previewImageDark;
   return `<header class="page-hero">
-  <div class="grid-bg"></div>
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/plugins">Plugins</a><span aria-hidden="true">/</span><span>${esc(p.author.name)}</span><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span></nav>
     <div class="detail-head">
@@ -382,9 +380,8 @@ async function loadPosts() {
 
 function blogIndex(posts) {
   return `<header class="page-hero">
-  <div class="grid-bg"></div>
   <div class="wrap">
-    <div class="eyebrow"><span class="dot"></span>Blog <span class="sep">/</span> <a href="/blog/feed.xml">RSS</a></div>
+    <div class="eyebrow">Blog <span class="sep">/</span> <a href="/blog/feed.xml">RSS</a></div>
     <h1 class="page-title">Blog</h1>
     <p class="lede">Announcements and write-ups about Iridium.</p>
   </div>
@@ -402,7 +399,6 @@ ${posts.map(p => `    <li><article>
 
 function blogPost(p) {
   return `<header class="page-hero post-hero">
-  <div class="grid-bg"></div>
   <div class="wrap post-wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.title)}</span></nav>
     <h1 class="post-title">${esc(p.title)}</h1>
@@ -440,11 +436,10 @@ ${posts.map(p => `  <item>
 
 function notFound() {
   return `<div class="nf">
-  <div class="grid-bg"></div>
   <div class="wrap nf-in">
     <div class="nf-tile" aria-hidden="true"><span class="z">404</span><span class="sym">Nf</span><span class="nm">Not found</span><span class="cfg" id="nf-path">GET /</span></div>
     <div>
-      <div class="eyebrow"><span class="dot"></span>Error 404</div>
+      <div class="eyebrow">Error 404</div>
       <h1>This page doesn't exist.</h1>
       <p>It may have moved, or the link might be wrong. Plugin pages live under <code>/plugins</code>.</p>
       <div class="ctas"><a class="btn primary" href="/">Go home</a><a class="btn" href="/plugins">Browse plugins</a><a class="btn" href="${SITE.docs}">Read the docs</a></div>

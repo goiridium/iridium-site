@@ -1,38 +1,15 @@
 <header class="hero" id="top">
-  <div class="grid-bg"></div>
   <div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <div class="eyebrow rise" style="--d:0ms"><span class="dot"></span>Admin UI framework for Go <span class="sep">/</span> SaaS or on-prem <span class="sep">/</span> MIT <span class="tag">alpha</span></div>
-        <h1><span class="line rise" style="--d:60ms">Admin panels</span><span class="line hot rise" style="--d:140ms">in plain Go.</span></h1>
-        <p class="lede rise" style="--d:220ms">Write a reactive front-end directly in Go, built on htmx and Alpine.js: forms, tables and pages, compiled with the rest of your app into a single binary. <b>No JavaScript to write, no SPA, no node_modules, nothing fetched from the internet.</b> Ship it as a hosted SaaS or install it on a customer's own machine.</p>
-        <div class="ctas rise" style="--d:300ms">
-          <a class="btn primary" href="https://docs.goiridium.dev">Get started →</a>
-          <a class="btn" href="https://demo.goiridium.dev/admin/login" target="_blank" rel="noopener">Live demo</a>
-          {{install}}
-        </div>
+    <div class="hero-top">
+      <div class="eyebrow rise" style="--d:0ms">Admin UI framework for Go <span class="sep">/</span> SaaS or on-prem <span class="sep">/</span> MIT <span class="tag">alpha</span></div>
+      <h1><span class="line rise" style="--d:60ms">Admin panels</span><span class="line rise" style="--d:140ms">in plain Go.</span></h1>
+      <p class="lede rise" style="--d:220ms">Write a reactive front-end directly in Go, built on htmx and Alpine.js: forms, tables and pages, compiled with the rest of your app into a single binary. <b>No front-end build step, no web framework, no database or ORM required, and nothing fetched from the internet.</b> Ship it as a hosted SaaS or install it on a customer's own machine.</p>
+      <div class="ctas rise" style="--d:300ms">
+        <a class="btn primary" href="https://docs.goiridium.dev">Get started →</a>
+        <a class="btn" href="https://demo.goiridium.dev/admin/login" target="_blank" rel="noopener">Live demo</a>
+        {{install}}
       </div>
-      <div class="hero-side">
-        <div class="since-card rise" style="--d:340ms">
-          <div class="sc-k">Developed in Toronto since</div>
-          <div class="sc-v">mid-2025</div>
-          <div class="sc-s"><b>3,300+</b> commits <span>·</span> <b>49</b> releases <span>·</span> <b>1,500+</b> tests</div>
-        </div>
-        <div class="datasheet rise" style="--d:380ms">
-          <div class="ds-h"><span>Datasheet</span><b>Ir · 77</b></div>
-          <dl>
-            <div class="ds-r"><dt>Language</dt><dd>Go 1.27+</dd></div>
-            <div class="ds-r"><dt>Rendering</dt><dd>Server-side · templ</dd></div>
-            <div class="ds-r"><dt>Interactivity</dt><dd>htmx + Alpine.js</dd></div>
-            <div class="ds-r"><dt>Styling</dt><dd>Tailwind · shadcn themes</dd></div>
-            <div class="ds-r"><dt>Data</dt><dd>GORM, slices or a custom source</dd></div>
-            <div class="ds-r"><dt>Deploy</dt><dd>One binary · no runtime</dd></div>
-            <div class="ds-r"><dt>Targets</dt><dd>Windows · Linux · macOS · ARM</dd></div>
-            <div class="ds-r"><dt>Network</dt><dd>Works air-gapped</dd></div>
-            <div class="ds-r"><dt>License</dt><dd>MIT</dd></div>
-          </dl>
-        </div>
-      </div>
+      <p class="hero-since rise" style="--d:360ms"><span>Developed in Toronto since mid-2025</span> <span><b>3,300+</b> commits <i>·</i> <b>49</b> releases <i>·</i> <b>1,500+</b> tests</span></p>
     </div>
 
     <!-- The live demo: code on the left builds a panel on the right. The panel is
@@ -61,14 +38,13 @@
   </div>
 </header>
 
-<!-- ============ 01 WHY ============ -->
+<!-- ============ WHY ============ -->
 <section class="section" id="why" aria-labelledby="why-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">01 / Why Iridium</div><div><h2 class="h2" id="why-h">Admin UI as Go code <span class="mute">rendered on the server.</span></h2><p class="sec-lede">Your admin UI lives in the same Go code as the rest of your app, so there's no API between them to design, version and keep in sync.</p></div></div>
+    <div class="sec-h reveal"><h2 class="h2" id="why-h">Admin UI as Go code, rendered on the server.</h2><p class="sec-lede">Your admin UI lives in the same Go code as the rest of your app, so there's no API between them to design, version and keep in sync.</p></div>
     <div class="specs">
 
       <article class="spec reveal">
-        <div class="id">Ir-01 · typed</div>
         <div><h3>Your UI is Go code</h3><p>Forms and tables are fluent, generic builders. Callbacks receive your real model, so a typo in <code>ctx.Model.Role</code> fails <code>go build</code> instead of failing in production.</p></div>
         <div class="sp sp-typed" id="spTyped" aria-hidden="true">
           <div class="sp-bar"><span>users_table.go</span><span class="sp-live">live</span></div>
@@ -81,7 +57,6 @@
       </article>
 
       <article class="spec reveal">
-        <div class="id">Ir-02 · reactive</div>
         <div><h3>Reactive forms without JavaScript</h3><p>Mark a field <code>.Live()</code> and the browser posts the form whenever it changes. Your Go callbacks decide what the form looks like now, and htmx morphs the result in place.</p></div>
         <div class="sp" id="spReact" aria-hidden="true">
           <div class="sp-bar"><span>browser ⇄ server</span><span class="sp-live">live</span></div>
@@ -97,7 +72,6 @@
       </article>
 
       <article class="spec reveal">
-        <div class="id">Ir-03 · themeable</div>
         <div><h3>Any shadcn theme, plus plugins</h3><p>Iridium's look is shadcn tokens: drop in a theme, or register several and let users switch at runtime. Plugins are plain Go modules — fields, pages, widgets or drivers you <code>go get</code>. <a href="/plugins" style="color:var(--acc-text)">Browse plugins →</a></p></div>
         <div class="sp" id="spOpen" aria-hidden="true">
           <div class="sp-bar"><span>themes + plugins</span><span class="sp-live">live</span></div>
@@ -115,12 +89,14 @@
       </article>
 
       <article class="spec reveal">
-        <div class="id">Ir-04 · overridable</div>
         <div><h3>Extend any component in place</h3><p>When you need behaviour Iridium doesn't ship, add it in place: your own classes, styles, Alpine.js and <code>hx-*</code> attributes go straight onto any field, column, row, action or page. Where yours and Iridium's clash, yours wins. <a href="#swap" style="color:var(--acc-text)">Replace whole components →</a></p></div>
-        <div class="sp sp-typed sp-attr" id="spAttr" aria-hidden="true">
-          <div class="sp-bar"><span>product_form.go</span><span class="sp-live">live</span></div>
-          <div class="sp-src" id="atSrc"></div>
-          <div class="sp-out"><div class="sp-out-h">renders (trimmed)</div><div class="sp-src" id="atOut"></div></div>
+        <div>
+          <div class="sp sp-typed sp-attr" id="spAttr" aria-hidden="true">
+            <div class="sp-bar"><span>product_form.go</span><span class="sp-live">live</span></div>
+            <div class="sp-src" id="atSrc"></div>
+            <div class="sp-out"><div class="sp-out-h">renders (trimmed)</div><div class="sp-src" id="atOut"></div></div>
+          </div>
+          <p class="spec-link"><a href="/blog/why-we-chose-htmx">Why we chose htmx + Alpine.js&nbsp;→</a></p>
         </div>
       </article>
 
@@ -128,15 +104,17 @@
   </div>
 </section>
 
-<!-- ============ 02 TRY ============ -->
+<!-- ============ TRY ============ -->
 <section class="section" id="try" aria-labelledby="try-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">02 / A full table</div><div><h2 class="h2" id="try-h">What a finished table looks like. <span class="mute">One Go file.</span></h2><p class="sec-lede">400 shipments with infinite scroll, bulk actions, a right-click menu, filters, and editing in a modal or straight in the cell. Open it and use it, then read the Go that describes all of it.</p></div></div>
+    <div class="sec-h reveal"><h2 class="h2" id="try-h">What a finished table looks like.</h2><p class="sec-lede">400 shipments with infinite scroll, bulk actions, a right-click menu, filters, and editing in a modal or straight in the cell. Open it and use it, then read the Go that describes all of it.</p></div>
     <div class="try reveal">
       <div class="browser try-browser">
         <div class="browser-h"><span class="who">shipments</span><span class="url">service worker · /sandbox/shipments</span><span class="st" id="tryState">not started</span></div>
         <div class="try-stage" id="tryStage">
           <div class="try-poster" id="tryPoster">
+            <img class="only-dark" src="/shipments-dark.webp" alt="" loading="lazy">
+            <img class="only-light" src="/shipments-light.webp" alt="" loading="lazy">
             <button class="btn primary" type="button" id="tryStart">Open the shipments table</button>
             <p>A <span id="trySize">7.4 MB</span> download.</p>
             <p class="try-err" id="tryErr" hidden></p>
@@ -159,14 +137,14 @@
         <div class="live-log try-log" aria-live="off"><div class="live-log-h"><span>requests Iridium made</span><span id="tryCount">0</span></div><ol id="tryLines"></ol></div>
       </div>
     </div>
-    <details class="code-card try-code reveal" open><summary class="cc-h"><span>shipments/table.go <span class="try-code-tag">abridged</span></span><span class="try-code-toggle"><span class="show">Show the Go behind this table</span><span class="hide">Hide the code</span></span></summary><div class="cc-src" id="tryCode"></div></details>
+    <details class="code-card try-code reveal"><summary class="cc-h"><span>shipments/table.go <span class="try-code-tag">abridged</span></span><span class="try-code-toggle"><span class="show">Show the Go behind this table</span><span class="hide">Hide the code</span></span></summary><div class="cc-src" id="tryCode"></div></details>
   </div>
 </section>
 
-<!-- ============ 03 DATA ============ -->
+<!-- ============ DATA ============ -->
 <section class="section" id="data" aria-labelledby="data-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">03 / Your data</div><div><h2 class="h2" id="data-h">Any data source. <span class="mute">No database required.</span></h2><p class="sec-lede">Tables and forms read and write through a driver. Iridium ships drivers for Go slices and GORM.</p></div></div>
+    <div class="sec-h reveal"><h2 class="h2" id="data-h">Any data source. No database required.</h2><p class="sec-lede">Tables and forms read and write through a driver. Iridium ships drivers for Go slices and GORM.</p></div>
     <div class="box reveal">
       <div><h3>Swap drivers per request</h3><p><code>DriverFn</code> picks the driver from each request, so every tenant or user can get their own data source.</p></div>
       <div><h3>Or no driver at all</h3><p>A form can read and write a Go struct in memory directly, such as your app's settings.</p></div>
@@ -177,10 +155,10 @@
   </div>
 </section>
 
-<!-- ============ 04 AGENTS ============ -->
+<!-- ============ AGENTS ============ -->
 <section class="section" id="agents" aria-labelledby="agents-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">04 / Reviewable</div><div><h2 class="h2" id="agents-h">Small diffs <span class="mute">easy to review.</span></h2><p class="sec-lede">A screen is a few lines of typed Go that say what's on the page; the framework renders it the same way every time. Whether a teammate or a coding agent wrote the change, there's no component, state or styling code to review, so review time goes to data, integrations and business rules.</p></div></div>
+    <div class="sec-h reveal"><h2 class="h2" id="agents-h">Small diffs that are easy to review.</h2><p class="sec-lede">A screen is a few lines of typed Go that say what's on the page; the framework renders it the same way every time. Whether a teammate or a coding agent wrote the change, there's no component, state or styling code to review, so review time goes to data, integrations and business rules.</p></div>
     <div class="ag reveal">
       <div class="ag-pr">
         <div class="ag-pr-h"><span class="ag-title">Add plan column and filter to users</span><span class="ag-meta"><span class="ag-file">users_table.go</span><span class="ag-add">+4</span><span class="ag-del">−0</span></span></div>
@@ -214,10 +192,10 @@
   </div>
 </section>
 
-<!-- ============ 05 LIVE ============ -->
+<!-- ============ LIVE ============ -->
 <section class="section" id="live" aria-labelledby="live-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">05 / Live</div><div><h2 class="h2" id="live-h">Live tables <span class="mute">updated from Go.</span></h2><p class="sec-lede">Update your tables over server-sent events from anywhere in your Go code: a webhook, a background job or another user's save. Every open copy of a <code>Live()</code> table refreshes in place, and each viewer keeps their own search, filters and scroll position.</p></div></div>
+    <div class="sec-h reveal"><h2 class="h2" id="live-h">Live tables, updated from Go.</h2><p class="sec-lede">Update your tables over server-sent events from anywhere in your Go code: a webhook, a background job or another user's save. Every open copy of a <code>Live()</code> table refreshes in place, and each viewer keeps their own search, filters and scroll position.</p></div>
     <div class="live reveal">
       <div class="live-side">
         <div class="code-card"><div class="cc-h"><span>orders.go</span><span>go</span></div><div class="cc-src live-code" id="liveCode"></div></div>
@@ -237,11 +215,11 @@
   </div>
 </section>
 
-<!-- ============ 06 SWAP ============ -->
+<!-- ============ SWAP ============ -->
 <section class="section" id="swap" aria-labelledby="swap-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">06 / Make it yours</div><div><h2 class="h2" id="swap-h">First-class overrides.</h2><p class="sec-lede">Swap one of Iridium's views for your own component, or set attributes from each record's data. Everything you don't override keeps working as before.</p></div></div>
-    <div class="swap-sub reveal"><span class="swap-k">A</span><div><h3>Replace a view</h3><p>Register your own component for a view key and every form and page that uses it renders yours.</p></div></div>
+    <div class="sec-h reveal"><h2 class="h2" id="swap-h">First-class overrides.</h2><p class="sec-lede">Swap one of Iridium's views for your own component, or set attributes from each record's data. Everything you don't override keeps working as before.</p></div>
+    <div class="swap-sub reveal"><div><h3>Replace a view</h3><p>Register your own component for a view key and every form and page that uses it renders yours.</p></div></div>
     <div class="swap reveal" id="swapDemo">
       <div>
         <div class="code-card"><div class="cc-h"><span>main.go</span><span>before Serve()</span></div><div class="cc-src" id="swapCode"></div></div>
@@ -264,7 +242,7 @@
         <div class="swap-state" id="swapState">views.FormSwitch → <b>iridium default</b></div>
       </div>
     </div>
-    <div class="swap-sub reveal"><span class="swap-k">B</span><div><h3>Override attributes</h3><p>Attributes can be fixed or computed per record. Here each invoice row gets its own <code>class</code>, <code>title</code> and <code>hx-*</code> attributes from its data.</p></div></div>
+    <div class="swap-sub reveal"><div><h3>Override attributes</h3><p>Attributes can be fixed or computed per record. Here each invoice row gets its own <code>class</code>, <code>title</code> and <code>hx-*</code> attributes from its data.</p></div></div>
     <div class="swap reveal" id="rowDemo">
       <div>
         <div class="code-card"><div class="cc-h"><span>invoices_table.go</span><span>per row</span></div><div class="cc-src" id="rowCode"></div></div>
@@ -285,10 +263,10 @@
   </div>
 </section>
 
-<!-- ============ 07 SHIP ============ -->
+<!-- ============ SHIP ============ -->
 <section class="section" id="ship" aria-labelledby="ship-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">07 / On site</div><div><h2 class="h2" id="ship-h">Give customers a binary <span class="mute">not your source code.</span></h2><p class="sec-lede">An admin panel in PHP, Python or Node runs from its source, so installing it at a customer's site hands them your code. Iridium compiles to one file with its templates, CSS and JS inside. Copy it to their box and run it, behind a firewall or fully air-gapped.</p></div></div>
+    <div class="sec-h reveal"><h2 class="h2" id="ship-h">Give customers a binary, not your source code.</h2><p class="sec-lede">An admin panel in PHP, Python or Node runs from its source, so installing it at a customer's site hands them your code. Iridium compiles to one file with its templates, CSS and JS inside. Copy it to their box and run it, behind a firewall or fully air-gapped.</p></div>
     <div class="ship reveal" id="shipDemo">
       <div class="term" id="term">
         <div><span class="p">$</span> GOOS=linux GOARCH=arm64 go build -o admin ./cmd/admin</div>
@@ -339,10 +317,10 @@
   </div>
 </section>
 
-<!-- ============ 08 BOX ============ -->
+<!-- ============ BOX ============ -->
 <section class="section" id="box" aria-labelledby="box-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">08 / In the box</div><h2 class="h2" id="box-h">Already included. <span class="mute">No extra packages.</span></h2></div>
+    <div class="sec-h reveal"><h2 class="h2" id="box-h">Already included. No extra packages.</h2></div>
     <div class="box reveal">
       <div><div class="bi">validation</div><h3>~40 server-side rules</h3><p>Validated once in Go; errors come back as a 422 and morph into the form.</p></div>
       <div><div class="bi">actions</div><h3>Header, row and bulk actions</h3><p>With confirmations, modal forms and keyboard shortcuts.</p></div>
@@ -356,10 +334,10 @@
   </div>
 </section>
 
-<!-- ============ 09 SPONSORS ============ -->
+<!-- ============ SPONSORS ============ -->
 <section class="section" id="sponsors" aria-labelledby="sponsors-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">09 / Sponsors</div><div><h2 class="h2" id="sponsors-h">MIT licensed.</h2><p class="sec-lede">Sponsorships fund Iridium's development. Sponsors are listed here.</p></div></div>
+    <div class="sec-h reveal"><h2 class="h2" id="sponsors-h">Sponsors</h2><p class="sec-lede">Sponsorships fund Iridium's development. Sponsors are listed here.</p></div>
     <div class="reveal">
       <div class="tier">
         <div class="tier-h"><span>Company sponsors</span><a href="https://github.com/sponsors/asosick">Become a sponsor →</a></div>
@@ -382,10 +360,10 @@
   </div>
 </section>
 
-<!-- ============ 10 FAQ ============ -->
+<!-- ============ FAQ ============ -->
 <section class="section" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="sec-h reveal"><div class="sec-n">10 / FAQ</div><h2 class="h2" id="faq-h">FAQ</h2></div>
+    <div class="sec-h reveal"><h2 class="h2" id="faq-h">Common questions</h2></div>
     <div class="faq reveal">
       <details>
         <summary>How is it different from other admin panel builders?</summary>
@@ -430,8 +408,7 @@
 <section class="section" id="start" aria-labelledby="start-h">
   <div class="wrap">
     <div class="cta-box reveal">
-      <div class="grid-bg"></div>
-      <h2 class="h2" id="start-h">Get started <span class="mute">with one command.</span></h2>
+      <h2 class="h2" id="start-h">Get started with one command.</h2>
       <p>Docs, a live demo and GitHub Discussions.</p>
       <div class="ctas">
         <a class="btn primary" href="https://docs.goiridium.dev">Get started →</a>
@@ -439,5 +416,16 @@
         {{install}}
       </div>
     </div>
+    <dl class="reqs reveal" aria-label="Requirements and stack">
+      <div><dt>Language</dt><dd>Go 1.27+</dd></div>
+      <div><dt>Rendering</dt><dd>Server-side · templ</dd></div>
+      <div><dt>Interactivity</dt><dd>htmx + Alpine.js</dd></div>
+      <div><dt>Styling</dt><dd>Tailwind · shadcn themes</dd></div>
+      <div><dt>Data</dt><dd>GORM, slices or a custom source</dd></div>
+      <div><dt>Deploy</dt><dd>One binary · no runtime</dd></div>
+      <div><dt>Targets</dt><dd>Windows · Linux · macOS · ARM</dd></div>
+      <div><dt>Network</dt><dd>Works air-gapped</dd></div>
+      <div><dt>License</dt><dd>MIT</dd></div>
+    </dl>
   </div>
 </section>

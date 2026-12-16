@@ -48,10 +48,10 @@
   const vp = document.querySelector('meta[name="viewport"]');
   if (vp && (/iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) {
     const base = vp.content;
-    addEventListener('touchstart', e => { if (e.target.closest?.('#pg, #pgTypeNow')) vp.content = base + ', maximum-scale=1'; }, { passive: true, capture: true });
+    addEventListener('touchstart', e => { if (e.target.closest?.('#pg')) vp.content = base + ', maximum-scale=1'; }, { passive: true, capture: true });
     ta.addEventListener('blur', () => { vp.content = base; });
   }
-  const frame = $('#pgFrame'), boot = $('#pgBoot'), stepsEl = $('#pgSteps'), modeEl = $('#pgMode');
+  const frame = $('#pgFrame'), stage = frame.closest('.pg-stage'), boot = $('#pgBoot'), stepsEl = $('#pgSteps'), modeEl = $('#pgMode');
   const status = h => { $('#pgStatus').innerHTML = h; };
   const progress = p => { $('#pgProg').style.width = p * 100 + '%'; };
 
@@ -280,6 +280,7 @@
   const CURSOR = '<div id="pg-cursor"><svg viewBox="0 0 18 18" width="18" height="18"><path d="M2 1.5 15.5 9l-6 1.2L6.6 16z" fill="#fff" stroke="#14171c" stroke-width="1.3" stroke-linejoin="round"/></svg></div>';
   function load(path = PAGES[cur]) {
     $('#pgRoute').textContent = path.replace('/playground/', '');
+    stage.scrollTop = 0;
     if (MODE === 'replay') return replayLoad(path);
     return new Promise(res => {
       frame.addEventListener('load', async () => {
@@ -295,7 +296,7 @@
       }, { once: true });
       // laid out at desktop width from the start: Iridium picks its sidebar
       // layout when the page loads
-      const stage = frame.parentElement, w = stage.clientWidth;
+      const w = stage.clientWidth;
       if (w) { const vw = panelW(w); frame.style.width = vw + 'px'; frame.style.transform = vw > w ? `scale(${w / vw})` : ''; }
       frame.src = path;
     });
@@ -313,8 +314,8 @@
   new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
   // The panel is laid out at a desktop width at least (Iridium folds its
   // sidebar into a drawer under 768px) and scaled down to the pane when the
-  // pane is narrower. It takes the height of its content, so the page scrolls
-  // rather than the frame.
+  // pane is narrower. It takes the height of its content, and the pane, whose
+  // height is fixed, scrolls.
   // On a phone it takes the phone's width instead: scaled down, a desktop
   // layout would be too small to read, and Iridium has a phone layout.
   const DESK = 860, panelW = w => (w < 600 ? w : Math.max(w, DESK));
@@ -322,14 +323,13 @@
   function fit() {
     const content = D?.getElementById('content');
     if (!content) return;
-    const stage = frame.parentElement;
     fitNow = () => {
       const w = stage.clientWidth, vw = panelW(w), k = w / vw;
       frame.style.width = vw + 'px';
       frame.style.transform = k < 1 ? `scale(${k})` : '';
-      const h = Math.max(480, Math.ceil(content.getBoundingClientRect().bottom) + 64);
+      const h = Math.max(Math.floor(stage.clientHeight / k), Math.ceil(content.getBoundingClientRect().bottom) + 24);
       frame.style.height = h + 'px';
-      stage.style.height = Math.ceil(h * k) + 'px';
+      frame.parentElement.style.height = Math.floor(h * k) + 'px';
     };
     ro?.disconnect(); ro = new ResizeObserver(() => fitNow()); ro.observe(content); ro.observe(stage); fitNow();
   }
@@ -364,6 +364,10 @@
     const r = el.getBoundingClientRect();
     if (!r.width && !r.height) return; // not on screen: stay put rather than fly to the corner
     cur.classList.add('show');
+    // bring it into the pane; not scrollIntoView, which would scroll the page too
+    const k = stage.clientWidth / frame.offsetWidth, top = r.top * k, bottom = r.bottom * k;
+    if (top < stage.scrollTop) stage.scrollTo({ top: Math.max(0, top - 24), behavior: 'smooth' });
+    else if (bottom > stage.scrollTop + stage.clientHeight) stage.scrollTo({ top: bottom - stage.clientHeight + 24, behavior: 'smooth' });
     // animated from script: Iridium's CSS turns transitions off in places
     // (its reduced-motion modes, and the replay's clicks)
     const from = getComputedStyle(cur).transform, to = `translate(${(r.left + Math.min(r.width * .5, 50)).toFixed(1)}px, ${(r.top + r.height * .55).toFixed(1)}px)`;
@@ -525,10 +529,6 @@
     }
   }
 
-  // the chip on the editor: "click to write your own", then "your turn", gone once they type
-  const chip = $('#pgChip');
-  let typed = false;
-  function chipSay(t) { if (typed) return; $('#pgChipT').textContent = t; chip.hidden = false; }
   function takeOver() {
     if (MODE === 'replay') return offerLive(true);
     if (playing) jump({ ...STEPS.at(-1), file: cur });
@@ -538,18 +538,23 @@
       const i = ta.value.lastIndexOf('\n\t\t)');
       if (i > 0) ta.setSelectionRange(i, i);
       follow(caretLine());
-      chipSay('Your turn: type here. Press . for completions');
     });
   }
-  chip.addEventListener('click', takeOver);
-  $('#pgTypeNow').addEventListener('click', () => { $('#pg').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); takeOver(); });
+  // from the keyboard, Enter in the code does what a click does
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && ta.readOnly) { e.preventDefault(); takeOver(); } });
 
+  // The row under the editor. It takes its place as soon as the editor is (or is
+  // being made) live, not when the download ends and the visitor has moved on.
+  function showPlay(ready) {
+    const row = $('#pgPlay');
+    row.hidden = MODE === 'replay' && !golive && !ready;
+    row.inert = !ready;
+  }
   function setMode(mine) {
     ta.readOnly = !mine;
-    chipSay(MODE === 'replay' ? 'Edit this code live' : mine ? 'Your turn: click and type your own code' : 'Click to write your own code');
     modeEl.textContent = mine ? 'yours · rebuilds as you type' : 'watching · click to take over';
     modeEl.classList.toggle('live', mine);
-    $('#pgPlay').hidden = !mine;
+    showPlay(mine);
   }
   function yourTurn(msg) {
     playing = false;
@@ -591,7 +596,6 @@
   let timer = 0;
   const caretLine = () => ta.value.slice(0, ta.selectionStart).split('\n').length - 1;
   ta.addEventListener('input', () => {
-    if (!typed) { typed = true; chip.hidden = true; }
     text = ta.value;
     for (const [k, v] of marks) if (v === 'add') marks.delete(k);
     paint(); follow(caretLine());
@@ -632,7 +636,6 @@
     const t = TRIES.find(x => x.id === b.dataset.id), next = t.fn(both()[t.file]);
     if (next == null) return;
     const c = mk();
-    typed = true; chip.hidden = true;
     playing = true; refreshTries(); ta.readOnly = true;
     try {
       status(`${t.label}…`);
@@ -709,6 +712,7 @@
     const cursor = D.getElementById('pg-cursor'), side = D.getElementById('sidebar');
     // Iridium's entrance animation for a page that loads, not for a click on one
     D.documentElement.dataset.iridiumAnimationMode = snap.kind === 'load' ? 'full' : 'none';
+    if (snap.kind === 'load') stage.scrollTop = 0;
     // the same sidebar stays put rather than appearing again
     const same = side && side.dataset.pgSb === String(snap.sb);
     // everything but the pointer: detached, it would lose its place and jump
@@ -744,7 +748,7 @@
   }
   async function replayInit() {
     // the recording made at a phone's width for a phone: the panel's layout differs
-    const stage = frame.parentElement, w = stage.clientWidth;
+    const w = stage.clientWidth;
     REC = await (await fetch(`/playground-replay/${panelW(w) < DESK ? 'rec-phone' : 'rec'}.json`)).json();
     if (REC.steps.some((st, i) => st.code !== hash(STEPS[i].form + STEPS[i].table))) console.warn('playground: the recording is older than the steps; run npm run playground:record');
     if (w) { const vw = panelW(w); frame.style.width = vw + 'px'; frame.style.transform = vw > w ? `scale(${w / vw})` : ''; }
@@ -786,10 +790,15 @@
     $('#pgPopNo').addEventListener('click', () => { dismissed = true; closePop(); });
     pop.addEventListener('keydown', e => { if (e.key === 'Escape') { dismissed = true; closePop(); } });
     $('#pgPopGo').addEventListener('click', goLive);
-    // a pointer resting on the playground, not one passing over it
+    // a mouse moved onto the playground; not one passing over it, or the page scrolling under it
     let t = 0;
-    $('#pg').addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && MODE === 'replay') t = setTimeout(() => offerLive(false), 700); });
-    $('#pg').addEventListener('pointerleave', () => clearTimeout(t));
+    const cancel = () => { clearTimeout(t); t = 0; };
+    $('#pg').addEventListener('pointermove', e => {
+      if (t || e.pointerType !== 'mouse' || MODE !== 'replay' || !(e.movementX || e.movementY)) return;
+      t = setTimeout(() => { t = 0; offerLive(false); }, 200);
+    });
+    $('#pg').addEventListener('pointerleave', cancel);
+    addEventListener('scroll', cancel, { passive: true });
     addEventListener('pg-progress', e => {
       const { got, total } = e.detail;
       $('#pgPopBar').style.width = Math.min(100, got / total * 100) + '%';
@@ -798,6 +807,7 @@
   }
   function goLive() {
     return golive ??= (async () => {
+      $('#pgPlay').hidden = false; $('#pgPlay').inert = true;
       pop.dataset.state = 'loading';
       $('#pgPopMsg').textContent = 'Downloading…';
       try {
@@ -805,17 +815,16 @@
       } catch (e) {
         pop.dataset.state = 'failed';
         $('#pgPopMsg').textContent = 'The live editor couldn’t start in this browser: ' + e.message;
-        golive = null;
+        golive = null; showPlay(false);
         return;
       }
       mk(); // stop the replay
       MODE = 'live';
       closePop();
       host?.setAttribute('data-pg-mode', 'live');
-      const st = STEPS[stepNow >= 0 ? stepNow : STEPS.length - 1];
-      await jump({ ...st, file: cur }, 'Live: this is real Iridium in your browser now. Change anything');
+      // the finished build, wherever the recording was: the most code to change
+      await jump({ ...STEPS.at(-1), file: cur }, 'Live: this is real Iridium in your browser now. Change anything');
       loadApi();
-      chipSay('Your turn: click and type your own code');
     })();
   }
 

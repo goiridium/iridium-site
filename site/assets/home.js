@@ -556,7 +556,7 @@
      SPECIMENS
      ===================================================================== */
 
-  // Ir-01: the compiler checks your admin
+  // the compiler checks your admin
   (() => {
     const src = $('#tySrc'); if (!src) return;
     const lines = ['IconFn(func(ctx *ctxdriver.TableCell[User]) (*icon.Icon, error) {', '    if ctx.Model.Role == "admin" {', '        return icons.UserLock, nil', '    }', '    return icons.User, nil', '})'];
@@ -580,7 +580,7 @@
     });
   })();
 
-  // Ir-02: a .Live() round trip
+  // a .Live() round trip
   (() => {
     const sw = $('#rSw'), rev = $('#rReveal'), val = $('#rVal');
     if (!sw) return;
@@ -602,7 +602,7 @@
     });
   })();
 
-  // Ir-03: themes + plugins (sunset is Iridium's out-of-the-box theme)
+  // themes + plugins (sunset is Iridium's out-of-the-box theme)
   (() => {
     const ui = $('#soUi'); if (!ui) return;
     const name = $('#soTheme');
@@ -624,7 +624,7 @@
     });
   })();
 
-  // Ir-04: user attributes are copied over Iridium's live defaults (core/field/attributes/live.go)
+  // user attributes are copied over Iridium's live defaults (core/field/attributes/live.go)
   (() => {
     const src = $('#atSrc'), out = $('#atOut'); if (!src) return;
     const BASE = ['FormInput("SKU").', '    Live(),'];
@@ -654,7 +654,7 @@
     });
   })();
 
-  // 02: swapping a view in the bootstrap registry
+  // swapping a view in the bootstrap registry
   (() => {
     const codeEl = $('#swapCode'); if (!codeEl) return;
     const reg = $('#regSwitchVal'), row = $('#regSwitch'), st = $('#swapState'), slots = $$('.sw-slot');
@@ -688,7 +688,7 @@
     });
   })();
 
-  // 06 B: per-row attributes. RowAttributesFn's map is applied after Iridium's row
+  // per-row attributes. RowAttributesFn's map is applied after Iridium's row
   // attributes (core/table/table_row.go), and a "class" replaces "ir-table-row".
   (() => {
     const codeEl = $('#rowCode'), out = $('#rowOut'); if (!codeEl) return;
@@ -734,7 +734,7 @@
     });
   })();
 
-  // 03: try it. A real Iridium app (sandbox/), compiled to WebAssembly and run by
+  // try it. A real Iridium app (sandbox/), compiled to WebAssembly and run by
   // a service worker (public/sandbox/sw.js) that answers /sandbox/* requests.
   const Try = (() => {
     const frame = $('#tryFrame'); if (!frame) return { sync() {} };
@@ -862,7 +862,7 @@
     return { sync };
   })();
 
-  // 04: live tables, one UpdateByFEID call and every open copy refreshes over SSE
+  // live tables, one UpdateByFEID call and every open copy refreshes over SSE
   const Live = (() => {
     const demo = $('#liveDemo'); if (!demo) return { sync() {} };
     const codeEl = $('#liveCode'), lines = $('#liveLines');
@@ -900,7 +900,9 @@
       { id: 1040, name: 'Alan Turing', status: 'shipped', total: '$96.50' },
     ];
     let rows = [], changed = null;
-    const MAX_ROWS = 4; // START plus the order the job adds
+    // the table with four rows, the most the story shows (START plus the order the job
+    // adds). Fixed, with .browser-body's height in site.css, so the page never moves
+    const FRAME_H = 267;
 
     const viewers = $$('.browser', demo).map(b => ({ who: b.dataset.who, frame: $('iframe', b), body: $('.browser-body', b), mark: $('.mark', b), st: $('[data-st]', b), D: null, scale: 1, paused: false }));
     const attach = v => new Promise(res => {
@@ -920,11 +922,7 @@
       if (W <= 0) return;
       const vw = Math.max(440, W), s = W / vw;
       v.frame.style.width = vw + 'px';
-      // size for the most rows the story ever shows, so the frame never grows or shrinks mid-loop
-      const trs = v.D.querySelectorAll('#table-body-orders tr'), rh = trs.length ? trs[0].getBoundingClientRect().height : 0;
-      const h = Math.ceil(v.D.querySelector('.mock-page').getBoundingClientRect().height + Math.max(0, MAX_ROWS - trs.length) * rh);
-      Object.assign(v.frame.style, { height: h + 'px', transform: s === 1 ? 'none' : `scale(${s})` });
-      v.body.style.height = Math.round(h * s) + 'px';
+      Object.assign(v.frame.style, { height: FRAME_H + 'px', transform: s === 1 ? 'none' : `scale(${s})` });
       v.scale = s;
     }
     addEventListener('resize', () => viewers.forEach(fit));
@@ -1072,7 +1070,7 @@
     return { sync() { viewers.forEach(v => paintMock(v.D)); } };
   })();
 
-  // 05: files → one binary → a server
+  // files → one binary → a server
   (() => {
     const stage = $('#stage'); if (!stage) return;
     const lines = $$('#term > div'), bin = $('#bin'), led = $('#led'), port = $('#port'), slots = $$('.srv-slot');
