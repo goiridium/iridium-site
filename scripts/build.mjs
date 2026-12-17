@@ -29,7 +29,7 @@ export const SITE = {
   discussions: 'https://github.com/goiridium/iridium/discussions',
   issues: 'https://github.com/goiridium/iridium/issues',
   sponsor: 'https://github.com/sponsors/asosick',
-  pluginGuide: 'https://docs.goiridium.dev/v1/plugins/',
+  pluginGuide: 'https://docs.goiridium.dev/v1/docs/plugins/',
   install: 'go get github.com/goiridium/iridium',
   email: 'mail@goiridium.dev',
 };
