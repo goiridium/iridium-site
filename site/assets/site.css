@@ -532,7 +532,7 @@ html:not([data-theme="dark"]) .irk-switch::after { background: var(--bg-2); }
 .faq .a { padding: 0 0 24px; max-width: 760px; color: var(--ink-2); font-size: 16px; line-height: 1.65; }
 .faq .a p + p { margin-top: 10px; }
 /* no accent colour, so links inside text are underlined */
-.faq .a a, .tg p a, .more p a, .box p a, .ideas-foot a, .spec-link a, .readme-empty a, .facts dd a { text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
+.hero-since a, .faq .a a, .tg p a, .more p a, .box p a, .ideas-foot a, .spec-link a, .readme-empty a, .facts dd a { text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
 
 .cta-box { position: relative; overflow: hidden; padding: clamp(44px, 7vw, 92px) clamp(20px, 5vw, 64px); border: 1px solid var(--line-2); background: var(--bg-2); }
 .cta-box .h2 { position: relative; font-size: clamp(36px, 5vw, 64px); }

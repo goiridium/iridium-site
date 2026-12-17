@@ -1,3 +1,11 @@
+// A link to an FAQ answer (#production) opens it: on a click, and when the page loads or the hash changes.
+(() => {
+  const open = hash => { const d = hash.length > 1 && document.getElementById(hash.slice(1)); if (d && d.matches('.faq details')) d.open = true; };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) open(a.getAttribute('href')); });
+  addEventListener('hashchange', () => open(location.hash));
+  open(location.hash);
+})();
+
 // Home page demos. The hero demo drives /demo/app.html, a mock panel that is styled
 // by Iridium's own compiled CSS and mirrors its templ markup, strings and requests.
 (() => {
