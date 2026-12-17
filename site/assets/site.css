@@ -1,5 +1,5 @@
 /* Iridium site styles: black and white, no accent colour; the colour on the page
-   comes from the code and the demos. Dark is the default, data-theme="light" switches. */
+   comes from the code and the demos. The theme follows the system, or dark; data-theme holds it. */
 :root {
   --bg: #fff; --bg-2: #fff; --bg-3: #f5f5f5;
   --line: #e8e8e8; --line-2: #d4d4d4;

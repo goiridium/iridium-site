@@ -4,13 +4,22 @@
   const html = document.documentElement;
   const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
 
-  // theme: dark by default, <html data-theme="light"> when the visitor picks light
+  // theme: the page starts on the visitor's choice, else their system's setting, else dark (THEME_INIT in build.mjs)
+  const setTheme = next => {
+    html.dataset.theme = next;
+    document.dispatchEvent(new CustomEvent('iridium:theme', { detail: next }));
+  };
   document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
     const next = html.dataset.theme === 'light' ? 'dark' : 'light';
-    html.dataset.theme = next;
+    setTheme(next);
     store('ir-theme', next);
-    document.dispatchEvent(new CustomEvent('iridium:theme', { detail: next }));
   }));
+  // follow the system while the visitor hasn't chosen
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
+    let chosen = null;
+    try { chosen = localStorage.getItem('ir-theme'); } catch (err) { /* private mode */ }
+    if (chosen !== 'light' && chosen !== 'dark') setTheme(e.matches ? 'light' : 'dark');
+  });
 
   // mobile menu
   const menuBtn = document.querySelector('[data-menu-btn]');
