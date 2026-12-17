@@ -23,6 +23,26 @@
     matchMedia('(min-width: 861px)').addEventListener('change', e => { if (e.matches) set(false); });
   }
 
+  // GitHub star count: the page ships with the last committed count, refreshed here at most once an hour
+  const starEls = document.querySelectorAll('[data-gh-stars]');
+  if (starEls.length) {
+    const show = n => starEls.forEach(el => { el.textContent = n.toLocaleString('en-US'); });
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('ir-stars')); } catch (e) { /* private mode */ }
+    const known = saved && Number.isInteger(saved.n);
+    if (known) show(saved.n);
+    if (!known || !(Date.now() - saved.at < 36e5)) {
+      fetch('https://api.github.com/repos/goiridium/iridium')
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then(repo => {
+          if (!Number.isInteger(repo.stargazers_count)) return;
+          show(repo.stargazers_count);
+          store('ir-stars', JSON.stringify({ n: repo.stargazers_count, at: Date.now() }));
+        })
+        .catch(() => { /* offline or rate limited: keep the count already shown */ });
+    }
+  }
+
   // copy-to-clipboard buttons
   document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => {
     const label = btn.querySelector('.cp');

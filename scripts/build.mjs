@@ -128,14 +128,13 @@ ${feed ? `<link rel="alternate" type="application/rss+xml" title="Iridium blog" 
 </head>`;
 }
 
-function nav(active) {
+function nav(active, stars) {
   const items = [
     { label: 'Docs', href: SITE.docs },
     { label: 'Demo', href: SITE.demo, newTab: true },
     { label: 'Plugins', href: '/plugins', key: 'plugins' },
     { label: 'Blog', href: '/blog', key: 'blog' },
     { label: 'Sponsors', href: '/#sponsors' },
-    { label: 'GitHub', href: SITE.github },
     { label: 'Contact', href: '/contact', key: 'contact' },
   ];
   const link = i => `<a href="${i.href}"${i.key && i.key === active ? ' aria-current="page"' : ''}${i.newTab ? ' target="_blank" rel="noopener"' : ''}>${i.label}</a>`;
@@ -146,6 +145,7 @@ function nav(active) {
       <a class="logo" href="/" aria-label="Iridium home"><span class="logo-mark" aria-hidden="true">Ir</span><span>Iridium</span></a>
       <div class="nav-links">${items.map(link).join('')}</div>
       <div class="nav-r">
+        ${githubButton(stars, 'nav-gh', 'GitHub')}
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light and dark theme">${ICON.theme}</button>
         <a class="nav-cta" href="${SITE.docs}">Get started</a>
         <button class="icon-btn menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">${ICON.bars}${ICON.x}</button>
@@ -175,7 +175,7 @@ function footer() {
 function layout(meta, body, assets, scripts = []) {
   return `${head(meta, assets)}
 <body>
-${nav(meta.active)}
+${nav(meta.active, assets.stars)}
 <main id="main">
 ${body}
 </main>
@@ -187,6 +187,8 @@ ${scripts.map(s => `<script src="${assets[s]}" defer></script>`).join('\n')}
 `;
 }
 
+// The repository link with its star count. The count is the one committed by `npm run fetch`; site.js refreshes it.
+const githubButton = (stars, cls, label) => `<a class="${cls}" href="${SITE.github}" target="_blank" rel="noopener">${ICON.github}<span class="gh-label">${label}</span><span class="gh-stars"><span class="star" aria-hidden="true">★</span><span data-gh-stars>${Number(stars).toLocaleString('en-US')}</span><span class="sr-only"> stars</span></span></a>`;
 const installButton = () => `<button class="install" type="button" data-copy="${esc(SITE.install)}"><span class="p">$</span><span class="cmd">${esc(SITE.install)}</span><span class="cp">copy</span></button>`;
 
 /* ---------------- plugins ---------------- */
@@ -457,6 +459,7 @@ export async function build({ quiet = false } = {}) {
   // READMEs are inlined into the plugin pages, so the raw fragments aren't published
   await copyDir(path.join(ROOT, 'public'), OUT, from => from.includes(`${path.sep}generated${path.sep}plugins${path.sep}readmes`));
   const assets = await buildAssets();
+  assets.stars = (await readJson(path.join(ROOT, 'data/generated/repo.json'), {})).stars ?? 0;
 
   const authors = await readJson(path.join(ROOT, 'data/generated/authors.json'), []);
   const plugins = (await readJson(path.join(ROOT, 'data/generated/plugins.json'), []))
@@ -466,7 +469,8 @@ export async function build({ quiet = false } = {}) {
     })
     .sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || (b.stars || 0) - (a.stars || 0) || a.name.localeCompare(b.name));
 
-  const homeBody = (await fs.readFile(path.join(ROOT, 'site/pages/home.html'), 'utf8')).replaceAll('{{install}}', installButton());
+  const homeBody = (await fs.readFile(path.join(ROOT, 'site/pages/home.html'), 'utf8')).replaceAll('{{install}}', installButton())
+    .replaceAll('{{github}}', githubButton(assets.stars, 'btn btn-gh', 'GitHub'));
 
   await write('plugins.html', layout({
     title: 'Plugins — Iridium',

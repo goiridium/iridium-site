@@ -248,6 +248,14 @@ async function processPlugins() {
     console.log(`🖼️  ${await syncPreviews(pluginsData)} preview images synced\n`);
     const authors = await processAuthors(authorsData);
 
+    // Iridium's own star count, shown in the site header
+    try {
+        const repo = await fetchGitHubAPI('/repos/goiridium/iridium');
+        await fs.writeFile(`${ASSETS_OUTPUT_DIR}/repo.json`, JSON.stringify({ stars: repo.stargazers_count }, null, 2) + '\n');
+    } catch (error) {
+        console.warn(`   ⚠ goiridium/iridium: ${(error as Error).message} (keeping previous star count)`);
+    }
+
     console.log('\n🔌 Plugins');
     const plugins = [];
     const keepReadmes = new Set<string>();
