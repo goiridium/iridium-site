@@ -428,9 +428,10 @@
       await click(F('th[data-col-key="Seats"] [data-sort-col]'), c);
       await c.wait(1300);
       status('<b>Searchable()</b>: the search box looks in Name');
-      await typeInto(F('#Search'), 'Go', c);
+      const search = '[data-table-search]';
+      await typeInto(F(search), 'Go', c);
       await c.wait(1500);
-      const s = F('#Search');
+      const s = F(search);
       if (s) { s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); }
       await c.wait(900);
       await point(c);
@@ -473,10 +474,9 @@
       status('Saving: the slice driver gets a <b>customers.Customer</b>');
       const before = saved;
       await click(F('form button[type="submit"]'), c);
+      // the saved customer stays in the pane below; the table will list it
       await waitFor(() => saved !== before, c, 5000);
       await c.wait(1400);
-      // the saved customer stays in the pane below; the table will list it
-      await load(PAGES.form);
     },
   };
 

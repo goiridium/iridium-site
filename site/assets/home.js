@@ -331,7 +331,7 @@
       selectTab(null);
       F('#Search').value = ''; F('#Search').removeAttribute('data-mock-focus');
       F('#searchClear').style.display = 'none';
-      F('#total').textContent = 'Total: 5 records';
+      F('#total').textContent = 'Records: 5';
     }
     function addCol(i, c) {
       const col = COLS[i], head = F('#headRow'), th = D.createElement('th');
@@ -356,7 +356,7 @@
       let n = 0;
       FA('#tbody .mock-in').forEach(e => e.classList.remove('mock-in'));
       FA('#tbody tr').forEach(tr => { const keep = pred(tr); tr.style.display = keep ? '' : 'none'; n += keep; });
-      F('#total').textContent = `Total: ${n} records`; // Iridium's own string: "Total: %s records"
+      F('#total').textContent = `Records: ${n}`; // Iridium's own string: "Records: %s"
     }
     function sortRows(dir, c) {
       F('#sortIcon').dataset.sort = dir;
@@ -951,7 +951,7 @@
         if (body.children[i] !== tr) body.insertBefore(tr, body.children[i]);
       });
       Array.from(body.children).slice(rows.length).forEach(tr => tr.remove());
-      v.D.getElementById('total').textContent = `Total: ${rows.length} records`;
+      v.D.getElementById('total').textContent = `Records: ${rows.length}`;
       fit(v);
     }
     // our marker beside the frame, pointing at the row that changed (Iridium itself only pulses the dot)

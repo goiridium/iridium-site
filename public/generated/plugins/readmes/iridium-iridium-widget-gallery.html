@@ -24,7 +24,7 @@ configuration in your app.</li>
 <h2 id="heading-requirements">Requirements</h2>
 <ul>
 <li>Go 1.27 or newer</li>
-<li>Iridium v0.4.0-alpha.1 or newer. Iridium is in alpha, so the gallery&#39;s API may change with it.</li>
+<li>Iridium v0.4.1-alpha.1 or newer. Iridium is in alpha, so the gallery&#39;s API may change with it.</li>
 </ul>
 <h2 id="heading-install">Install</h2>
 <pre><code class="hljs language-sh">go get github.com/goiridium/iridium-widget-gallery</code></pre>
@@ -264,7 +264,7 @@ again.</p>
 	<span class="hljs-keyword">return</span> myLicenceCard(c), <span class="hljs-literal">nil</span>
 })</code></pre>
 <p>The view names are the <code>gallery.View...</code> constants, and each view receives the widget&#39;s resolved data
-(<code>*gallery.LicenceCardConcrete</code> here).</p>
+(<code>*gallery.LicenceCardConcrete</code> here). An override for another type doesn&#39;t compile.</p>
 <h3 id="heading-tones-and-colours">Tones and colours</h3>
 <ul>
 <li><strong>Tones:</strong> <code>ToneNeutral</code>, <code>TonePrimary</code>, <code>ToneInfo</code>, <code>ToneSuccess</code>, <code>ToneWarning</code> and <code>ToneDanger</code> map to your

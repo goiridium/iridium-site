@@ -89,10 +89,6 @@ Commands:
 - Try: email field, MinLength, help text, select → radio, color picker, three
   columns, uppercase via MutateStateBeforeValidation, and a typo.
 - A full run takes ~30 s; a rebuild is ~15-25 ms in Go, ~60 ms to the screen.
-- Iridium quirk seen: after a create, the form re-renders with fresh server
-  state (Online=false) while the browser keeps the visitor's values (switch
-  still on), so VisibleFn hides Link under a checked switch. The build reloads
-  the form after its save to avoid showing it.
 - Generic methods (Go 1.27) such as `ctx.GetAs[bool]` can't be called from
   Yaegi; the examples use `ctx.Get`.
 
