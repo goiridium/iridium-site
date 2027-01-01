@@ -33,5 +33,17 @@
     "supportedVersions": ["alpha"],
     "previewImage": "widget-gallery-overview-light.png",
     "previewImageDark": "widget-gallery-overview-dark.png"
+  },
+  {
+    "id": "iridium-laravel",
+    "name": "Iridium for Laravel",
+    "authorId": "iridium",
+    "description": "Iridium panels inside your Laravel for Go app, using its sign-in, models and policies.",
+    "githubRepo": "goiridium/iridium-laravel",
+    "tags": ["laravel", "driver", "auth", "dark-mode"],
+    "createdAt": "2027-01-01",
+    "supportedVersions": ["alpha"],
+    "previewImage": "iridium-laravel.png",
+    "previewImageDark": "iridium-laravel-dark.png"
   }
 ]

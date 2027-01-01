@@ -1,0 +1,516 @@
+<p>Serves <a href="https://goiridium.dev" target="_blank" rel="noopener noreferrer">Iridium</a> admin panels inside a <a href="https://github.com/laravel/go-framework" target="_blank" rel="noopener noreferrer">Laravel for Go</a>
+app, as a Laravel package. Iridium core does not import Laravel; this module imports both.</p>
+<p>Status: every phase of <a href="https://github.com/goiridium/iridium-laravel/blob/main/INTEGRATION-PLAN.md" target="_blank" rel="noopener noreferrer">the plan</a> (0–9) is built, against <code>go.laravel.com v0.7.0</code> and
+Iridium <code>v0.4.1-alpha.3</code>, whose <a href="#heading-iridium-core-changes" class="hash-link">core changes</a> the plugin needs. Like Iridium, it is in alpha.</p>
+<h2 id="heading-install">Install</h2>
+<pre><code class="hljs language-sh">go get github.com/goiridium/iridium-laravel
+go run github.com/goiridium/iridium-laravel/cmd/iridium-laravel install
+go mod tidy
+laravel iridium:make-resource Post
+laravel serve   <span class="hljs-comment"># then open /admin</span></code></pre>
+<p><code>install</code> writes an admin panel at <code>/admin</code> (<code>iridium/panels</code>) with a user menu to log out, lists the plugin in
+<code>bootstrap/app.go</code> by editing its syntax tree, and adds what a <a href="#heading-building-with-agents" class="hash-link">coding agent</a> needs. When
+<code>models.User</code> is a Laravel user (it has <code>auth.Authenticatable</code>&#39;s methods), the panels sign users in with Laravel&#39;s
+session. Every user who can sign in to the app can then open the panel: <a href="#heading-signing-in" class="hash-link"><code>Only</code></a> limits who may. <code>install</code>
+keeps files that are there; <code>--force</code> writes them again. After upgrading the plugin, <code>laravel migrate</code> brings its own
+tables up to date, and <code>laravel iridium:install --skill</code> writes the agents&#39; files again and changes nothing else.</p>
+<p><code>iridium:make-resource Post</code> writes <code>iridium/resources/post_resource</code> (a table, forms and pages on
+<a href="#heading-models" class="hash-link"><code>laraveldriver</code></a>), adds it to the admin panel&#39;s items, and runs <code>go generate</code> for the typed helpers Iridium&#39;s
+alias generator writes (<code>--no-generate</code> leaves that to you). The table, forms and view page start with the model&#39;s
+fields: strings and numbers as inputs, bools as switches, and times, keys and pointers shown but not edited. It leaves
+out fields named like secrets (<code>Password</code>, <code>Token</code>, <code>Secret</code>), <code>json:&quot;-&quot;</code> fields, slices and relations. Saving a new
+record goes back to the table, and saving an edit to the record&#39;s page.</p>
+<p>By hand, the plugin is a package in <code>bootstrap/app.go</code>:</p>
+<pre><code class="hljs language-go"><span class="hljs-keyword">var</span> admin = iridiumlaravel.New(panels.NewAdminApp).SignInWithLaravel[models.User]()
+
+laravel.Options{
+	<span class="hljs-comment">// ...</span>
+	Packages: []laravel.Package{admin},
+}
+
+<span class="hljs-comment">// iridium/panels/app.go</span>
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">NewAdminApp</span><span class="hljs-params">(mux *http.ServeMux, cfg *config.IridiumConfig)</span></span> (*iridium.IridiumApp, <span class="hljs-type">error</span>) {
+	app, err := iridium.NewApp(cfg)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>, err
+	}
+	<span class="hljs-keyword">return</span> app.RegisterPanels(NewAdminPanel(mux)), <span class="hljs-literal">nil</span>
+}</code></pre>
+<h2 id="heading-building-with-agents">Building with agents</h2>
+<p><a href="https://github.com/goiridium/iridium-laravel/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">AGENTS.md</a> takes a coding agent from an empty folder to a Laravel app with a gated, tested panel. To start
+an app with one, give it the file&#39;s address:</p>
+<blockquote>
+<p>Read <a href="https://raw.githubusercontent.com/goiridium/iridium-laravel/main/AGENTS.md" target="_blank" rel="noopener noreferrer">https://raw.githubusercontent.com/goiridium/iridium-laravel/main/AGENTS.md</a>, then build a Laravel app with an
+admin panel for orders and customers.</p>
+</blockquote>
+<p><code>install</code> writes the same guide into the app as <code>iridium-laravel-agents.md</code>, and the <code>iridium-admin-panels</code> skill, with
+every option of the plugin, into <code>.agents/skills/</code>. The app&#39;s <code>AGENTS.md</code> names both, so an agent working there finds
+them.</p>
+<h2 id="heading-what-the-plugin-does">What the plugin does</h2>
+<p>Laravel registers its packages in every process: the server, workers, each command, and once more inside
+<code>laravel.Migrations</code>. The plugin serves one Iridium app per process: the first <code>Register</code> builds it and every
+<code>Register</code> mounts it.</p>
+<p>Building:</p>
+<ol>
+<li>fills in the Iridium settings the app left at their defaults, from Laravel&#39;s: <code>AppKey</code> and <code>AppEncryptionKey</code>
+(HKDF from <code>APP_KEY</code>, separate keys), <code>APP_NAME</code>, <code>APP_LOCALE</code>, the environment (Iridium&#39;s <code>config.ParseEnv</code>:
+<code>local</code> → development, <code>testing</code> → test, <code>staging</code> → staging, anything else → production), UTC, storage paths under
+Laravel&#39;s base path, and the log level. Cookie settings stay Iridium&#39;s, which are stricter than Laravel&#39;s;</li>
+<li>with <code>WithGORM()</code> only, for panels still on Iridium&#39;s <code>gormdriver</code>: opens GORM on <code>DATABASE_URL</code> without
+connecting, through Laravel&#39;s own driver (SQLite or Postgres) so both pools share Laravel&#39;s settings; the
+builder passes <code>plugin.DB()</code> to <code>gormdriver.New</code>. Other databases need <code>WithGORM(iridiumlaravel.GORMDialector(...))</code>. Panels on
+<a href="#heading-models" class="hash-link"><code>laraveldriver</code></a> use Laravel&#39;s own pool;</li>
+<li>calls the builder, then <code>Initialize</code>s Iridium on a mux of its own, watching the patterns it registers.</li>
+</ol>
+<p>Mounting puts those patterns on Laravel&#39;s router (<code>/admin</code>, <code>/admin/{path...}</code>, <code>/static/assets/{path...}</code>,
+<code>/static/registered/{path...}</code>):</p>
+<ul>
+<li>The routes are Bare by default; <code>SignInWithLaravel</code> and <code>InGroup(iridiumlaravel.Web)</code> put them in the Web group,
+with Laravel&#39;s session and signed-in user. Laravel&#39;s CSRF check is skipped there (Iridium has its own), and
+<code>Without(...)</code> skips more of the Web group&#39;s middleware. <code>/static/...</code> stays Bare either way.</li>
+<li>Each mount of a top-level path has a route name, so <code>urls.Route(ctx, &quot;iridium.admin&quot;)</code> links to the panel at
+<code>/admin</code>.</li>
+<li>Iridium&#39;s cookies are added to <code>EncryptCookies.Except</code>, so Laravel neither drops nor encrypts them.</li>
+<li>Laravel&#39;s body limits become Iridium&#39;s own caps: 10 MiB, and <code>MaxMultiPartFormSizeBytes</code> for uploads.</li>
+<li>A request&#39;s whole body must arrive within Iridium&#39;s read timeout (30 s by default). Laravel&#39;s own limit,
+<code>SERVER_BODY_TIMEOUT</code>, ends a body that stops arriving for 60 s, and covers forms before routing. Event streams get
+no timeout.</li>
+<li>Iridium sees the visitor&#39;s address as Laravel works it out from its trusted proxies.</li>
+<li>Stopping the server closes Iridium&#39;s event streams, so an open admin tab doesn&#39;t hold up the stop.</li>
+<li><code>/favicon.ico</code> is mounted only with <code>.Favicon()</code>, so Laravel&#39;s <code>public/favicon.ico</code> stays served.</li>
+</ul>
+<p>In an Iridium callback, <code>ctx.GetRequest().Context()</code> is the Laravel request&#39;s context: pass it to <code>model</code>, <code>db</code>,
+<code>queue</code> and <code>storage</code>. <code>iridiumlaravel.WebRequest(ctx)</code> gives the <code>*web.Request</code> itself, for Laravel APIs that take
+one.</p>
+<p>An app that replaces <code>EncryptCookies</code> keeps Iridium&#39;s cookies in its exceptions:</p>
+<pre><code class="hljs language-go">m.Web.Replace(middleware.EncryptCookies{Except: iridiumlaravel.CookieNames(admin.Config())})</code></pre>
+<h2 id="heading-signing-in">Signing in</h2>
+<p><code>SignInWithLaravel[models.User]()</code> shares Laravel&#39;s sign-in: whoever <code>auth.Session[U]</code> (in the web middleware) has
+signed in is the panels&#39; user, and Iridium keeps no session of its own. A Laravel logout, a changed password or a user
+the app&#39;s <code>Users</code> provider no longer finds counts on the next request. The plugin serves a sign-in page at each panel&#39;s
+<code>/login</code>, throttled with Laravel&#39;s rate limiter, and the user menu&#39;s &quot;Log out&quot; ends the Laravel session through a
+signed link. Its options:</p>
+<ul>
+<li><code>UseAppLogin()</code> signs users in on the app&#39;s own <code>login</code> route instead, returning them to their page.</li>
+<li><code>Only(ability)</code> admits only the users a Laravel ability allows, such as admins.</li>
+<li><code>VerifiedEmail()</code> admits only users who verified their email address.</li>
+<li><code>NameAsLogin()</code> names the first panel&#39;s sign-in page <code>login</code>, so the app&#39;s own pages sign in there too.</li>
+<li><code>SignInLimit(rate.PerHour(n))</code> limits the failed sign-ins an email address may have from one network, on top of
+Laravel&#39;s own five a minute, which the app&#39;s logins count towards too.</li>
+</ul>
+<p>The page&#39;s &quot;Remember me&quot; is Laravel&#39;s: its cookie signs the user back in, to the app and the panels alike, for 400
+days. <code>auth.Session[models.User]{RememberFor: 30 * 24 * time.Hour}</code> shortens that.</p>
+<p>A user who turned on Laravel&#39;s <a href="https://laravel.com/go/docs/two-factor-authentication" target="_blank" rel="noopener noreferrer">two-factor authentication</a>
+enters their password on the panel&#39;s page and their code on the app&#39;s own, which Laravel requires: the route named
+<code>two-factor.challenge</code>. Its handler ends with <code>auth.RedirectIntendedRoute</code>, as in Laravel&#39;s docs, and so returns them to
+the panel. When a challenge expires, the docs&#39; handler sends the user to the route named <code>login</code>, so an app without a
+login of its own needs <code>NameAsLogin()</code>. The sign-in page shows the <code>status</code> message Laravel leaves for it.</p>
+<p>The page is in the request&#39;s <a href="https://laravel.com/go/docs/localization" target="_blank" rel="noopener noreferrer">language</a>: its labels where Iridium has that
+language, and its messages, most of them Laravel&#39;s own, as the app&#39;s <code>lang</code> files translate them.</p>
+<p>The page dispatches the events Laravel&#39;s own <code>auth.Attempt</code> does, so an app that listens for
+<code>auth.LoginFailed[models.User]</code> or <code>auth.LoginThrottled</code> hears of sign-ins on a panel too. <code>LoginFailed</code> names the user
+only when the password was right and the panels turned them away; for a wrong password its <code>User</code> is nil, even if the
+account exists.</p>
+<p>When <code>*models.User</code> implements Iridium&#39;s <code>user.IUser</code>, <code>ctx.UserAs[*models.User]()</code> gives the Laravel user in Iridium&#39;s
+callbacks; otherwise it is a <code>*iridiumlaravel.User[models.User]</code>.</p>
+<p>Laravel&#39;s request guards sign users in to the panels too. An app behind a proxy that does single sign-on, say, can
+take the proxy&#39;s user, and fall back to the session and the sign-in page for everyone else:</p>
+<pre><code class="hljs language-go">m.Web.Append(auth.Session[models.User]{}, auth.Via(proxy.User).OrSession().Optional())</code></pre>
+<p><code>proxy.User</code> must make sure the proxy sent the request, or whoever sets its header signs in as anyone they like. <code>Only</code>
+and <code>VerifiedEmail</code> apply to these users as well. &quot;Log out&quot; can end only a Laravel session, so point such an app&#39;s user
+menu at the proxy&#39;s own sign-out page instead.</p>
+<p><code>Users(users)</code> keeps Iridium&#39;s own sign-in and sessions, in the Bare group, for Laravel&#39;s users: signing in
+to the panels doesn&#39;t sign in to the app. Iridium&#39;s sign-in asks for a password only, so it refuses users who turned on
+two-factor authentication, as it does a wrong password, and the log says why.</p>
+<h2 id="heading-authorization">Authorization</h2>
+<p>Gate with Laravel abilities, such as the app&#39;s policies:</p>
+<pre><code class="hljs language-go">ListPage(...).Authorize(iridiumlaravel.Page(policies.ViewAnyPost()))
+EditPage(...).Authorize(iridiumlaravel.Record(policies.UpdatePost))
+RowAction(<span class="hljs-string">&quot;Delete&quot;</span>).Authorize(iridiumlaravel.Row(policies.DeletePost))
+BulkAction(<span class="hljs-string">&quot;Publish&quot;</span>).Authorize(iridiumlaravel.Bulk(policies.UpdatePost)) <span class="hljs-comment">// every selected row must pass</span></code></pre>
+<p>Each answers with Iridium&#39;s <code>auth.Response</code>, keeping the denial&#39;s message and status: Laravel&#39;s <code>auth.Deny</code> is a 403,
+<code>auth.DenyAsNotFound</code> a 404, and <code>auth.DenyWithStatus</code> its own status. An ability that fails (an error or a panic)
+is the check&#39;s error: Iridium fails the request with it, and never allows it.</p>
+<p><code>For[C](ability)</code> fits any other callback, and <code>Allows(ctx, ability)</code> checks inline, returning <code>(auth.Response, error)</code>
+as the checks do. <code>ConfirmPassword[T]()</code> is a
+field for an action&#39;s modal form that accepts only the user&#39;s own password, checked with Laravel&#39;s <code>hash.Check</code> and
+throttled in Laravel&#39;s cache, so a destructive action can ask for it first.</p>
+<h2 id="heading-models">Models</h2>
+<p><code>laraveldriver</code> is an Iridium driver on Laravel&#39;s ORM (<code>go.laravel.com/model</code>). A panel&#39;s tables and forms then use
+the app&#39;s own pool and transactions, and its models&#39; hooks, events and scopes:</p>
+<pre><code class="hljs language-go">posts := laraveldriver.New[models.Post]().
+	WithQuery(models.Published).
+	Saves[models.Comment](<span class="hljs-string">&quot;Comments&quot;</span>)
+
+post_resource.New(posts)</code></pre>
+<p><code>WithQuery</code> takes a Laravel scope, and every read, update and delete stays within it; <code>WithQueryContext</code> builds the
+scope from the request, for example from <code>models.CurrentUser(ctx)</code>. <code>Saves</code> registers a relationship the post&#39;s form
+edits.</p>
+<ul>
+<li>A model is a Laravel model: a struct with an <code>ID</code> field, whose relationships are <code>model</code>-tagged fields, with or
+without the <code>model.Model</code> embed. Iridium&#39;s names map to Laravel&#39;s: the field <code>CountryCode</code> is the column <code>country_code</code>, and <code>Author.Name</code> loads <code>author</code>.</li>
+<li>Queries run on the database the context carries: on a request, the app&#39;s, which Laravel sets on every request.
+<code>On(conn)</code> binds the driver for code outside one, and still joins a transaction the context carries.</li>
+<li>Filters, search and sorts on columns work as <code>gormdriver</code>&#39;s do: a filter compares a field in its own type, and the
+search matches the rows where any searched column holds the text, ignoring case, with <code>%</code> and <code>_</code> taken literally.
+A field through a relationship needs a Laravel query of its own (<code>WithFilter</code>, <code>WithSearch</code>, <code>WithSort</code>); without
+one it is an error, as is an unknown name.</li>
+<li>Writes go through <code>model.Create</code>, <code>model.Update</code> (the columns that changed) and <code>model.Delete</code>, one transaction
+per call, so hooks and events run. An update or delete outside the driver&#39;s scopes is <code>driver.ErrNotFound</code>, and so
+is an edit that would move a record out of them. <code>WithFastDelete()</code> deletes with one statement instead, without
+hooks or events.</li>
+<li>Relationships are saved only when registered with <code>Saves</code>. An edit that names one that isn&#39;t registered leaves it
+alone, with one warning in the log.</li>
+<li>A form&#39;s list is the whole list: a has_many row that is gone from it is deleted, and a many-to-many record unlinked.
+So a form that edits a relationship and has its own <code>FillModel</code> must read the relationship there. If no list was
+read at all, the rows and links stay as they are, as long as the model embeds <code>model.Model</code>, which remembers what
+was read.</li>
+<li>On Postgres, an upsert that creates a record with its own ID moves the key&#39;s sequence past it.</li>
+</ul>
+<h3 id="heading-many-to-many">Many-to-many</h3>
+<p><code>Saves</code> links a post to the tags its list holds, by their IDs. It never creates or changes the tags themselves:</p>
+<pre><code class="hljs language-go">posts := laraveldriver.New[models.Post]().Saves[models.Tag](<span class="hljs-string">&quot;Tags&quot;</span>, visibleTags)
+
+<span class="hljs-comment">// visibleTags keeps the tags the signed-in user may see.</span>
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">visibleTags</span><span class="hljs-params">(ctx context.Context, q *model.Builder[models.Tag])</span></span> *model.Builder[models.Tag] {
+	<span class="hljs-keyword">return</span> q.Scope(models.TagsFor(models.CurrentUser(ctx)))
+}</code></pre>
+<ul>
+<li>Saving adds the join rows that are missing and deletes those that are gone. The others aren&#39;t written, so their
+extra columns keep their values; a new row gets the table&#39;s defaults.</li>
+<li>The scope is optional. With one, the panel&#39;s tables and forms hold only the tags it keeps, a user can&#39;t link any
+other, and the links to the others stay when they save. Without one, users can link any tag that exists.</li>
+<li>A refused link (a tag that doesn&#39;t exist, or that the scope leaves out) is <code>driver.ErrNotFound</code>, and the whole save is
+rolled back.</li>
+<li>A change of links alone fires no model event, so <code>Live</code> doesn&#39;t see it: <code>iridiumlaravel.Refresh(ctx, &quot;posts&quot;)</code>
+refreshes a table that shows the tags.</li>
+</ul>
+<p>Iridium has no field that picks related records yet. A repeater works with the <code>ctx.Save()</code> of any form. Each tag is a
+row, and to swap one a user removes its row and adds another:</p>
+<pre><code class="hljs language-go">FormRepeater(<span class="hljs-string">&quot;Tags&quot;</span>).Deletable().Schema(
+	FormSelect(<span class="hljs-string">&quot;ID&quot;</span>).Label(<span class="hljs-string">&quot;Tag&quot;</span>).Required().OptionsFn(tagOptions), <span class="hljs-comment">// offers the tags visibleTags keeps</span>
+)</code></pre>
+<p>A single select of several tags is a field of the form&#39;s own, which fills it and saves what it holds. The links are
+then a second save, so the post&#39;s other fields are already saved if it fails:</p>
+<pre><code class="hljs language-go">Form(d).Schema(
+	FormSelect(<span class="hljs-string">&quot;TagIDs&quot;</span>).Label(<span class="hljs-string">&quot;Tags&quot;</span>).Multiple().Nullable().OptionsFn(tagOptions).
+		Relationship(field.Relationship{Name: <span class="hljs-string">&quot;Tags&quot;</span>}), <span class="hljs-comment">// reads the post with its tags, for FillState</span>
+).FillState(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxform.FormSubmit[models.Post])</span></span> <span class="hljs-type">error</span> {
+	post, err := ctx.Record()
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> || post == <span class="hljs-literal">nil</span> { <span class="hljs-comment">// nil on a create form</span>
+		<span class="hljs-keyword">return</span> err
+	}
+	ids := <span class="hljs-built_in">make</span>([]<span class="hljs-type">string</span>, <span class="hljs-built_in">len</span>(post.Tags))
+	<span class="hljs-keyword">for</span> i, tag := <span class="hljs-keyword">range</span> post.Tags {
+		ids[i] = strconv.FormatInt(tag.ID, <span class="hljs-number">10</span>)
+	}
+	<span class="hljs-keyword">return</span> ctx.SetStateValue(<span class="hljs-string">&quot;TagIDs&quot;</span>, formstate.Present(ids...))
+}).Action(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx *ctxform.FormSubmit[models.Post])</span></span> <span class="hljs-type">error</span> {
+	picked, _ := ctx.State().Get(<span class="hljs-string">&quot;TagIDs&quot;</span>)
+	post, err := ctx.Save()
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> err
+	}
+	post.Tags = <span class="hljs-literal">nil</span>
+	<span class="hljs-keyword">for</span> _, id := <span class="hljs-keyword">range</span> picked.Values() {
+		<span class="hljs-keyword">if</span> n, err := strconv.ParseInt(id, <span class="hljs-number">10</span>, <span class="hljs-number">64</span>); err == <span class="hljs-literal">nil</span> { <span class="hljs-comment">// &quot;&quot; when none is picked</span>
+			post.Tags = <span class="hljs-built_in">append</span>(post.Tags, models.Tag{ID: n})
+		}
+	}
+	_, err = ctx.Driver.Update(driver.WithRelations(ctx.GetRequest().Context(), <span class="hljs-string">&quot;Tags&quot;</span>), post)
+	<span class="hljs-keyword">return</span> err
+})</code></pre>
+<h2 id="heading-validation">Validation</h2>
+<p>A form runs the same rules as the Laravel handler, from the handler&#39;s form struct (<code>laravelrules</code>):</p>
+<pre><code class="hljs language-go"><span class="hljs-keyword">var</span> storePost = laravelrules.For[models.Post, posts.StorePost](laravelrules.Prepare(editing))
+
+Form(d).BeforeAction(storePost.Rest).Schema(
+	FormInput(<span class="hljs-string">&quot;Title&quot;</span>).Rules(storePost.Rule()),
+	FormTextArea(<span class="hljs-string">&quot;Body&quot;</span>).Rules(storePost.Rule()),
+)</code></pre>
+<p>The submitted values are read into the model by Go path, each decoded by the Iridium field there
+(<code>ctxrules.Value</code>: a time in the field&#39;s zone), copied into the form struct field by field of the same Go
+name, and Laravel&#39;s validator runs its <code>Rules</code>. Each field&#39;s <code>Rule</code> shows the messages for its own Go path
+(<code>items.1.name</code> is <code>Items[1].Name</code>). A submit runs every rule once, however many fields ask. On a form with live
+fields, a change to one checks the fields the user has changed so far, and runs only their rules: another field&#39;s
+<code>Unique</code> doesn&#39;t query each time. <code>Rest</code>, run before the action, halts the submit with the messages no field showed.</p>
+<p><code>Map</code> fills fields whose names differ, <code>Prepare</code> sets what the rules need besides the values (such as the record an
+edit saves, so <code>Unique</code> ignores it), and <code>Authorize</code> runs the form struct&#39;s authorization, in <code>Rest</code> only. One field&#39;s
+rules, without a form struct, are <code>FormInput(&quot;Title&quot;).Rules(laravelrules.Check[models.Post](&quot;Title&quot;, rule.Max(255)))</code>.</p>
+<h2 id="heading-files">Files</h2>
+<p><code>laravelfiles</code> stores Iridium&#39;s uploads on Laravel&#39;s disks, <code>s3</code> included:</p>
+<pre><code class="hljs language-go">images := laravelfiles.Disk(<span class="hljs-string">&quot;public&quot;</span>)
+FormFileUpload(<span class="hljs-string">&quot;Image&quot;</span>, images).Path(<span class="hljs-string">&quot;posts&quot;</span>)
+ImageColumn(<span class="hljs-string">&quot;Image&quot;</span>).StateFn(laravelfiles.ColumnURL[models.Post](images, <span class="hljs-string">&quot;posts&quot;</span>))</code></pre>
+<p>The column holds the file&#39;s name; its path on the disk is <code>laravelfiles.Path(&quot;posts&quot;, name)</code>. A file&#39;s URL is the
+disk&#39;s own (public, signed or presigned) or, for a disk Laravel doesn&#39;t serve, the plugin&#39;s signed file route
+(<code>iridium.files</code>). Uploads wait on Laravel&#39;s <code>local</code> disk, or on a disk several servers share with <code>TempOn(&quot;s3&quot;)</code>, and
+an hourly tick deletes the abandoned ones.</p>
+<h2 id="heading-live-updates">Live updates</h2>
+<pre><code class="hljs language-go"><span class="hljs-comment">// listeners/listeners.go</span>
+<span class="hljs-keyword">var</span> All = slices.Concat(
+	[]laravel.Listener{laravel.Listen(HandleExample)},
+	<span class="hljs-comment">// Refresh Table(d).ID(&quot;posts&quot;).Live() whenever a post is saved or deleted.</span>
+	iridiumlaravel.Live[models.Post](<span class="hljs-string">&quot;posts&quot;</span>),
+	<span class="hljs-comment">// Warn forms editing a post (Form(d).ID(&quot;post&quot;).WarnOnRecordChange()) that it changed.</span>
+	iridiumlaravel.Track[models.Post](<span class="hljs-string">&quot;post&quot;</span>, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(p models.Post)</span></span> <span class="hljs-type">string</span> { <span class="hljs-keyword">return</span> strconv.FormatInt(p.ID, <span class="hljs-number">10</span>) }),
+)</code></pre>
+<p><code>Live</code> and <code>Track</code> listen for Laravel&#39;s model events in whichever process writes: a request, a job or a command. An
+app&#39;s own event refreshes components by implementing <code>Refresher</code>, and <code>Refresh(ctx, &quot;posts&quot;)</code> follows writes that fire
+no model events, such as bulk queries. Iridium&#39;s broker reaches only the browsers connected to its own process;
+<code>RelayDatabase()</code> carries updates, toasts and notifications from queue workers, commands and other servers through a
+table in the app&#39;s database, which the plugin migrates.</p>
+<h2 id="heading-notifications-and-queued-work">Notifications and queued work</h2>
+<p><code>Notifications()</code> gives the panels Iridium&#39;s inbox, kept in <code>iridium_notifications</code>, and registers the <code>iridium</code>
+notification channel, so Laravel code reaches a user&#39;s inbox and open pages with a <code>Message</code>:</p>
+<pre><code class="hljs language-go">notification.Messages{Channels: []any{iridiumlaravel.Message{
+	Title: <span class="hljs-string">&quot;Your posts are live&quot;</span>, Type: <span class="hljs-string">&quot;success&quot;</span>, Inbox: <span class="hljs-literal">true</span>, Toast: <span class="hljs-literal">true</span>,
+}}}</code></pre>
+<p>Iridium code persists with <code>Notification.Persist(ctx, users...)</code>. Work a panel queues tells its user how it
+ended:</p>
+<pre><code class="hljs language-go">iridiumlaravel.DispatchBatch(ctx, <span class="hljs-string">&quot;Publish posts&quot;</span>, jobs, iridiumlaravel.Done{
+	UserID: me.GetID(), Title: <span class="hljs-string">&quot;Published 3 posts&quot;</span>, Refresh: []<span class="hljs-type">string</span>{<span class="hljs-string">&quot;posts&quot;</span>},
+})</code></pre>
+<p><code>StartWorkflow</code> does the same for a workflow, and <code>Progress(&quot;posts&quot;)</code> as job middleware refreshes as each job lands.</p>
+<h2 id="heading-failed-jobs-and-workflow-runs">Failed jobs and workflow runs</h2>
+<p>Two ready-made sections manage what Laravel leaves to the command line. Add either to a panel:</p>
+<pre><code class="hljs language-go">PanelItems(
+	failed_job_resource.New(policies.ManageQueues()).NavGroup(<span class="hljs-string">&quot;System&quot;</span>),
+	workflow_run_resource.New(policies.ManageQueues(),
+		workflow_run_resource.Workflows(workflows.All...)). <span class="hljs-comment">// the workflow filter&#x27;s choices</span>
+		NavGroup(<span class="hljs-string">&quot;System&quot;</span>),
+)</code></pre>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Shows</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>resources/failed_job_resource</code></td>
+<td>The jobs the queue gave up on, the latest first, with a search; a page for each with its whole error</td>
+<td>Retries and deletes jobs, one at a time or the selected ones; deletes them all</td>
+</tr>
+<tr>
+<td><code>resources/workflow_run_resource</code></td>
+<td>The runs of the app&#39;s workflows, the newest first, filtered by status and workflow; a page for each with its steps</td>
+<td>Retries a failed run from the step that failed; cancels an unfinished one, with a reason if you give it</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Access:</strong> <code>New</code> takes the Laravel ability that lets a user in, and panics without one. Every page and action checks
+it: anyone else gets a 403, and no sidebar entry.</li>
+<li><strong>Personal data:</strong> job payloads, and what a workflow was started with and returned, are left out.
+<code>failed_job_resource.ShowPayload(ability)</code> and <code>workflow_run_resource.ShowData(ability)</code> show them to the users a
+second ability allows. Errors and a run&#39;s attributes always show, and can hold personal data too.</li>
+<li><strong>Failed jobs</strong> are all read at once, which is all Laravel&#39;s store offers, so keep the list short by scheduling
+<code>queue:flush --hours=48</code>. Add <code>failed_job_resource.Live()</code> to the app&#39;s listeners to refresh the open table when a job
+fails; from a worker, that takes <a href="#heading-live-updates" class="hash-link"><code>RelayDatabase()</code></a>. A job of a cancelled batch can&#39;t be retried, since
+a worker would discard it.</li>
+<li><strong>Workflow runs</strong> refresh every 10 seconds, and load more as the table scrolls, up to the newest 1,000 its filters
+match. Laravel can&#39;t count, search or sort them. They need its workflow tables, from a migration that returns
+<code>workflow.CreateTables(ctx)</code>.</li>
+</ul>
+<h2 id="heading-feature-flags-and-cache">Feature flags and cache</h2>
+<p><code>Feature[*ctxpanel.PanelPage](features.Reports)</code> gates a page while a Laravel feature flag is on, and <code>Active(ctx, flag)</code> checks one inline. <code>Cached(ctx, key, ttl, fn)</code> is <code>cache.Remember</code> for widget callbacks. Both return their
+errors, for the callback to return, and so does <code>Feature</code>: a flag it can&#39;t read fails the request.</p>
+<h2 id="heading-logs-errors-and-tracing">Logs, errors and tracing</h2>
+<p>Iridium logs through <code>slog</code>, so Laravel&#39;s log settings apply: <code>LOG_LEVEL=info,iridium/core/logger=debug</code> shows
+Iridium&#39;s debug lines. What Iridium logs while the app is built, such as its development notice, is held and logged
+once a server or worker starts, so commands like <code>./app list</code> stay quiet. What Iridium reports (its <code>ErrorReporter</code>: a callback&#39;s error, or a
+panic it catches, as a <code>*web.PanicError</code>) goes to Laravel&#39;s error reporting, and with tracing on each Iridium request gets a span named by
+Iridium&#39;s own route, under Laravel&#39;s span for the mount.</p>
+<h2 id="heading-tests">Tests</h2>
+<p><code>iridiumtest.New</code> is <code>laraveltest.New</code> with <code>APP_ENV=testing</code> and <code>laraveltest.RefreshDatabase</code>: each test gets a
+migrated database, and every query, the app&#39;s included, runs in a transaction that rolls back when the test ends.
+Panels on <code>laraveldriver</code> query the request&#39;s database, so they read and write the test&#39;s rows.</p>
+<pre><code class="hljs language-go"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">TestAdminsSeeThePosts</span><span class="hljs-params">(t *testing.T)</span></span> {
+	client := iridiumtest.New(t, bootstrap.Options())
+	admin := client.Create(factories.User, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(u *models.User)</span></span> { u.IsAdmin = <span class="hljs-literal">true</span> })
+	client.NewBrowser().ActingAs(&amp;admin).Get(<span class="hljs-string">&quot;/admin/post&quot;</span>).AssertOK() <span class="hljs-comment">// ActingAs signs in to the panels too</span>
+}</code></pre>
+<ul>
+<li>Iridium&#39;s forms and actions post as htmx does: load the page, then post with <code>HX-Request: true</code> and the page&#39;s
+<code>X-CSRF-Token</code> response header. A form is posted to its page&#39;s path and <code>/form/action</code>, with the page&#39;s hidden
+<code>_iridium_state</code> field too; <a href="https://github.com/goiridium/iridium-laravel/blob/main/AGENTS.md#8-test-it" target="_blank" rel="noopener noreferrer">AGENTS.md</a> has a helper for it.</li>
+<li>Toasts and refreshes go over the user&#39;s event stream: <code>plugin.App().Broker().Relay(fn)</code> sees them. The response to
+an htmx request ends with the toasts it sent, too, encoded in a comment.</li>
+<li><code>iridiumtest.NewFakeS3(t, bucket)</code> is an in-memory bucket; its <code>Env()</code> points the <code>s3</code> disk at it.</li>
+<li>Iridium is built once per process, from the first client&#39;s settings, and every client mounts that app: tests that
+need other plugin settings go in a package of their own. A GORM pool (<code>WithGORM</code>) can&#39;t see a test&#39;s transaction:
+test <code>gormdriver</code> panels with <code>laraveltest.New</code> on a migrated database file, without <code>RefreshDatabase</code>.</li>
+</ul>
+<p>The plugin&#39;s own checks are <code>go test -race ./...</code> here and in <code>demo/</code>, and <code>scripts/check-serve.sh</code>, which serves
+the built demo binary and checks what package tests can&#39;t: startup notices, a long event stream, a stalled form and
+stopping with a stream open. Setting <code>LARAVELDRIVER_POSTGRES_URL</code> (such as
+<code>postgres://postgres@localhost:5432/postgres</code>) also runs the driver&#39;s suites and the tests of long messages on
+Postgres, in databases of their own: the driver&#39;s are dropped, and the other (<code>postgres_test_1</code>) stays for the next run.
+<code>internal/scaffold</code>&#39;s tests build an application the commands installed into.</p>
+<p><code>scripts/check-all.sh</code> runs all of them as CI does, leaving the demo&#39;s <code>.env</code>, database and binary alone. The test
+bench in <a href="https://github.com/goiridium/iridium-laravel/blob/main/testbench/compose.yaml" target="_blank" rel="noopener noreferrer"><code>testbench/</code></a> runs it in Docker with a Postgres of its own, so nothing is skipped:</p>
+<pre><code class="hljs language-sh">docker compose -f testbench/compose.yaml run --<span class="hljs-built_in">rm</span> bench</code></pre>
+<p><code>docker compose -f testbench/compose.yaml up -d postgres</code> starts the Postgres alone, at
+<code>postgres://iridium:secret@127.0.0.1:5433/iridium_test?sslmode=disable</code>, for <code>LARAVELDRIVER_POSTGRES_URL</code>.</p>
+<h2 id="heading-iridium-core-changes">Iridium core changes</h2>
+<p>The plugin needs Iridium <code>v0.4.1-alpha.3</code> or newer: its guards, per-app state, <code>auth.Response</code>, context-taking stores and
+drivers (<a href="https://github.com/goiridium/iridium/pull/89" target="_blank" rel="noopener noreferrer">goiridium/iridium#89</a>), callbacks that return errors
+(<a href="https://github.com/goiridium/iridium/pull/90" target="_blank" rel="noopener noreferrer">goiridium/iridium#90</a>), and <code>ctxrules.PathOf</code>, which finds a field
+by its Go path. <a href="https://github.com/goiridium/iridium-laravel/blob/main/core-issues/" target="_blank" rel="noopener noreferrer"><code>core-issues/</code></a> has the hooks the plugin asked for.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Change</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C1</td>
+<td><code>config.IridiumConfig.Guard</code>: a <code>guard.Guard</code> finds the user and owns login and logout</td>
+<td><code>SignInWithLaravel</code></td>
+</tr>
+<tr>
+<td>C2</td>
+<td><code>user.Provider</code> lookups take the request&#39;s context; user IDs are strings</td>
+<td><code>Users</code>, <code>SignInWithLaravel</code></td>
+</tr>
+<tr>
+<td>C3</td>
+<td>The login page honours a local <code>?return=</code></td>
+<td>sign-in returns to the page asked for</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>Rules get the field&#39;s context (<code>*ctxform.Field</code>, <code>FieldPath</code>)</td>
+<td><code>laravelrules</code></td>
+</tr>
+<tr>
+<td>C7</td>
+<td>The upload driver takes a context and an owner (<code>files.FilePondDriver</code>)</td>
+<td><code>laravelfiles</code></td>
+</tr>
+<tr>
+<td>C9</td>
+<td><code>files.SweepTemp</code></td>
+<td>the upload sweep</td>
+</tr>
+<tr>
+<td>C10</td>
+<td>The app&#39;s broker: <code>Relay</code>, <code>Deliver</code>, <code>Resync</code>, <code>Close</code></td>
+<td><code>RelayDatabase</code></td>
+</tr>
+<tr>
+<td>C11</td>
+<td><code>config.ErrorReporter</code>; SSE logs through Iridium&#39;s logger</td>
+<td>Laravel&#39;s error reporting</td>
+</tr>
+<tr>
+<td>C15</td>
+<td>The inbox&#39;s store takes the caller&#39;s context (<code>Persist(ctx, ...)</code>)</td>
+<td><code>Notifications</code></td>
+</tr>
+<tr>
+<td>C16</td>
+<td><code>ctxrules.PathOf</code> finds a field by its Go path, through layouts; <code>ctxrules.ErrNoField</code></td>
+<td><code>laravelrules</code></td>
+</tr>
+</tbody></table>
+<p>C5 (a form <code>Validate</code> hook and <code>FieldErrors</code>) was dropped: <code>laravelrules</code> checks through field rules instead.</p>
+<h2 id="heading-known-gaps">Known gaps</h2>
+<ul>
+<li><strong>Open event streams outlive a Laravel logout</strong> until the browser next asks a panel for something: a second later
+its streams end, and reconnect as whoever is signed in then (plan, Q9).</li>
+<li><strong>The relay is the database only.</strong> A Redis relay can follow when an app needs lower latency; toasts and
+notifications sit in the relay table for a minute.</li>
+<li><strong>On MySQL and MariaDB the relay can&#39;t carry a message over 64 KB,</strong> as its table stores it; a toast takes about 1 KB
+there. It drops and reports a larger one, and the other servers&#39; browsers reload what they show.</li>
+</ul>
+<h2 id="heading-demo">Demo</h2>
+<p><code>demo/</code> is the stock <code>laravel/go</code> skeleton with the plugin: a <code>Post</code> model with an owner, a policy, an image and a
+Laravel handler; its resource on <code>laraveldriver</code>, with live updates, validation from the handler&#39;s form struct, row and
+bulk actions (a bulk Publish runs as a queued batch), an inbox, and the failed jobs and workflow runs for its admins.
+Run it:</p>
+<pre><code class="hljs language-sh"><span class="hljs-built_in">cd</span> demo
+<span class="hljs-built_in">cp</span> .env.example .<span class="hljs-built_in">env</span>
+<span class="hljs-comment"># in .env: DATABASE_URL=sqlite:storage/database.sqlite, SERVER_PORT=8410</span>
+go build . &amp;&amp; ./app key:generate
+./app migrate &amp;&amp; ./app db:seed &amp;&amp; ./app serve
+./app queue:work   <span class="hljs-comment"># in another terminal: runs the bulk actions&#x27; jobs, and the seeded ones, where the drafts&#x27; fail</span>
+<span class="hljs-comment"># http://localhost:8410/admin, seeded users test@example.com (admin) and author@example.com, password &quot;password&quot;</span></code></pre>
+<p><code>demo/tests/feature</code> holds its feature tests, and <code>demo/tests/e2e</code> its end-to-end tests: a Go test that runs two
+servers, a worker and commands on one database, and Playwright specs that give each test a server of its own:</p>
+<pre><code class="hljs language-sh"><span class="hljs-built_in">cd</span> demo/tests/e2e
+npm install &amp;&amp; npx playwright install chromium
+npx playwright <span class="hljs-built_in">test</span></code></pre>
+<h2 id="heading-what-the-spike-showed">What the spike showed</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Mount Iridium under Laravel&#39;s router</td>
+<td>Works. <code>route.Handle(&quot;/admin/{path...}&quot;, mux)</code>; <code>route:list</code> shows the routes</td>
+</tr>
+<tr>
+<td>Iridium assets</td>
+<td>Served (<code>/static/assets/...</code>)</td>
+</tr>
+<tr>
+<td>Sign in to Iridium against Laravel&#39;s <code>users</code> table</td>
+<td>Works. Laravel&#39;s bcrypt hashes verify in Iridium</td>
+</tr>
+<tr>
+<td>Iridium table/form on a Laravel model and migration</td>
+<td>Works. GORM and Laravel agree on table name and snake_case columns</td>
+</tr>
+<tr>
+<td>Laravel reads rows Iridium wrote</td>
+<td>Works</td>
+</tr>
+<tr>
+<td>Laravel global <code>TrimStrings</code> / <code>ConvertEmptyStrings</code></td>
+<td>Don&#39;t touch Iridium&#39;s input (they transform Laravel&#39;s parsed input only)</td>
+</tr>
+<tr>
+<td><code>SecurityHeaders</code></td>
+<td>No duplicates: Laravel keeps headers a response already sets</td>
+</tr>
+<tr>
+<td>SSE live updates</td>
+<td>A stream stayed open past 45 s. Laravel&#39;s route timeout never applies to a raw handler, which runs as the response stream after the timed part, so <code>Timeout(0)</code> changes nothing. A Laravel handler&#39;s <code>model.Create</code> + <code>sse.GlobalBroker.UpdateByFEID</code> refreshed the open Iridium table</td>
+</tr>
+<tr>
+<td>Web group: Iridium&#39;s own cookies</td>
+<td>Still work. <code>EncryptCookies</code> drops undecryptable cookies from Laravel&#39;s view only, not from the raw <code>*http.Request</code></td>
+</tr>
+<tr>
+<td>Web group: Laravel&#39;s signed-in user inside Iridium</td>
+<td>Works. <code>auth.ID(ctx.GetRequest().Context())</code> in a page&#39;s <code>TitleFn</code> returned the Laravel user</td>
+</tr>
+</tbody></table>
+<h3 id="heading-problems-the-spike-found-and-what-the-plugin-does">Problems the spike found, and what the plugin does</h3>
+<ul>
+<li><strong>GORM can&#39;t share Laravel&#39;s pool.</strong> It is only reachable from a request or <code>App.Context</code>, after packages
+register, and <code>gormdriver.New</code> panics without a DB while panels are built. <code>laraveldriver</code> replaces GORM: it
+finds Laravel&#39;s pool through each call&#39;s context. <code>WithGORM</code> still opens a second pool for <code>gormdriver</code> panels,
+through Laravel&#39;s own driver so it has Laravel&#39;s settings; MySQL needs the <code>GORMDialector</code> option.</li>
+<li><strong>Timestamps.</strong> GORM wrote local time (<code>... -0500 EST</code>); Laravel writes UTC. The plugin sets GORM&#39;s <code>NowFunc</code> to
+UTC, and Laravel&#39;s SQLite driver sets <code>_time_format=sqlite</code>. Rows written before the fix keep the old format.</li>
+<li><strong><code>/favicon.ico</code>.</strong> Iridium up to <code>v0.4.0-alpha.2</code> always registered it and answered 404 without one, hiding
+Laravel&#39;s <code>public/favicon.ico</code>. It isn&#39;t mounted unless <code>.Favicon()</code> is called.</li>
+<li><strong>Trailing slashes.</strong> Laravel trims them before the handler sees the path, so ServeMux redirected
+<code>/static/assets/</code> to itself. Static prefixes are now mounted only as <code>{path...}</code>.</li>
+<li><strong>Iridium boots for every CLI command</strong> (<code>list</code>, <code>migrate</code>...), since <code>Register</code> runs for them too. The build
+opens no connection, and its notices are now logged only by servers and workers.</li>
+<li><strong>Iridium&#39;s <code>user.IUser</code> had no context</strong>, so its lookups couldn&#39;t use Laravel&#39;s <code>model</code> package. Iridium&#39;s
+<code>user.Provider</code> now takes the request&#39;s context (C2), and a user is <code>GetID() string</code> alone.</li>
+</ul>
+<h2 id="heading-next">Next</h2>
+<p><a href="https://github.com/goiridium/iridium-laravel/blob/main/INTEGRATION-PLAN.md" target="_blank" rel="noopener noreferrer">INTEGRATION-PLAN.md</a> is the full plan: ten phases, the Iridium core changes they need (each
+with a plugin-only fallback), and the decisions left to the owner. The research behind it is in
+<a href="https://github.com/goiridium/iridium-laravel/blob/main/research/" target="_blank" rel="noopener noreferrer"><code>research/</code></a>.</p>
