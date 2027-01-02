@@ -308,7 +308,7 @@ async function detail(p, index) {
 </header>
 <div class="wrap detail-grid">
   <article>
-    ${hasShot ? `<div class="shot">${preview(p, index, `${p.name} screenshot`)}</div>` : ''}
+    ${hasShot ? `<div class="shot">${preview(p, index, `${p.name} preview`)}</div>` : ''}
     <div class="panel">
       <div class="panel-h"><span>README.md</span><a href="${repo}#readme" target="_blank" rel="noopener">GitHub ↗</a></div>
       ${readme ? `<div class="readme markdown-body">${readme}</div>` : `<p class="readme-empty">This plugin doesn't have a README yet. <a href="${repo}">See the repository on GitHub</a>.</p>`}

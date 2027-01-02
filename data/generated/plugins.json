@@ -80,8 +80,8 @@
     "supportedVersions": [
       "alpha"
     ],
-    "previewImage": "/generated/plugins/previews/iridium-laravel.png",
-    "previewImageDark": "/generated/plugins/previews/iridium-laravel-dark.png",
+    "previewImage": "/generated/plugins/previews/iridium-laravel-logos.png",
+    "previewImageDark": "/generated/plugins/previews/iridium-laravel-logos-dark.png",
     "stars": 0,
     "license": "MIT",
     "pushedAt": "2027-01-01T23:24:57Z",

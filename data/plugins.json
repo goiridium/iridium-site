@@ -43,7 +43,7 @@
     "tags": ["laravel", "driver", "auth", "dark-mode"],
     "createdAt": "2027-01-01",
     "supportedVersions": ["alpha"],
-    "previewImage": "iridium-laravel.png",
-    "previewImageDark": "iridium-laravel-dark.png"
+    "previewImage": "iridium-laravel-logos.png",
+    "previewImageDark": "iridium-laravel-logos-dark.png"
   }
 ]
