@@ -4,7 +4,8 @@
 //
 //   npm run sandbox
 //
-// Writes public/sandbox/rt/{iridium.<hash>.wasm.gz, wasm_exec.js, manifest.json}
+// Writes public/sandbox/rt/{iridium.<hash>.wasm.gz, wasm_exec.js, build.js,
+// worker.js, start.js, manifest.json}
 // and copies Iridium's own CSS/JS to public/static/assets/, where its pages
 // link them from. Iridium is a private module, so Cloudflare can't build this:
 // run it locally after changing sandbox/ and commit the output.
@@ -47,6 +48,11 @@ fs.cpSync(path.join(irDir, 'static/assets'), ASSETS, {
 });
 for (const [p, isDir] of walk(ASSETS)) fs.chmodSync(p, isDir ? 0o755 : 0o644); // the module cache is read-only
 
+// the worker and the page's half of it, from the Iridium WASM plugin; build.js
+// names this build, so that a new one is a new worker to the browser
+const plugin = go(['list', '-m', '-f', '{{.Dir}}', 'github.com/goiridium/iridium-wasm']).trim();
+for (const f of ['worker.js', 'start.js']) fs.writeFileSync(path.join(RT, f), fs.readFileSync(path.join(plugin, 'worker', f)));
+fs.writeFileSync(path.join(RT, 'build.js'), `self.IRIDIUM_BUILD = ${JSON.stringify({ wasm: name, size: gz.length, iridium: irVersion })};\n`);
 fs.writeFileSync(path.join(RT, 'manifest.json'), JSON.stringify({ wasm: name, iridium: irVersion, size: gz.length }, null, 2) + '\n');
 
 const mb = n => (n / 1048576).toFixed(1) + ' MB';

@@ -15,36 +15,18 @@
   const html = document.documentElement;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  let booted = null, worker = null;
+  let booted = null;
   const logs = new Set();
-  function activated(w) {
-    return new Promise(res => {
-      if (w.state === 'activated') return res(w);
-      w.addEventListener('statechange', () => { if (w.state === 'activated') res(w); });
-    });
-  }
   // One worker for every embed on the page.
   function boot() {
     return booted ??= (async () => {
       if (!('serviceWorker' in navigator)) throw new Error('This browser has no service workers, which the demo needs.');
       navigator.serviceWorker.addEventListener('message', e => { if (e.data?.type === 'iridium-request') logs.forEach(f => f(e.data)); });
       navigator.serviceWorker.startMessages();
-      const reg = await navigator.serviceWorker.register('/sandbox/sw.js', { scope: '/sandbox/' });
-      const pending = reg.installing ?? reg.waiting;
-      worker = pending ? await activated(pending) : reg.active;
-      await new Promise((resolve, reject) => {
-        const t = setTimeout(() => reject(new Error('Iridium took too long to start.')), 90000);
-        const on = e => {
-          if (e.data?.type !== 'iridium-ready' && e.data?.type !== 'iridium-error') return;
-          clearTimeout(t);
-          navigator.serviceWorker.removeEventListener('message', on);
-          e.data.type === 'iridium-error' ? reject(new Error(e.data.message)) : resolve();
-        };
-        navigator.serviceWorker.addEventListener('message', on);
-        worker.postMessage('boot');
-      });
+      const { start, keepAlive } = await import('/sandbox/rt/start.js');
+      const { registration } = await start({ url: '/sandbox/sw.js', scope: '/sandbox/' });
       // the browser stops an idle worker after ~30s, which would restart Iridium
-      setInterval(() => { if (document.visibilityState === 'visible') worker?.postMessage('ping'); }, 20000);
+      keepAlive(registration);
     })().catch(e => { booted = null; throw e; });
   }
 

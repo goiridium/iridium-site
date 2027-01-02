@@ -10,6 +10,8 @@ github.com/goiridium/iridium v0.4.1-alpha.1 h1:iG1u9NJ/evUTKqg6RDC2w59LwmDboyc1y
 github.com/goiridium/iridium v0.4.1-alpha.1/go.mod h1:3KsF1xoBuEGy0vN9ic3v1DG62rAghqds7YCbrPXFvkQ=
 github.com/goiridium/iridium-icons v1.2.0 h1:gLY9Sv3NTo2yC8j1HePydNsRdq3kg6LM1Xn4sNUJDCU=
 github.com/goiridium/iridium-icons v1.2.0/go.mod h1:fCiytFspltcgLGrRBP9bPaT/JtW37tp7rl6kM0Cv0cE=
+github.com/goiridium/iridium-wasm v0.1.0-alpha.2 h1:xiITn22HWV51PJrWshrzIoBoU1TFgAON43fVH7yMFMI=
+github.com/goiridium/iridium-wasm v0.1.0-alpha.2/go.mod h1:+JAPXFz45OrnSA53vuB649OZvHnT9KXru7IYAy75tPA=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
 github.com/google/gofuzz v1.2.0 h1:xRy4A+RhZaiKjJ1bPfwQ8sedCA+YS2YcCHW6ec7JMi0=

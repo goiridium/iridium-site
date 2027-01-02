@@ -787,7 +787,7 @@
     setState('not started', 'idle');
     fetch('/sandbox/rt/manifest.json').then(r => r.json()).then(m => { if (m.size) $('#trySize').textContent = (m.size / 1048576).toFixed(1) + ' MB'; }).catch(() => {});
 
-    let n = 0, worker = null, timer = null;
+    let n = 0;
     function log(r) {
       const path = r.path.replace(/^\/sandbox/, '').replace(/([?&])(_iridium_state|feid)=[^&]*/g, '$1$2=…');
       const li = document.createElement('li');
@@ -824,32 +824,14 @@
       ro.observe(content.firstElementChild || content);
       apply();
     }
-    function activated(w) {
-      return new Promise(res => {
-        if (w.state === 'activated') return res(w);
-        w.addEventListener('statechange', () => { if (w.state === 'activated') res(w); });
-      });
-    }
     async function boot() {
       if (!('serviceWorker' in navigator)) throw new Error('This browser has no service workers, which the demo needs.');
       navigator.serviceWorker.addEventListener('message', e => { if (e.data?.type === 'iridium-request') log(e.data); });
       navigator.serviceWorker.startMessages();
-      const reg = await navigator.serviceWorker.register('/sandbox/sw.js', { scope: '/sandbox/' });
-      const pending = reg.installing ?? reg.waiting;
-      worker = pending ? await activated(pending) : reg.active;
-      await new Promise((resolve, reject) => {
-        const t = setTimeout(() => reject(new Error('Iridium took too long to start.')), 90000);
-        const on = e => {
-          if (e.data?.type !== 'iridium-ready' && e.data?.type !== 'iridium-error') return;
-          clearTimeout(t);
-          navigator.serviceWorker.removeEventListener('message', on);
-          e.data.type === 'iridium-error' ? reject(new Error(e.data.message)) : resolve();
-        };
-        navigator.serviceWorker.addEventListener('message', on);
-        worker.postMessage('boot');
-      });
+      const { start, keepAlive } = await import('/sandbox/rt/start.js');
+      const { registration } = await start({ url: '/sandbox/sw.js', scope: '/sandbox/' });
       // the browser stops an idle worker after ~30s, which would restart Iridium
-      timer = setInterval(() => { if (document.visibilityState === 'visible') worker?.postMessage('ping'); }, 20000);
+      keepAlive(registration);
     }
     start.addEventListener('click', async () => {
       start.disabled = true; err.hidden = true;
@@ -862,7 +844,6 @@
         frame.src = '/sandbox/shipments';
         frame.hidden = false; poster.hidden = true;
       } catch (e) {
-        clearInterval(timer);
         start.disabled = false; start.textContent = 'Try again';
         err.textContent = e.message; err.hidden = false; setState('failed', 'err');
       }

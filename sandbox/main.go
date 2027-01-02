@@ -1,6 +1,6 @@
 // Command sandbox is the Iridium app behind the live table on goiridium.dev.
 // Built for GOOS=js GOARCH=wasm it runs inside a service worker in the
-// visitor's browser (bridge_js.go); built natively it is a plain HTTP server
+// visitor's browser (serve_js.go); built natively it is a plain HTTP server
 // for working on the demo (serve.go).
 package main
 
@@ -29,10 +29,8 @@ func newHandler() (http.Handler, error) {
 	// form rendered before a restart must still verify after it.
 	cfg.AppKey = "aXJpZGl1bS1zaXRlLXNhbmRib3gtbm90LWEtc2VjcmV0"
 	cfg.AppEncryptionKey = "aXJpZGl1bS1zaXRlLXNhbmRib3gtbm90LXNlY3JldCE="
-	// Production settings (AppEnv unset) make every cookie Secure, but these
-	// cookies never reach the browser: the bridge keeps them in a Go cookie
-	// jar, which withholds Secure cookies from http:// URLs such as the local
-	// dev server's. Secure buys nothing there, so leave it off.
+	// The native server (serve.go) is plain HTTP, where browsers can refuse the
+	// Secure cookies that production settings (AppEnv unset) make.
 	insecure := false
 	cfg.CookieSecure = &insecure
 	// The live-update stream runs through the service worker, and its first
@@ -66,7 +64,7 @@ func newHandler() (http.Handler, error) {
 		HideTopBar().
 		PanelMiddleware(middleware.Spa)).
 		Initialize(mux)
-	// The bridge serves the mux itself rather than through app.Serve, so give
+	// The service worker serves the mux itself rather than through app.Serve, so give
 	// every request the app (its config, broker and callback errors).
 	return app.Middleware(mux), nil
 }
