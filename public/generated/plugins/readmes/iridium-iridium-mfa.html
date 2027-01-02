@@ -1,0 +1,68 @@
+<p>Passkeys and two-factor codes for <a href="https://goiridium.dev" target="_blank" rel="noopener noreferrer">Iridium</a> apps. It is an alpha: its API may still change.</p>
+<ul>
+<li><strong>Passkeys.</strong> People log in with their face, finger or PIN, without a password.</li>
+<li><strong>Authenticator apps.</strong> A password is followed by a six-digit code.</li>
+<li><strong>Recovery codes.</strong> Ten of them, for the day a phone is lost.</li>
+<li><strong>Your users stay yours.</strong> It wraps your guard and keeps its own table; your user model doesn&#39;t change.</li>
+</ul>
+<p>It comes with a login page, a page that asks for the code, and a Security page where people set it all up.</p>
+<h2 id="heading-install">Install</h2>
+<pre><code class="hljs language-sh">go get github.com/goiridium/iridium-mfa</code></pre>
+<p>It needs Iridium v0.4.1-alpha.3 or newer.</p>
+<h2 id="heading-use">Use</h2>
+<pre><code class="hljs language-go"><span class="hljs-keyword">import</span> (
+	<span class="hljs-string">&quot;github.com/goiridium/iridium-mfa&quot;</span>
+	<span class="hljs-string">&quot;github.com/goiridium/iridium-mfa/gormstore&quot;</span>
+)
+
+m, err := mfa.New(mfa.Config{
+	AppName:     <span class="hljs-string">&quot;Back office&quot;</span>,
+	BaseURL:     <span class="hljs-string">&quot;https://app.example.com&quot;</span>, <span class="hljs-comment">// the app&#x27;s address in a browser</span>
+	Guard:       sessionguard.New(users),
+	Users:       users,
+	Store:       gormstore.New(db), <span class="hljs-comment">// after db.AutoMigrate(&amp;gormstore.UserFactors{})</span>
+	AccountName: <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(u user.IUser)</span></span> <span class="hljs-type">string</span> { <span class="hljs-keyword">return</span> u.(*models.User).Email },
+})
+cfg.Guard = m <span class="hljs-comment">// in place of the sessionguard</span>
+
+app, err := iridium.NewApp(cfg)
+mux.Handle(m.Path()+<span class="hljs-string">&quot;/&quot;</span>, app.Middleware(m))
+
+panel.New(mux).
+	PanelItems(m.SecurityPage() <span class="hljs-comment">/* and your own */</span>).
+	StandalonePages(m.LoginPage(), m.ChallengePage())</code></pre>
+<p>Once someone has a passkey or an authenticator app, their password alone no longer logs them in.</p>
+<p><strong>Passkeys belong to <code>BaseURL</code>&#39;s host for good.</strong> They need <code>https</code> (or <code>localhost</code>) and a name, not an IP address. Leave
+<code>BaseURL</code> empty to offer codes only.</p>
+<p><strong>Keep <code>AppEncryptionKey</code>.</strong> It encrypts the authenticator apps&#39; secrets: after changing it, people need a passkey or a
+recovery code to get in.</p>
+<h3 id="heading-your-own-login-page">Your own login page</h3>
+<p>Send people on when their password isn&#39;t enough, and put <code>m.PasskeyButton(r)</code> in the page&#39;s view:</p>
+<pre><code class="hljs language-go">_, err := ctx.LoginUser(model.Email, model.Password)
+<span class="hljs-keyword">if</span> errors.Is(err, mfa.ErrSecondFactor) {
+	returnTo, _ := ctx.ReturnPage()
+	ctx.HardRedirectRaw(m.ChallengeURL(ctx.PanelPath(), returnTo))
+	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
+}</code></pre>
+<h3 id="heading-with-single-sign-on">With single sign-on</h3>
+<p>Sign people in with <code>m.SignIn</code> once their provider has said who they are, and add your buttons to the login page:
+<code>m.LoginPage(buttons)</code>. Someone who signs in that way isn&#39;t asked for a code: that is their provider&#39;s to ask.</p>
+<p>A passkey made here keeps working after an account is closed at the provider, so have <code>FindByID</code> return nil for people
+who have left.</p>
+<h3 id="heading-helping-someone-who-is-locked-out">Helping someone who is locked out</h3>
+<p><code>m.Reset(ctx, userID)</code> removes everything they set up, so that their password works alone again. Make sure it&#39;s them.
+<code>m.Enabled(ctx, userID)</code> says who has set something up, and <code>OnEvent</code> hears of each change, for an audit log or an email.</p>
+<h2 id="heading-good-to-know">Good to know</h2>
+<ul>
+<li>Changing anything on the Security page needs a login or a confirmation in the last 15 minutes.</li>
+<li>Ten wrong codes stop an account&#39;s codes for 15 minutes; its passkeys still work. The count is kept in memory, by each
+copy of the app.</li>
+<li>Nobody is made to set up a second factor yet, and the pages are in English only.</li>
+</ul>
+<h2 id="heading-try-it">Try it</h2>
+<pre><code class="hljs language-sh">go run ./demo    <span class="hljs-comment"># http://localhost:8919/app/</span></code></pre>
+<h2 id="heading-development">Development</h2>
+<pre><code class="hljs language-sh">go generate ./...   <span class="hljs-comment"># after changing a .templ file</span>
+go <span class="hljs-built_in">test</span> ./...</code></pre>
+<h2 id="heading-licence">Licence</h2>
+<p>MIT. See <a href="https://github.com/goiridium/iridium-mfa/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>.</p>

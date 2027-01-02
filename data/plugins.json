@@ -70,5 +70,17 @@
     "supportedVersions": ["alpha"],
     "previewImage": "iridium-wasm.png",
     "previewImageDark": "iridium-wasm-dark.png"
+  },
+  {
+    "id": "iridium-mfa",
+    "name": "Iridium MFA",
+    "authorId": "iridium",
+    "description": "Passkeys, authenticator app codes and recovery codes for your panel's login.",
+    "githubRepo": "goiridium/iridium-mfa",
+    "tags": ["auth", "security", "dark-mode"],
+    "createdAt": "2027-01-01",
+    "supportedVersions": ["alpha"],
+    "previewImage": "iridium-mfa.png",
+    "previewImageDark": "iridium-mfa-dark.png"
   }
 ]

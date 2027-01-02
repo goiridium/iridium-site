@@ -130,5 +130,27 @@
     "license": "MIT",
     "pushedAt": "2027-01-02T02:40:23Z",
     "readmeUrl": "/generated/plugins/readmes/iridium-iridium-wasm.html"
+  },
+  {
+    "id": "iridium-mfa",
+    "name": "Iridium MFA",
+    "authorId": "iridium",
+    "description": "Passkeys, authenticator app codes and recovery codes for your panel's login.",
+    "githubRepo": "goiridium/iridium-mfa",
+    "tags": [
+      "auth",
+      "security",
+      "dark-mode"
+    ],
+    "createdAt": "2027-01-01",
+    "supportedVersions": [
+      "alpha"
+    ],
+    "previewImage": "/generated/plugins/previews/iridium-mfa.png",
+    "previewImageDark": "/generated/plugins/previews/iridium-mfa-dark.png",
+    "stars": 0,
+    "license": "MIT",
+    "pushedAt": "2027-01-02T03:00:29Z",
+    "readmeUrl": "/generated/plugins/readmes/iridium-iridium-mfa.html"
   }
 ]
