@@ -1,0 +1,62 @@
+<p>Run an <a href="https://goiridium.dev" target="_blank" rel="noopener noreferrer">Iridium</a> admin panel as a desktop app for macOS, Windows and Linux, in native windows
+made with <a href="https://v3.wails.io" target="_blank" rel="noopener noreferrer">Wails v3</a>.</p>
+<p><img src="/generated/plugins/images/iridium-iridium-desktop/docs-images-preview.png" alt="An Iridium panel in a macOS window: a table of orders with search, a filter and status badges, under a title bar in the page's own colour"></p>
+<pre><code class="hljs language-go"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+	d, err := desktop.New(desktop.Options{ID: <span class="hljs-string">&quot;com.example.backoffice&quot;</span>, Name: <span class="hljs-string">&quot;Back office&quot;</span>, StartPath: <span class="hljs-string">&quot;/admin&quot;</span>})
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		log.Fatal(err)
+	}
+	<span class="hljs-keyword">if</span> err := run(d); err != <span class="hljs-literal">nil</span> {
+		d.Fatal(err)
+	}
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">run</span><span class="hljs-params">(d *desktop.Desktop)</span></span> <span class="hljs-type">error</span> {
+	db, err := gorm.Open(sqlite.Open(d.Path(<span class="hljs-string">&quot;app.db&quot;</span>)), &amp;gorm.Config{})
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> err
+	}
+	cfg := config.New()
+	<span class="hljs-keyword">if</span> err := d.Configure(cfg); err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> err
+	}
+	app, err := iridium.NewApp(cfg)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> err
+	}
+	mux := http.NewServeMux()
+	app.RegisterPanels(adminPanel(mux, db))
+	<span class="hljs-keyword">return</span> d.Run(app, mux)
+}</code></pre>
+<p>Your panels, resources, forms and tables stay as they are.</p>
+<h2 id="heading-do-you-need-it">Do you need it?</h2>
+<p>No. An Iridium app is a web server, and you can <a href="https://docs.goiridium.dev/v1/docs/deployment/desktop#do-it-yourself" target="_blank" rel="noopener noreferrer">point a Wails window at it yourself</a>. The plugin helps with
+what is easy to get wrong:</p>
+<ul>
+<li><strong>Access.</strong> Other programs and websites can&#39;t use the app&#39;s local port; only its own windows can.</li>
+<li><strong>Data and keys.</strong> Each user gets their own data folder, and keys made on the first launch instead of ones built into
+the program.</li>
+<li><strong>What a browser does and a webview doesn&#39;t.</strong> Downloads go to a save dialog, other sites open in the browser, links
+for a new tab open a window, and <code>confirm()</code> and printing work.</li>
+<li><strong>Unsaved changes.</strong> The app also asks before a window closes or the app quits.</li>
+<li><strong>A desktop app&#39;s manners.</strong> Native menus, one running copy, windows that reopen where they were, system
+notifications, a log file, and links and files that open the app.</li>
+</ul>
+<p>Wails itself covers the rest, such as a tray icon, updates and installers.</p>
+<h2 id="heading-start">Start</h2>
+<pre><code class="hljs language-sh">go get github.com/goiridium/iridium-desktop
+go get -tool github.com/goiridium/iridium-desktop/cmd/iridium-desktop</code></pre>
+<p>You need Go 1.27 and Iridium <code>v0.4.1-alpha.3</code> or newer. On a Mac you also need Xcode&#39;s command line tools, and on Linux
+the GTK 4 and WebKitGTK 6.0 development packages.</p>
+<p><a href="https://docs.goiridium.dev/v1/docs/deployment/desktop" target="_blank" rel="noopener noreferrer">The docs</a> go on from here: options, windows, notifications, building and signing. The tool has two commands:</p>
+<pre><code class="hljs language-sh">go tool iridium-desktop bundle -<span class="hljs-built_in">id</span> com.example.backoffice -name <span class="hljs-string">&quot;Back office&quot;</span> bin/backoffice   <span class="hljs-comment"># makes a signed macOS .app</span>
+go tool iridium-desktop make:agents   <span class="hljs-comment"># writes a guide for coding agents, with recipes for the tray, updates and releases</span></code></pre>
+<p>To see it work first, run the example, a small back office with an SQLite database:</p>
+<pre><code class="hljs language-sh">git <span class="hljs-built_in">clone</span> https://github.com/goiridium/iridium-desktop.git
+<span class="hljs-built_in">cd</span> iridium-desktop
+go run ./example</code></pre>
+<h2 id="heading-status">Status</h2>
+<p>Alpha, like Iridium, so the API may change. It&#39;s tested on macOS. It builds for Windows and Linux, but hasn&#39;t been run
+there yet.</p>
+<h2 id="heading-licence">Licence</h2>
+<p>MIT. See <a href="https://github.com/goiridium/iridium-desktop/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">LICENSE.md</a>.</p>

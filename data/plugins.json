@@ -94,5 +94,17 @@
     "supportedVersions": ["alpha"],
     "previewImage": "iridium-drivers.png",
     "previewImageDark": "iridium-drivers-dark.png"
+  },
+  {
+    "id": "iridium-desktop",
+    "name": "Iridium Desktop",
+    "authorId": "iridium",
+    "description": "Run an Iridium admin panel as a desktop app for macOS, Windows and Linux, in native windows made with Wails.",
+    "githubRepo": "goiridium/iridium-desktop",
+    "tags": ["desktop", "wails", "dark-mode"],
+    "createdAt": "2027-01-02",
+    "supportedVersions": ["alpha"],
+    "previewImage": "iridium-desktop.png",
+    "previewImageDark": "iridium-desktop-dark.png"
   }
 ]
