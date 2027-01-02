@@ -1,0 +1,142 @@
+<p>Run an <a href="https://goiridium.dev" target="_blank" rel="noopener noreferrer">Iridium</a> admin panel as an iPhone and iPad app, with
+<a href="https://pkg.go.dev/golang.org/x/mobile/cmd/gomobile" target="_blank" rel="noopener noreferrer">gomobile</a>. Iridium runs inside the app, on the phone: there is
+no server behind it, and it works offline.</p>
+<img src="/generated/plugins/images/iridium-iridium-mobile/docs-images-orders.png" alt="The starter app on an iPhone: an Iridium orders table with search, a filter and status badges, and buttons to export it and add an order" width="300">
+
+<pre><code class="hljs language-go"><span class="hljs-comment">// Package app is bound by gomobile; Swift sees Start as AppStart.</span>
+<span class="hljs-keyword">package</span> app
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">Start</span><span class="hljs-params">(dataDir <span class="hljs-type">string</span>)</span></span> (<span class="hljs-type">string</span>, <span class="hljs-type">error</span>) {
+	<span class="hljs-keyword">return</span> mobile.Start(dataDir, mobile.Options{StartPath: <span class="hljs-string">&quot;/admin&quot;</span>}, build)
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">build</span><span class="hljs-params">(d *mobile.Device)</span></span> (*iridium.IridiumApp, *http.ServeMux, <span class="hljs-type">error</span>) {
+	db, err := gorm.Open(sqlite.Open(d.Path(<span class="hljs-string">&quot;app.db&quot;</span>)), &amp;gorm.Config{})
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>, <span class="hljs-literal">nil</span>, err
+	}
+	cfg := config.New()
+	<span class="hljs-keyword">if</span> err := d.Configure(cfg); err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>, <span class="hljs-literal">nil</span>, err
+	}
+	app, err := iridium.NewApp(cfg)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>, <span class="hljs-literal">nil</span>, err
+	}
+	mux := http.NewServeMux()
+	app.RegisterPanels(adminPanel(mux, db))
+	<span class="hljs-keyword">return</span> app, mux, <span class="hljs-literal">nil</span>
+}</code></pre>
+<pre><code class="hljs language-swift"><span class="hljs-type">WindowGroup</span> {
+    <span class="hljs-type">IridiumView</span>(start: <span class="hljs-type">AppStart</span>, resume: <span class="hljs-type">BridgeResume</span>)
+}</code></pre>
+<p>Your panels, resources, forms and tables stay as they are.</p>
+<h2 id="heading-what-you-need">What you need</h2>
+<ul>
+<li>A Mac with Xcode. The app runs on iOS 17 and newer.</li>
+<li>Go 1.27, and Iridium <code>v0.4.1-alpha.3</code> or newer. Iridium is in alpha, so this plugin&#39;s API may change with it.</li>
+</ul>
+<h2 id="heading-start-a-new-app">Start a new app</h2>
+<ol>
+<li><p>Copy the <a href="https://github.com/goiridium/iridium-mobile/blob/main/starter" target="_blank" rel="noopener noreferrer"><code>starter</code></a> folder. It&#39;s a small orders panel with SQLite, and an Xcode project that shows it.</p>
+<pre><code class="hljs language-sh">git <span class="hljs-built_in">clone</span> https://github.com/goiridium/iridium-mobile.git
+<span class="hljs-built_in">cp</span> -R iridium-mobile/starter myapp
+<span class="hljs-built_in">cd</span> myapp</code></pre>
+</li>
+<li><p>Point your copy at the published plugin, and give its module a name of your own:</p>
+<pre><code class="hljs language-sh">go mod edit -module example.com/myapp \
+    -dropreplace github.com/goiridium/iridium-mobile \
+    -droprequire github.com/goiridium/iridium-mobile
+go get github.com/goiridium/iridium-mobile@latest</code></pre>
+</li>
+<li><p>Install gomobile, once, then build the Go code into a framework:</p>
+<pre><code class="hljs language-sh">make tools
+make</code></pre>
+</li>
+<li><p>Open <code>ios/MyApp.xcodeproj</code>, pick a simulator and press Run.</p>
+</li>
+</ol>
+<p>Run <code>make</code> again whenever the Go code changes. <code>make simulator</code> is quicker: it builds only for simulators on an
+Apple silicon Mac.</p>
+<p>To run on your own iPhone, choose your team and a bundle identifier of your own under the target&#39;s
+<strong>Signing &amp; Capabilities</strong>.</p>
+<h2 id="heading-add-it-to-an-existing-app">Add it to an existing app</h2>
+<ol>
+<li><p>Move your app&#39;s setup into a package that isn&#39;t <code>main</code> and exports <code>Start</code>, as above.</p>
+</li>
+<li><p>Bind it together with this module&#39;s <code>bridge</code> package, which holds <code>BridgeResume</code>:</p>
+<pre><code class="hljs language-sh">go get github.com/goiridium/iridium-mobile@latest
+go get -tool golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+go install tool
+gomobile <span class="hljs-built_in">bind</span> -target=ios,iossimulator -iosversion=17.0 -o ios/IridiumApp.xcframework \
+    ./app github.com/goiridium/iridium-mobile/bridge</code></pre>
+</li>
+<li><p>Add the framework to your Xcode target (<strong>Do Not Embed</strong>: it&#39;s static), and <code>-lresolv</code> to <strong>Other Linker Flags</strong>.</p>
+</li>
+<li><p>Copy <a href="https://github.com/goiridium/iridium-mobile/blob/main/starter/ios/MyApp/IridiumView.swift" target="_blank" rel="noopener noreferrer"><code>IridiumView.swift</code></a> into the project.</p>
+</li>
+<li><p>Copy the two keys from the starter&#39;s <a href="https://github.com/goiridium/iridium-mobile/blob/main/starter/ios/Info.plist" target="_blank" rel="noopener noreferrer"><code>Info.plist</code></a>. <code>NSAllowsLocalNetworking</code> lets the web
+view load from the phone itself. <code>NSCameraUsageDescription</code> is for upload fields, which offer the camera; write
+your own reason there, since users see it.</p>
+</li>
+</ol>
+<h2 id="heading-how-it-works">How it works</h2>
+<p>Iridium serves on <code>127.0.0.1</code>, and a <code>WKWebView</code> shows it. Sessions, sign-in, CSRF, htmx and SSE work as in a browser.
+Around that:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Only your app gets in</strong></td>
+<td>Any app on the phone can connect to a local port. The web view opens a launch URL that trades a random token for a cookie, and every request without it is refused. So are requests naming another host.</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td><code>d.DataDir()</code> is the app&#39;s Application Support folder. Put the database there with <code>d.Path(&quot;app.db&quot;)</code>. Relative upload paths move into it. iOS removes it with the app, and includes it in the phone&#39;s backups.</td>
+</tr>
+<tr>
+<td><strong>Keys</strong></td>
+<td><code>AppKey</code> and <code>AppEncryptionKey</code>, when you leave them empty, are generated on the first launch and kept in <code>keys.json</code> in the data folder, so users stay signed in.</td>
+</tr>
+<tr>
+<td><strong>Back from the background</strong></td>
+<td>iOS can take the server&#39;s socket while the app is suspended. When the app returns, Iridium listens again on the same port, and the page stays as it was, with what was typed into it. If another app took the port, Iridium moves to a new one and the page reloads there.</td>
+</tr>
+<tr>
+<td><strong>Same port each launch</strong></td>
+<td>So what pages keep in browser storage (table filters, the sidebar) survives a restart.</td>
+</tr>
+<tr>
+<td><strong>Downloads</strong></td>
+<td>Open the share sheet, to save to Files or send on. That covers attachments, <code>download</code> links and htmx&#39;s download extension.</td>
+</tr>
+<tr>
+<td><strong>Links</strong></td>
+<td>Other sites open in Safari; <code>mailto:</code>, <code>tel:</code> and <code>sms:</code> open their apps. A link for a new tab opens in place, and swiping from the left edge goes back.</td>
+</tr>
+<tr>
+<td><strong>Dialogs</strong></td>
+<td><code>alert()</code>, <code>confirm()</code> and <code>prompt()</code> show native alerts. A plain web view drops them.</td>
+</tr>
+</tbody></table>
+<p><code>d.Configure(cfg)</code> fills in the keys, moves the storage paths, binds <code>127.0.0.1</code>, turns off the startup banner, takes
+<code>Secure</code> off the cookies (the connection is plain HTTP on the phone) and hides the connection toasts, which would
+otherwise show each time the app returns. Keys, absolute paths and <code>CookieSecure</code> that you set yourself are kept.</p>
+<h2 id="heading-good-to-know">Good to know</h2>
+<ul>
+<li><strong>Nothing runs in the background.</strong> iOS suspends the app soon after the user leaves it, and your tickers and job
+queues with it. They go on when it returns.</li>
+<li><strong>Times are in UTC.</strong> Go doesn&#39;t read the phone&#39;s time zone on iOS, so <code>time.Now()</code> and <code>time.Local</code> are UTC.</li>
+<li><strong>Signing in through another site doesn&#39;t work.</strong> The provider&#39;s page opens in Safari, which can&#39;t get back into the
+app. Use a password sign-in, or none when the phone&#39;s own lock is enough.</li>
+<li><strong>Debugging.</strong> In a Debug build, Safari on the Mac can inspect the page (Develop menu). With
+<code>cfg.AppEnv = config.EnvDevelopment</code>, the log prints a URL that opens a simulator&#39;s app in the Mac&#39;s browser.</li>
+</ul>
+<h2 id="heading-status">Status</h2>
+<p>iOS 17 and newer. Tested in the iOS 27 simulator; not yet on an iPhone. Android isn&#39;t supported yet.</p>
+<h2 id="heading-licence">Licence</h2>
+<p>MIT. See <a href="https://github.com/goiridium/iridium-mobile/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">LICENSE.md</a>.</p>

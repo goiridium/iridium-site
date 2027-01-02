@@ -45,5 +45,17 @@
     "supportedVersions": ["alpha"],
     "previewImage": "iridium-laravel-logos.png",
     "previewImageDark": "iridium-laravel-logos-dark.png"
+  },
+  {
+    "id": "iridium-mobile",
+    "name": "Iridium Mobile",
+    "authorId": "iridium",
+    "description": "Run an Iridium admin panel as an iPhone and iPad app, offline, with no server behind it.",
+    "githubRepo": "goiridium/iridium-mobile",
+    "tags": ["mobile", "ios", "dark-mode"],
+    "createdAt": "2027-01-01",
+    "supportedVersions": ["alpha"],
+    "previewImage": "iridium-mobile.png",
+    "previewImageDark": "iridium-mobile-dark.png"
   }
 ]
