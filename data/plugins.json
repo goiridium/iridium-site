@@ -8,7 +8,8 @@
     "tags": ["widgets", "dashboard", "dark-mode"],
     "createdAt": "2026-06-28",
     "supportedVersions": ["alpha"],
-    "previewImage": "iridium-layout-manager.png"
+    "previewImage": "iridium-layout-manager-drag.png",
+    "previewImageDark": "iridium-layout-manager-drag-dark.png"
   },
   {
     "id": "iridium-logger",
@@ -19,8 +20,8 @@
     "tags": ["component", "dark-mode"],
     "createdAt": "2026-09-24",
     "supportedVersions": ["alpha"],
-    "previewImage": "iridium-logger.png",
-    "previewImageDark": "iridium-logger-dark.png"
+    "previewImage": "iridium-logger-viewer.png",
+    "previewImageDark": "iridium-logger-viewer-dark.png"
   },
   {
     "id": "iridium-widget-gallery",
@@ -31,8 +32,8 @@
     "tags": ["widgets", "dashboard", "dark-mode"],
     "createdAt": "2026-11-05",
     "supportedVersions": ["alpha"],
-    "previewImage": "widget-gallery-overview-light.png",
-    "previewImageDark": "widget-gallery-overview-dark.png"
+    "previewImage": "iridium-widget-gallery.png",
+    "previewImageDark": "iridium-widget-gallery-dark.png"
   },
   {
     "id": "iridium-laravel",
