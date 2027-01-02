@@ -1,0 +1,104 @@
+<p>Run an <a href="https://goiridium.dev" target="_blank" rel="noopener noreferrer">Iridium</a> app entirely in your visitor&#39;s browser. Your Go code is compiled to
+WebAssembly and answers requests from a
+<a href="https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API" target="_blank" rel="noopener noreferrer">service worker</a>, so there is no server: the result
+is a folder of static files for Cloudflare Pages, GitHub Pages, S3 or any other static host.</p>
+<img src="/generated/plugins/images/iridium-iridium-wasm/docs-images-orders.png" alt="The starter app in a browser: an Iridium orders table with search, a filter and status badges, and a button to add an order" width="640">
+
+<pre><code class="hljs language-go"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+	h, err := newHandler() <span class="hljs-comment">// your app, as an http.Handler</span>
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		log.Fatal(err)
+	}
+	<span class="hljs-comment">// In the browser: answers the service worker. Natively: listens on the address.</span>
+	log.Fatal(wasm.Serve(<span class="hljs-string">&quot;127.0.0.1:3333&quot;</span>, h))
+}</code></pre>
+<p>Your panels, resources, forms and tables stay as they are.</p>
+<h2 id="heading-is-it-a-good-fit">Is it a good fit?</h2>
+<p>Good for demos, prototypes, docs, and tools that work on the visitor&#39;s own data. Not for an app that shares data between
+people or has something to protect:</p>
+<ul>
+<li><strong>Nothing is secret.</strong> Anyone can download the <code>.wasm</code> file and read your code, keys and data.</li>
+<li><strong>Sign-in protects nothing.</strong> It works, but the visitor can change the app they&#39;re running.</li>
+<li><strong>Each visitor has their own copy of the data.</strong> No one else sees their changes.</li>
+</ul>
+<h2 id="heading-start-a-new-app">Start a new app</h2>
+<p>You need Go 1.27 and Iridium <code>v0.4.1-alpha.3</code> or newer. Iridium is in alpha, so this plugin&#39;s API may change with it.</p>
+<ol>
+<li><p>Copy the <a href="https://github.com/goiridium/iridium-wasm/blob/main/starter" target="_blank" rel="noopener noreferrer"><code>starter</code></a> folder, a small orders panel:</p>
+<pre><code class="hljs language-sh">git <span class="hljs-built_in">clone</span> https://github.com/goiridium/iridium-wasm.git
+<span class="hljs-built_in">cp</span> -R iridium-wasm/starter myapp
+<span class="hljs-built_in">cd</span> myapp</code></pre>
+</li>
+<li><p>Point your copy at the published plugin, and give its module a name of your own:</p>
+<pre><code class="hljs language-sh">go mod edit -module example.com/myapp \
+    -dropreplace github.com/goiridium/iridium-wasm \
+    -droprequire github.com/goiridium/iridium-wasm
+go get github.com/goiridium/iridium-wasm@v0.1.0-alpha.1</code></pre>
+</li>
+<li><p>Work on it natively with <code>go run .</code>, at <code>http://localhost:3333/admin</code>.</p>
+</li>
+<li><p>Build the static site, and try it:</p>
+<pre><code class="hljs language-sh">./build.sh
+python3 -m http.server 8080 -d dist</code></pre>
+<p>Open <code>http://localhost:8080</code>. Service workers need <code>localhost</code> or HTTPS.</p>
+</li>
+</ol>
+<h2 id="heading-add-it-to-an-existing-app">Add it to an existing app</h2>
+<ol>
+<li><p><code>go get github.com/goiridium/iridium-wasm@v0.1.0-alpha.1</code>, and serve your handler with <code>wasm.Serve</code>. If you called
+<code>app.Serve</code> before, call <code>app.Initialize(mux)</code> and serve <code>app.Middleware(mux)</code>.</p>
+</li>
+<li><p>Copy <a href="https://github.com/goiridium/iridium-wasm/blob/main/starter/build.sh" target="_blank" rel="noopener noreferrer"><code>build.sh</code></a> and <a href="https://github.com/goiridium/iridium-wasm/blob/main/starter/web" target="_blank" rel="noopener noreferrer"><code>web/</code></a> from the starter.</p>
+</li>
+<li><p>In <code>web/sw.js</code>, list the paths your app answers. In <code>web/index.html</code>, set <code>PANEL</code> to the page to open.</p>
+</li>
+<li><p>Register the script that keeps the app running while a page is open:</p>
+<pre><code class="hljs language-go">asset.Register(asset.JSURL(<span class="hljs-string">&quot;iridium-wasm&quot;</span>, <span class="hljs-string">&quot;/runtime/client.js&quot;</span>))</code></pre>
+</li>
+<li><p>Give the browser build fixed keys of its own (<code>AppKey</code> and <code>AppEncryptionKey</code>), never your server&#39;s.</p>
+</li>
+</ol>
+<p>Where the browser needs something different, such as another database, put each version in a file of its own:
+<code>//go:build js &amp;&amp; wasm</code> for the browser and <code>//go:build !(js &amp;&amp; wasm)</code> for the rest.</p>
+<h2 id="heading-what-works-in-the-browser">What works in the browser</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Pages, forms, tables, live updates, notifications</strong></td>
+<td>As on a server, including SSE.</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td>The slice driver, or SQLite in memory with a driver that needs no cgo, such as <a href="https://github.com/ncruces/go-sqlite3" target="_blank" rel="noopener noreferrer"><code>ncruces/go-sqlite3</code></a>. A custom driver can call an HTTP API. Postgres, MySQL and cgo can&#39;t work: a browser opens no sockets.</td>
+</tr>
+<tr>
+<td><strong>Uploads</strong></td>
+<td>Need a file driver that keeps them in memory. The local one has no disk to write to.</td>
+</tr>
+<tr>
+<td><strong>Sessions</strong></td>
+<td>Cookies are kept by the plugin, and survive the browser stopping the app.</td>
+</tr>
+</tbody></table>
+<p><strong>Data in memory is temporary.</strong> The browser stops a service worker that has been idle for about 30 seconds, and the next
+request starts your app afresh. <code>client.js</code> prevents that while a page is on screen, but not in a hidden tab or after the
+last one closes.</p>
+<h2 id="heading-deploy">Deploy</h2>
+<p>Upload <code>dist/</code>. Every path your host doesn&#39;t have should answer with <code>404.html</code>, so that links into the app work on a
+first visit. Cloudflare Pages and GitHub Pages do that already.</p>
+<ul>
+<li><strong>Serve it from the root of a domain.</strong> Iridium&#39;s links start there, so <code>example.github.io/myapp/</code> doesn&#39;t work.</li>
+<li><strong>Don&#39;t let <code>sw.js</code> or <code>/runtime/build.js</code> be cached for long</strong>, or visitors stay on an old version. The <code>.wasm.gz</code> file has
+its hash in its name, and can be cached for good.</li>
+<li><strong>Keep it lean.</strong> Visitors download the whole app on their first visit, and every package you import is in it. Some hosts
+cap a file&#39;s size: 25 MB on Cloudflare Pages.</li>
+</ul>
+<p>A new build loads in the background, and takes over once it&#39;s ready. What the old one held in memory is lost. If the new one
+can&#39;t start, the old one goes on answering.</p>
+<h2 id="heading-licence">Licence</h2>
+<p>MIT. See <a href="https://github.com/goiridium/iridium-wasm/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">LICENSE.md</a>.</p>

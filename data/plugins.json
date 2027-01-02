@@ -58,5 +58,17 @@
     "supportedVersions": ["alpha"],
     "previewImage": "iridium-mobile.png",
     "previewImageDark": "iridium-mobile-dark.png"
+  },
+  {
+    "id": "iridium-wasm",
+    "name": "Iridium WASM",
+    "authorId": "iridium",
+    "description": "Run an Iridium app entirely in your visitor's browser with WebAssembly, from any static host.",
+    "githubRepo": "goiridium/iridium-wasm",
+    "tags": ["wasm", "browser", "dark-mode"],
+    "createdAt": "2027-01-01",
+    "supportedVersions": ["alpha"],
+    "previewImage": "iridium-wasm.png",
+    "previewImageDark": "iridium-wasm-dark.png"
   }
 ]
