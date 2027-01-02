@@ -82,5 +82,17 @@
     "supportedVersions": ["alpha"],
     "previewImage": "iridium-mfa.png",
     "previewImageDark": "iridium-mfa-dark.png"
+  },
+  {
+    "id": "iridium-drivers",
+    "name": "Iridium Drivers",
+    "authorId": "iridium",
+    "description": "Keep your panel's records in a CSV file, an embedded database or a REST API, and its uploads in S3.",
+    "githubRepo": "goiridium/iridium-drivers",
+    "tags": ["driver", "csv", "rest", "s3"],
+    "createdAt": "2027-01-02",
+    "supportedVersions": ["alpha"],
+    "previewImage": "iridium-drivers.png",
+    "previewImageDark": "iridium-drivers-dark.png"
   }
 ]

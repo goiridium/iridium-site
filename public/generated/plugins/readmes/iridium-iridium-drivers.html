@@ -1,0 +1,66 @@
+<p>More places for an <a href="https://goiridium.dev" target="_blank" rel="noopener noreferrer">Iridium</a> admin panel to keep its data and files.</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Keeps</th>
+<th>In</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>csvdriver</code></td>
+<td>records</td>
+<td>a CSV file you can still edit by hand</td>
+</tr>
+<tr>
+<td><code>boltdriver</code></td>
+<td>records</td>
+<td>one embedded database file (<a href="https://github.com/etcd-io/bbolt" target="_blank" rel="noopener noreferrer">bbolt</a>), without cgo</td>
+</tr>
+<tr>
+<td><code>restdriver</code></td>
+<td>records</td>
+<td>a JSON API</td>
+</tr>
+<tr>
+<td><code>s3driver</code></td>
+<td>uploads</td>
+<td>S3, Cloudflare R2, MinIO and others that speak S3&#39;s API</td>
+</tr>
+<tr>
+<td><code>storedriver</code></td>
+<td>records</td>
+<td>your own key-value store: implement its <code>Store</code></td>
+</tr>
+</tbody></table>
+<pre><code class="hljs language-sh">go get github.com/goiridium/iridium-drivers</code></pre>
+<p>It needs Iridium v0.4.1-alpha.3 or newer.</p>
+<p>Your app only compiles the packages it imports. All but <code>boltdriver</code> need nothing beyond Iridium and Go&#39;s standard library.</p>
+<h2 id="heading-use">Use</h2>
+<p>Pass a data driver to your tables and forms, and a file driver to your uploads:</p>
+<pre><code class="hljs language-go">contacts, err := csvdriver.New[models.Contact](<span class="hljs-string">&quot;contacts.csv&quot;</span>)
+
+db, err := boltdriver.Open(<span class="hljs-string">&quot;app.db&quot;</span>)
+orders, err := boltdriver.New[models.Order](db, <span class="hljs-string">&quot;orders&quot;</span>)
+
+invoices, err := restdriver.New[models.Invoice](restdriver.Config{
+	URL:     <span class="hljs-string">&quot;https://api.example.com/invoices&quot;</span>,
+	Prepare: restdriver.Bearer(token),
+})
+
+uploads, err := s3driver.New(s3driver.Config{Bucket: <span class="hljs-string">&quot;my-app&quot;</span>, Region: <span class="hljs-string">&quot;ca-central-1&quot;</span>})
+
+Table(contacts)
+FormFileUpload(<span class="hljs-string">&quot;Photo&quot;</span>, uploads).Path(<span class="hljs-string">&quot;contacts&quot;</span>)</code></pre>
+<p>Each package&#39;s documentation covers its options.</p>
+<h2 id="heading-good-to-know">Good to know</h2>
+<ul>
+<li><strong><code>csvdriver</code> and <code>boltdriver</code> query in memory</strong>, so they suit thousands of records. <code>Scoped</code> limits a driver to the records a user may see.</li>
+<li><strong><code>restdriver</code> leaves access to the API.</strong> It refuses to show a list the API didn&#39;t filter as asked.</li>
+<li><strong><code>s3driver</code> needs a lifecycle rule</strong> on the bucket&#39;s <code>tmp/</code> prefix, to clear uploads whose form was never saved.</li>
+<li><strong>A CSV file opened in a spreadsheet runs its formulas.</strong> Don&#39;t open one holding text from people you don&#39;t trust.</li>
+</ul>
+<h2 id="heading-status">Status</h2>
+<p>Alpha: its API may still change. <code>s3driver</code> and <code>restdriver</code> have been tested against stand-in servers only, so try yours before you rely on them.</p>
+<h2 id="heading-licence">Licence</h2>
+<p>MIT. See <a href="https://github.com/goiridium/iridium-drivers/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">LICENSE.md</a>.</p>

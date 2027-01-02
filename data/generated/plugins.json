@@ -152,5 +152,28 @@
     "license": "MIT",
     "pushedAt": "2027-01-02T03:00:29Z",
     "readmeUrl": "/generated/plugins/readmes/iridium-iridium-mfa.html"
+  },
+  {
+    "id": "iridium-drivers",
+    "name": "Iridium Drivers",
+    "authorId": "iridium",
+    "description": "Keep your panel's records in a CSV file, an embedded database or a REST API, and its uploads in S3.",
+    "githubRepo": "goiridium/iridium-drivers",
+    "tags": [
+      "driver",
+      "csv",
+      "rest",
+      "s3"
+    ],
+    "createdAt": "2027-01-02",
+    "supportedVersions": [
+      "alpha"
+    ],
+    "previewImage": "/generated/plugins/previews/iridium-drivers.png",
+    "previewImageDark": "/generated/plugins/previews/iridium-drivers-dark.png",
+    "stars": 0,
+    "license": "MIT",
+    "pushedAt": "2027-01-02T05:43:53Z",
+    "readmeUrl": "/generated/plugins/readmes/iridium-iridium-drivers.html"
   }
 ]
