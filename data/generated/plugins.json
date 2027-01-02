@@ -61,7 +61,7 @@
     "previewImageDark": "/generated/plugins/previews/iridium-widget-gallery-dark.png",
     "stars": 1,
     "license": "MIT",
-    "pushedAt": "2026-12-30T21:12:48Z",
+    "pushedAt": "2027-01-02T06:38:32Z",
     "readmeUrl": "/generated/plugins/readmes/iridium-iridium-widget-gallery.html"
   },
   {
@@ -91,11 +91,12 @@
     "id": "iridium-mobile",
     "name": "Iridium Mobile",
     "authorId": "iridium",
-    "description": "Run an Iridium admin panel as an iPhone and iPad app, offline, with no server behind it.",
+    "description": "Run an Iridium admin panel as an iOS or Android app, offline, with no server behind it.",
     "githubRepo": "goiridium/iridium-mobile",
     "tags": [
       "mobile",
       "ios",
+      "android",
       "dark-mode"
     ],
     "createdAt": "2027-01-01",
@@ -106,7 +107,7 @@
     "previewImageDark": "/generated/plugins/previews/iridium-mobile-dark.png",
     "stars": 0,
     "license": "MIT",
-    "pushedAt": "2027-01-02T00:14:25Z",
+    "pushedAt": "2027-01-02T07:06:41Z",
     "readmeUrl": "/generated/plugins/readmes/iridium-iridium-mobile.html"
   },
   {
@@ -128,7 +129,7 @@
     "previewImageDark": "/generated/plugins/previews/iridium-wasm-dark.png",
     "stars": 0,
     "license": "MIT",
-    "pushedAt": "2027-01-02T02:40:23Z",
+    "pushedAt": "2027-01-02T05:36:19Z",
     "readmeUrl": "/generated/plugins/readmes/iridium-iridium-wasm.html"
   },
   {
