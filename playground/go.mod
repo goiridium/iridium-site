@@ -5,6 +5,7 @@ go 1.27.2
 require (
 	github.com/goiridium/iridium v0.4.1-alpha.1
 	github.com/goiridium/iridium-icons v1.2.0
+	github.com/goiridium/iridium-wasm v0.1.0-alpha.2
 	github.com/traefik/yaegi v0.16.3
 	golang.org/x/tools v0.52.0
 )

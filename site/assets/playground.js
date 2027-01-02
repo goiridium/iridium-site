@@ -178,51 +178,42 @@
   }
 
   /* ---------------- the worker ---------------- */
-  let worker = null, ready = null, runId = 0;
+  let registration = null, ready = null, runId = 0;
   const pending = new Map();
   const bar = $('#pgBootBar'), bootMsg = $('#pgBootMsg');
   const mb = n => (n / 1048576).toFixed(1);
   navigator.serviceWorker?.addEventListener('message', e => {
     const m = e.data || {};
-    if (m.type === 'iridium-progress') {
-      dispatchEvent(new CustomEvent('pg-progress', { detail: { got: m.got, total: m.total } }));
-      bar.style.width = Math.min(100, m.got / m.total * 100) + '%';
-      bootMsg.textContent = m.got >= m.total ? 'Compiling Iridium…' : `Downloading Iridium · ${mb(m.got)} / ${mb(m.total)} MB`;
-    } else if (m.type === 'iridium-ran') {
+    if (m.type === 'iridium-ran') {
       pending.get(m.id)?.(m); pending.delete(m.id);
     } else if (m.type === 'iridium-request') {
       net(m);
       if (m.method === 'POST' && m.status < 400) setTimeout(showGot, 30);
-    } else if (m.type === 'iridium-exit') {
+    } else if (m.type === 'iridium-exit' && e.source === registration?.active) {
       fail('Iridium stopped. Reload the page to start it again.');
     }
   });
   navigator.serviceWorker?.startMessages();
-  function activated(w) {
-    return new Promise(res => {
-      if (w.state === 'activated') return res(w);
-      w.addEventListener('statechange', () => { if (w.state === 'activated') res(w); });
-    });
-  }
   function start() {
     return ready ??= (async () => {
-      if (!('serviceWorker' in navigator)) throw new Error('This browser has no service workers, which the playground needs.');
-      const reg = await navigator.serviceWorker.register('/playground/sw.js', { scope: '/playground/' });
-      const w = reg.installing ?? reg.waiting;
-      worker = w ? await activated(w) : reg.active;
-      const m = await new Promise((resolve, reject) => {
-        const t = setTimeout(() => reject(new Error('Iridium took too long to start.')), 120000);
-        const on = e => {
-          if (e.data?.type !== 'iridium-ready' && e.data?.type !== 'iridium-error') return;
-          clearTimeout(t); navigator.serviceWorker.removeEventListener('message', on);
-          e.data.type === 'iridium-error' ? reject(new Error(e.data.message)) : resolve(e.data);
-        };
-        navigator.serviceWorker.addEventListener('message', on);
-        worker.postMessage('boot');
+      const { start, keepAlive } = await import('/playground/rt/start.js');
+      const m = await start({
+        url: '/playground/sw.js', scope: '/playground/', timeout: 120000,
+        onProgress({ phase, loaded, total }) {
+          dispatchEvent(new CustomEvent('pg-progress', { detail: { got: loaded, total } }));
+          bar.style.width = Math.min(100, loaded / total * 100) + '%';
+          bootMsg.textContent = phase === 'starting' ? 'Compiling Iridium…' : `Downloading Iridium · ${mb(loaded)} / ${mb(total)} MB`;
+        },
+      });
+      registration = m.registration;
+      // a deploy while the page is open brings a new worker, which has no code yet
+      registration.addEventListener('updatefound', () => {
+        const w = registration.installing;
+        w?.addEventListener('statechange', () => { if (w.state === 'activated') build(); });
       });
       $('#pgVer').textContent = 'iridium ' + (m.iridium || '');
       // the browser stops an idle worker after ~30s, which would lose the form's state
-      setInterval(() => { if (document.visibilityState === 'visible') worker.postMessage('ping'); }, 20000);
+      keepAlive(registration);
       return m;
     })();
   }
@@ -235,7 +226,7 @@
   async function run(code) {
     await start();
     const id = ++runId;
-    return new Promise(res => { pending.set(id, res); worker.postMessage({ type: 'run', id, code }); });
+    return new Promise(res => { pending.set(id, res); registration.active.postMessage({ type: 'run', id, code }); });
   }
   // the browser can be the one to stop: an aborted fetch is no reason to fail
   const frameFetch = (u, o) => frame.contentWindow.fetch(u, o).catch(() => null);
